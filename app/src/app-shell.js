@@ -20,7 +20,9 @@
     if(!d){ d = document.createElement('div'); d.id = 'px-fatal'; document.body.appendChild(d); d.onclick = function(){ if(d.parentNode) d.parentNode.removeChild(d); fatalLines = []; }; }
     // Watchdog-only messages disappear on their own once the UI is up
     if(watchdog && fatalLines.length === 1) d.setAttribute('data-wd', '1'); else d.removeAttribute('data-wd');
-    d.innerHTML = '<b>Fehler / Error</b><br>' + fatalLines.slice(-4).map(function(l){ return l.replace(/</g, '&lt;'); }).join('<br>');
+    d.innerHTML = '<b>Fehler / Error</b><br>' + fatalLines.slice(-4).map(function(l){
+      return l.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }).join('<br>');
     // Show the normal UI again so the app stays usable
     var app = document.getElementById('app-ui'), shell = document.getElementById('px-shell'), tabs = document.getElementById('px-tabbar');
     var shellOk = shell && shell.style.display !== 'none' && shell.children.length;
@@ -61,7 +63,24 @@
   function isDe(){ return typeof LANG !== 'undefined' && LANG === 'de'; }
   function loc(){ return isDe() ? 'de-DE' : 'en-GB'; }
   function toast(msg, kind){ if(typeof showToast === 'function') showToast(msg, kind); }
-  function openLink(url){ window.open(url, '_blank'); }
+  // Only normal web links may leave the app. javascript:, data:, file: and intent: are refused.
+  function safeExternalUrl(url){
+    try {
+      var u = new URL(String(url), location.href);
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null;
+    } catch(err){ return null; }
+  }
+  function openLink(url){ var safe = safeExternalUrl(url); if(safe) window.open(safe, '_blank', 'noopener'); }
+  // The auto-save runs often; do not show the secret warning on every keystroke.
+  var secretWarnAt = 0;
+  function secretBlocked(){
+    if(typeof stateHasSecret !== 'function' || !stateHasSecret()) return false;
+    if(Date.now() - secretWarnAt > 30000){
+      secretWarnAt = Date.now();
+      if(typeof showSecretWarning === 'function') showSecretWarning();
+    }
+    return true;
+  }
 
   /* ---------- Storage ---------- */
   var KEY_PIN = 'px.pin.v1', KEY_FAIL = 'px.pin.fail';
@@ -160,6 +179,7 @@
   function signature(){ refreshCheck(); return JSON.stringify([state, pos, PX.getCheck()]); }
   function saveActive(){
     if(!active || current !== 'wizard') return Promise.resolve();
+    if(secretBlocked()) return Promise.resolve();
     if(pinOn() && !pin.key) return Promise.resolve();
     var total = screens().length - 1;
     if(pos >= total) active.finished = true;
@@ -621,7 +641,12 @@
         var list = ((r && r.notifications) || []).map(function(n){ return {id: n.id}; });
         return list.length ? ln.cancel({notifications: list}) : null;
       }).catch(function(){});
-    }).then(function(){ index = []; pin.meta = null; pin.key = null; external = null; });
+    }).then(function(){
+      index = []; pin.meta = null; pin.key = null; external = null;
+      // Also wipe the plaintext plan that is still held in the global wizard state.
+      active = null; pos = 0; state = defaultState(); PX.setCheck(null);
+      clearClipboardSoon(0);
+    });
   }
 
   /* ---------- Password protection ---------- */
@@ -685,7 +710,12 @@
     return failInfo().then(function(f){
       var now = Date.now();
       if(f.until && f.until > now) return T('Zu viele Versuche. Bitte warte ', 'Too many attempts. Please wait ') + Math.ceil((f.until - now) / 1000) + T(' Sekunden.', ' seconds.');
-      return deriveKek(password, b64d(pin.meta.salt), pin.meta.iter).then(function(kek){ return unwrapDek(pin.meta.wrapped, kek); }).then(function(dek){
+      if(!pin.meta || typeof pin.meta.salt !== 'string' || !pin.meta.wrapped) {
+        return T('Die gespeicherten Daten sind beschädigt. Bitte lösche alle Daten und spiele ein Backup ein.', 'The stored data is damaged. Please delete all data and restore a backup.');
+      }
+      // Never trust the stored header: a crafted iteration count must not hang the app.
+      var iter = Math.max(100000, Math.min(5000000, Number(pin.meta.iter) || PW_ITER));
+      return deriveKek(password, b64d(pin.meta.salt), iter).then(function(kek){ return unwrapDek(pin.meta.wrapped, kek); }).then(function(dek){
         pin.key = dek;
         return store.remove(KEY_FAIL).then(function(){ return null; }, function(){ return null; });
       }, function(){
@@ -882,6 +912,23 @@
     if(typeof DecompressionStream === 'undefined') return Promise.reject(new Error('gunzip'));
     return readLimited(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).then(function(all){ return td.decode(all); });
   }
+  // Clipboard content (backup text) is removed again after 60 seconds.
+  var clipTimer = null;
+  function clearClipboardSoon(ms){
+    clearTimeout(clipTimer);
+    clipTimer = setTimeout(function(){
+      try {
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText('').catch(function(){});
+        } else {
+          var ta = document.createElement('textarea'); ta.value = ''; ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); } catch(err){}
+          document.body.removeChild(ta);
+        }
+      } catch(err){}
+    }, ms == null ? 60000 : ms);
+  }
   function copyText(text){
     function legacy(){
       return new Promise(function(resolve, reject){
@@ -892,22 +939,49 @@
         ok ? resolve() : reject(new Error('copy'));
       });
     }
-    if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(legacy);
-    return legacy();
+    var p = (navigator.clipboard && navigator.clipboard.writeText)
+      ? navigator.clipboard.writeText(text).catch(legacy)
+      : legacy();
+    return p.then(function(){ clearClipboardSoon(60000); });
   }
-  // Compact backup text (gzip + Base64) as clipboard content for a secure note in the password manager
+  // Encrypts any payload with the same envelope format as the plan file (index.html: decryptState).
+  function encryptPayload(password, obj){
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var plain = te.encode(JSON.stringify(obj));
+    return deriveKek(password, salt, PW_ITER).then(function(key){
+      return crypto.subtle.encrypt({name: 'AES-GCM', iv: iv}, key, plain);
+    }).then(function(ct){
+      return {app: 'clavastack-nachlassplan', version: 2, enc: 'AES-GCM', kdf: 'PBKDF2-SHA256',
+              iterations: PW_ITER, savedAt: new Date().toISOString(),
+              salt: b64e(salt), iv: b64e(iv), ciphertext: b64e(ct)};
+    });
+  }
+  // Compact backup text (AES-256-GCM + gzip + Base64) for a secure note in the password manager.
+  // The backup password is mandatory; without it the plan structure would be plaintext in the clipboard.
   function backupToManager(){
-    var payload = JSON.stringify({app: 'clavastack-nachlassplan', version: 1, savedAt: new Date().toISOString(), state: state});
-    packText(payload).then(function(packed){
-      var note = 'Bitcoin Inheritance Planner Backup' + (active ? ' (' + active.name + ')' : '') + ' ' + PX.ymd(new Date()) + '\n' + packed;
-      return copyText(note).then(function(){ return note.length; });
+    if(secretBlocked()) return;
+    askPassword({
+      title: T('Backup-Passwort festlegen', 'Set a backup password'),
+      text: T('Das Backup wird mit diesem Passwort verschlüsselt. Mindestens 10 Zeichen. Du brauchst es später zum Wiederherstellen. Schreibe es sicher auf.', 'The backup is encrypted with this password. At least 10 characters. You need it later to restore. Write it down safely.'),
+      confirm: true, minLen: BACKUP_MIN_PASSWORD, okLabel: T('Sichern', 'Back up')
+    }).then(function(pw){
+      if(!pw) return null;
+      var payload = {app: 'clavastack-nachlassplan', version: 1, savedAt: new Date().toISOString(), state: state};
+      return encryptPayload(pw, payload).then(function(env){
+        return packText(JSON.stringify(env)).then(function(packed){
+          var note = 'Bitcoin Inheritance Planner Backup (encrypted) ' + PX.ymd(new Date()) + '\n' + packed;
+          return copyText(note).then(function(){ return note.length; });
+        });
+      });
     }).then(function(len){
+      if(len == null) return;
       var long = len > BACKUP_NOTE_LIMIT;
       return ask({
-        title: T('Backup kopiert', 'Backup copied'),
-        text: T('Der Backup-Text (' + len + ' Zeichen) ist in der Zwischenablage.\n\n1. Öffne deinen Passwort-Manager, zum Beispiel Bitwarden.\n2. Lege eine „Sichere Notiz“ an, etwa „Bitcoin Vererbungsplan Backup“.\n3. Füge den Text in das Notizfeld ein und speichere.\n4. Lösche danach die Zwischenablage.\n\nDer Text enthält keine Seeds, PINs oder Passphrasen, aber den Aufbau deines Setups.' +
+        title: T('Verschlüsseltes Backup kopiert', 'Encrypted backup copied'),
+        text: T('Der verschlüsselte Backup-Text (' + len + ' Zeichen) ist in der Zwischenablage und wird nach 60 Sekunden automatisch geleert.\n\n1. Öffne deinen Passwort-Manager, zum Beispiel Bitwarden.\n2. Lege eine „Sichere Notiz“ an, etwa „Bitcoin Vererbungsplan Backup“.\n3. Füge den Text in das Notizfeld ein und speichere.\n4. Bewahre das Backup-Passwort getrennt vom Handy auf.\n\nDer Text enthält keine Seeds, PINs oder Passphrasen. Zum Wiederherstellen brauchst du das Backup-Passwort.' +
                   (long ? '\n\nAchtung: Der Text ist länger als das übliche Notizlimit von etwa 10.000 Zeichen. Nutze dann „Als Datei teilen“ und hänge die Datei an einen Eintrag.' : ''),
-                'The backup text (' + len + ' characters) is on the clipboard.\n\n1. Open your password manager, for example Bitwarden.\n2. Create a "Secure note", e.g. "Bitcoin inheritance plan backup".\n3. Paste the text into the notes field and save.\n4. Clear the clipboard afterwards.\n\nThe text contains no seeds, PINs or passphrases, but the structure of your setup.' +
+                'The encrypted backup text (' + len + ' characters) is on the clipboard and will be cleared automatically after 60 seconds.\n\n1. Open your password manager, for example Bitwarden.\n2. Create a "Secure note", e.g. "Bitcoin inheritance plan backup".\n3. Paste the text into the notes field and save.\n4. Keep the backup password apart from your phone.\n\nThe text contains no seeds, PINs or passphrases. You need the backup password to restore it.' +
                   (long ? '\n\nNote: the text is longer than the usual note limit of about 10,000 characters. Use "Share as file" and attach the file to an entry instead.' : '')),
         ok: T('Verstanden', 'Got it'), cancel: false
       });
@@ -917,8 +991,8 @@
   var origSavePlan = window.savePlan;
   window.savePlan = function(){
     sheet(T('Plan sichern', 'Back up plan'), [
-      {label: T('In Passwort-Manager sichern (Text kopieren)', 'Save to password manager (copy text)')},
-      {label: T('Als Datei teilen (optional mit Passwort)', 'Share as file (optional password)')}
+      {label: T('In Passwort-Manager sichern (verschlüsselt)', 'Save to password manager (encrypted)')},
+      {label: T('Als Datei teilen (mit Passwort)', 'Share as file (with password)')}
     ]).then(function(i){
       if(i === 0) backupToManager(); else if(i === 1) origSavePlan();
     });
@@ -959,6 +1033,7 @@
   /* ---------- Feedback for PDF and graphic: never silent ---------- */
   var origBuild = window.buildAndPrint;
   window.buildAndPrint = function(){
+    if(secretBlocked()) return;
     var t0 = Date.now();
     toast(T('PDF wird vorbereitet ...', 'Preparing the PDF ...'));
     try { origBuild.apply(this, arguments); } catch(err){ showFatal('PDF: ' + (err && err.message)); return; }
@@ -968,6 +1043,7 @@
   };
   var origOpenDiagram = window.openDiagram;
   window.openDiagram = function(mode){
+    if(secretBlocked()) return;
     if(planEmpty()){ toast(T('Noch keine Angaben im Plan. Ergänze zuerst dein Setup.', 'No plan details yet. Add your setup first.'), 'err'); return; }
     // a stale print mode of the graphic must not disturb the display
     if(document.body.classList.contains('diagram-print')) window.dispatchEvent(new Event('afterprint'));

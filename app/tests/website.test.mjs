@@ -19,6 +19,14 @@ function slice(src, from, to) {
   return src.slice(a, b);
 }
 
+test('website ships a Content Security Policy', () => {
+  const html = read('index.html');
+  assert.ok(html.includes('Content-Security-Policy'), 'CSP meta tag is present');
+  assert.ok(html.includes("default-src 'self'"), 'CSP has a self-only default');
+  assert.ok(html.includes("connect-src 'self'"), 'CSP blocks external connections');
+  assert.ok(html.includes("object-src 'none'"), 'CSP blocks plugins');
+});
+
 test('website uses local Roboto, not Google Fonts', () => {
   const html = read('index.html');
   assert.ok(!html.includes('fonts.googleapis.com'), 'no Google Fonts request');

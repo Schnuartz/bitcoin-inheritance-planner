@@ -214,3 +214,73 @@ test('password prompt captures the submitted value and offers a visible cancel b
   assert.match(src, /id="px-pw-cancel"/);
   assert.match(src, /pw-cancel/);
 });
+
+/* ---------- Backup encryption (app-shell.js) ---------- */
+function loadBackupCrypto() {
+  const src = read('src', 'app-shell.js');
+  const code =
+    'var PW_ITER = 600000;\n' +
+    slice(src, 'var te = new TextEncoder()', 'function loadJson(key)') +
+    slice(src, 'var clipTimer = null;', 'function backupToManager(){');
+  return new Function(code + '\nreturn {encryptPayload: encryptPayload};')();
+}
+
+test('backup: payload is encrypted with AES-GCM and opens with the plan decryptor', async () => {
+  const c = loadBackupCrypto();
+  const env = await c.encryptPayload('a long backup password', { state: { hello: 'plan' } });
+  assert.equal(env.enc, 'AES-GCM');
+  assert.equal(env.kdf, 'PBKDF2-SHA256');
+  assert.equal(env.iterations, 600000);
+  const file = loadFileCrypto();
+  assert.deepEqual(await file.decryptState('a long backup password', env), { state: { hello: 'plan' } });
+  await assert.rejects(file.decryptState('wrong password', env));
+});
+
+test('backup: the encrypted envelope does not expose the plan structure', async () => {
+  const c = loadBackupCrypto();
+  const env = await c.encryptPayload('a long backup password', { state: { hello: 'plan' } });
+  assert.ok(!JSON.stringify(env).includes('hello'), 'payload is not readable without the password');
+});
+
+/* ---------- Secret guard (index.html) ---------- */
+function loadSecretGuard() {
+  const html = read('..', 'index.html');
+  const code = slice(html, 'var BIP39_WORDS', 'function stateHasSecret');
+  return new Function(code + '\nreturn {looksLikeSecret: looksLikeSecret};')();
+}
+
+test('secret guard: BIP39 seeds, xprv, WIF and 64-hex are detected', () => {
+  const g = loadSecretGuard();
+  const seed = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+  assert.equal(g.looksLikeSecret(seed), true);
+  assert.equal(g.looksLikeSecret('xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi'), true);
+  assert.equal(g.looksLikeSecret('5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ'), true);
+  assert.equal(g.looksLikeSecret('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'), true);
+  assert.equal(g.looksLikeSecret('Tresor im Keller, Bank Mueller'), false);
+  assert.equal(g.looksLikeSecret('Ledger Nano S Plus im Safe'), false);
+});
+
+/* ---------- URL allowlist (app-shell.js) ---------- */
+function loadSafeUrl() {
+  const src = read('src', 'app-shell.js');
+  const code = slice(src, 'function safeExternalUrl', 'function openLink');
+  return new Function('location', code + '\nreturn safeExternalUrl;')({ href: 'https://clavastack.com/' });
+}
+
+test('external links only allow http(s)', () => {
+  const safe = loadSafeUrl();
+  assert.equal(safe('https://clavastack.com/security-talk'), 'https://clavastack.com/security-talk');
+  assert.equal(safe('http://example.com'), 'http://example.com/');
+  assert.equal(safe('javascript:alert(1)'), null);
+  assert.equal(safe('data:text/html,<script>alert(1)</script>'), null);
+  assert.equal(safe('file:///etc/passwd'), null);
+  assert.equal(safe('intent://foo'), null);
+});
+
+test('export: no plaintext plan path and no optional backup password', () => {
+  const html = read('..', 'index.html');
+  assert.ok(!html.includes('allowEmpty:true'), 'no empty password export');
+  const shell = read('src', 'app-shell.js');
+  assert.ok(shell.includes('encryptPayload(pw, payload)'), 'password manager backup is encrypted');
+  assert.ok(!/packText\(payload\)/.test(shell), 'no plaintext backup payload');
+});
