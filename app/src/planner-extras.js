@@ -295,12 +295,12 @@
   // people. They therefore contain NO plan details: no plan name, seed names, storage places or checklist items.
   // The checklist stays inside the app.
   function descriptionFor(){
-    return T('Jährlicher Bitcoin-Check. Öffne die App „Bitcoin Inheritance Planner“ und arbeite die Checkliste ab.',
-             'Yearly Bitcoin check. Open the "Bitcoin Inheritance Planner" app and work through the checklist.');
+    return T('Jährliche Prüfung. Öffne die App und arbeite die Checkliste ab.',
+             'Yearly check. Open the app and work through the checklist.');
   }
   // Neutral title; with several plans only the plan number tells them apart (never the plan name)
   function calendarTitle(check){
-    return T('Jährlicher Bitcoin-Check', 'Yearly Bitcoin check') + (check && check.planNo > 1 ? ' (' + T('Plan ', 'Plan ') + check.planNo + ')' : '');
+    return T('Jährliche Prüfung', 'Yearly check') + (check && check.planNo > 1 ? ' (' + T('Plan ', 'Plan ') + check.planNo + ')' : '');
   }
   // check = {date, time, planNo, planId}
   function buildIcs(check){
@@ -311,7 +311,7 @@
     var desc = descriptionFor();
     var title = calendarTitle(check);
     var lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClavaStack//Bitcoin Inheritance Planner//EN', 'CALSCALE:GREGORIAN',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ClavaStack//Planner//EN', 'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
       'UID:yearly-check-' + (check.planId || icsStamp(start).slice(4, 8)) + '@inheritance-planner.clavastack.com',
       'DTSTAMP:' + utc,
@@ -320,7 +320,7 @@
       'RRULE:FREQ=YEARLY',
       'SUMMARY:' + icsEscape(title),
       'DESCRIPTION:' + icsEscape(desc),
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P7D', 'DESCRIPTION:' + icsEscape(T('In einer Woche: Bitcoin-Jahrescheck', 'In one week: yearly Bitcoin check')), 'END:VALARM',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-P7D', 'DESCRIPTION:' + icsEscape(T('In einer Woche: Jahrescheck', 'In one week: yearly check')), 'END:VALARM',
       'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0S', 'DESCRIPTION:' + icsEscape(title), 'END:VALARM',
       'END:VEVENT', 'END:VCALENDAR'
     ];
@@ -458,7 +458,7 @@
       for(var i = 0; i < NOTIF_COUNT; i++){
         list.push({
           id: 100 + ref.no * 10 + i,
-          title: T('Dein Bitcoin-Jahrescheck ist fällig', 'Your yearly Bitcoin check is due'),
+          title: T('Jahrescheck fällig', 'Yearly check due'),
           body: T('Öffne die App und arbeite deine Checkliste ab.', 'Open the app and work through your checklist.'),
           schedule: {at: occurrenceIn(first.getFullYear() + i, md, t), allowWhileIdle: true},
           extra: {planId: ref.id}

@@ -37,7 +37,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Check JavaScript syntax
         run: |
           for f in src/*.js ../diagram.js scripts/*.mjs; do node --check "$f"; done
@@ -56,9 +56,9 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     env:
-      # Signing secrets are only handed to builds on master and on tags, never to pull requests:
-      # a pull request could change this workflow and read them.
-      KEYSTORE_B64: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_B64 || '' }}
+      # Only a boolean is visible to every step. The keystore itself is handed to the signing step only,
+      # so a compromised npm install script cannot read it.
+      SIGNING_ENABLED: ${{ github.event_name != 'pull_request' && secrets.ANDROID_KEYSTORE_B64 != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -75,7 +75,7 @@ jobs:
           SDKM="$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-36" "build-tools;36.0.0"
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Set version (release tag name, otherwise 1.0.<run number>)
         run: |
           if [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then NAME="${GITHUB_REF_NAME#app-v}"; else NAME="1.0.${{ github.run_number }}"; fi
@@ -91,8 +91,10 @@ jobs:
           name: android-debug-apk
           path: app/android/app/build/outputs/apk/debug/*.apk
       - name: Signed release builds (only when a signing key is configured)
-        if: ${{ env.KEYSTORE_B64 != '' }}
+        if: ${{ env.SIGNING_ENABLED == 'true' }}
         env:
+          # Step-level only: npm ci and every other step in this job never see the keystore.
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -102,11 +104,11 @@ jobs:
           printf 'storeFile=../release.keystore\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
           ./gradlew assembleRelease bundleRelease $VERSION_ARGS
       - name: Remove signing material from the runner
-        if: ${{ always() && env.KEYSTORE_B64 != '' }}
+        if: always()
         working-directory: app/android
         run: rm -f release.keystore keystore.properties
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: ${{ env.KEYSTORE_B64 != '' }}
+        if: ${{ env.SIGNING_ENABLED == 'true' }}
         with:
           name: android-release
           path: |
@@ -124,7 +126,7 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run sync
       - name: Build for the simulator (unsigned)
         run: |

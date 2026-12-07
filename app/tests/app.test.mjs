@@ -106,14 +106,14 @@ test('plan file: crafted iteration counts are bounded', () => {
   assert.equal(c.iterationsFor({ iterations: 600000 }), 600000);
 });
 
-/* ---------- PIN key handling (app-shell.js) ---------- */
+/* ---------- Password key handling (app-shell.js) ---------- */
 function loadShellCrypto() {
   const src = read('src', 'app-shell.js');
   const code = slice(src, 'var te = new TextEncoder()', 'function loadJson(key)');
   return new Function(code + '\nreturn {encBytes: encBytes, decBytes: decBytes, deriveKek: deriveKek, importDek: importDek, unwrapDek: unwrapDek, b64e: b64e, b64d: b64d};')();
 }
 
-test('pin: the data key is not extractable and survives wrap and unwrap', async () => {
+test('password: the data key is not extractable and survives wrap and unwrap', async () => {
   const s = loadShellCrypto();
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const dek = await s.importDek(raw);
@@ -126,16 +126,16 @@ test('pin: the data key is not extractable and survives wrap and unwrap', async 
   const again = await s.unwrapDek(wrapped, await s.deriveKek('12345678', salt, 1000));
   assert.equal(again.extractable, false);
   assert.equal(new TextDecoder().decode(await s.decBytes(again, data)), 'secret plan');
-  await assert.rejects(s.unwrapDek(wrapped, await s.deriveKek('87654321', salt, 1000)), 'wrong PIN must fail');
+  await assert.rejects(s.unwrapDek(wrapped, await s.deriveKek('87654321', salt, 1000)), 'wrong password must fail');
 });
 
-test('pin: changing the PIN keeps the same data key', async () => {
+test('password: changing the password keeps the same data key', async () => {
   const s = loadShellCrypto();
   const raw = crypto.getRandomValues(new Uint8Array(32));
   const dek = await s.importDek(raw);
   const salt1 = crypto.getRandomValues(new Uint8Array(16)), salt2 = crypto.getRandomValues(new Uint8Array(16));
   const wrapped1 = await s.encBytes(await s.deriveKek('11111111', salt1, 1000), raw);
-  // same steps as changePin: decrypt with the old PIN key, wrap with the new one
+  // same steps as changePassword: decrypt with the old password key, wrap with the new one
   const raw2 = await s.decBytes(await s.deriveKek('11111111', salt1, 1000), wrapped1);
   const wrapped2 = await s.encBytes(await s.deriveKek('22222222', salt2, 1000), raw2);
   const data = await s.encBytes(dek, new TextEncoder().encode('kept'));
@@ -196,4 +196,91 @@ test('calendar entry carries no plan details', () => {
   assert.ok(/SUMMARY:.*Plan 2/.test(ics), 'plans are told apart by number only');
   const first = PX.buildIcs({ date: '2027-03-01', time: '10:00', planNo: 1, planId: 'abc' });
   assert.ok(!/Plan 1/.test(first));
+});
+
+test('password: new passwords require at least 10 characters', () => {
+  const src = read('src', 'app-shell.js');
+  assert.match(src, /PW_MIN_NEW = 10/);
+  assert.match(src, /PW_MAX = 128/);
+  assert.match(src, /PW_ITER = 600000/);
+  assert.ok(!src.includes('PIN_MIN_NEW'), 'old PIN constant must be gone');
+  assert.ok(!src.includes('pinPad('), 'old numeric keypad must be gone');
+});
+
+test('password prompt captures the submitted value and offers a visible cancel button', () => {
+  const src = read('src', 'app-shell.js');
+  assert.match(src, /var submitted = inp\.value;/);
+  assert.match(src, /inp\.disabled = on/);
+  assert.match(src, /id="px-pw-cancel"/);
+  assert.match(src, /pw-cancel/);
+});
+
+/* ---------- Backup encryption (app-shell.js) ---------- */
+function loadBackupCrypto() {
+  const src = read('src', 'app-shell.js');
+  const code =
+    'var PW_ITER = 600000;\n' +
+    slice(src, 'var te = new TextEncoder()', 'function loadJson(key)') +
+    slice(src, 'var clipTimer = null;', 'function backupToManager(){');
+  return new Function(code + '\nreturn {encryptPayload: encryptPayload};')();
+}
+
+test('backup: payload is encrypted with AES-GCM and opens with the plan decryptor', async () => {
+  const c = loadBackupCrypto();
+  const env = await c.encryptPayload('a long backup password', { state: { hello: 'plan' } });
+  assert.equal(env.enc, 'AES-GCM');
+  assert.equal(env.kdf, 'PBKDF2-SHA256');
+  assert.equal(env.iterations, 600000);
+  const file = loadFileCrypto();
+  assert.deepEqual(await file.decryptState('a long backup password', env), { state: { hello: 'plan' } });
+  await assert.rejects(file.decryptState('wrong password', env));
+});
+
+test('backup: the encrypted envelope does not expose the plan structure', async () => {
+  const c = loadBackupCrypto();
+  const env = await c.encryptPayload('a long backup password', { state: { hello: 'plan' } });
+  assert.ok(!JSON.stringify(env).includes('hello'), 'payload is not readable without the password');
+});
+
+/* ---------- Secret guard (index.html) ---------- */
+function loadSecretGuard() {
+  const html = read('..', 'index.html');
+  const code = slice(html, 'var BIP39_WORDS', 'function stateHasSecret');
+  return new Function(code + '\nreturn {looksLikeSecret: looksLikeSecret};')();
+}
+
+test('secret guard: BIP39 seeds, xprv, WIF and 64-hex are detected', () => {
+  const g = loadSecretGuard();
+  const seed = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about';
+  assert.equal(g.looksLikeSecret(seed), true);
+  assert.equal(g.looksLikeSecret('xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi'), true);
+  assert.equal(g.looksLikeSecret('5HueCGU8rMjxEXxiPuD5BDku4MkFqeZyd4dZ1jvhTVqvbTLvyTJ'), true);
+  assert.equal(g.looksLikeSecret('0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'), true);
+  assert.equal(g.looksLikeSecret('Tresor im Keller, Bank Mueller'), false);
+  assert.equal(g.looksLikeSecret('Ledger Nano S Plus im Safe'), false);
+});
+
+/* ---------- URL allowlist (app-shell.js) ---------- */
+function loadSafeUrl() {
+  const src = read('src', 'app-shell.js');
+  const code = slice(src, 'function safeExternalUrl', 'function openLink');
+  return new Function('location', code + '\nreturn safeExternalUrl;')({ href: 'https://clavastack.com/' });
+}
+
+test('external links only allow http(s)', () => {
+  const safe = loadSafeUrl();
+  assert.equal(safe('https://clavastack.com/security-talk'), 'https://clavastack.com/security-talk');
+  assert.equal(safe('http://example.com'), 'http://example.com/');
+  assert.equal(safe('javascript:alert(1)'), null);
+  assert.equal(safe('data:text/html,<script>alert(1)</script>'), null);
+  assert.equal(safe('file:///etc/passwd'), null);
+  assert.equal(safe('intent://foo'), null);
+});
+
+test('export: no plaintext plan path and no optional backup password', () => {
+  const html = read('..', 'index.html');
+  assert.ok(!html.includes('allowEmpty:true'), 'no empty password export');
+  const shell = read('src', 'app-shell.js');
+  assert.ok(shell.includes('encryptPayload(pw, payload)'), 'password manager backup is encrypted');
+  assert.ok(!/packText\(payload\)/.test(shell), 'no plaintext backup payload');
 });
