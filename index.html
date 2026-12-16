@@ -1132,8 +1132,8 @@ var STRINGS = {
     timelockStorePwm:'Password Manager',
     timelockStoreOther:'Other storage locations',
     timelockStoreOtherPh:'e.g. SD card in safe, backup computer, USB stick with notary',
-    digQ:'Have you also saved the inheritance plan digitally (SD card / USB)?',
-    digEncrypted:'Encrypted?',
+    digQ:'Would you like to keep a digital copy of your inheritance plan later, for example on an SD card or USB drive?',
+    digEncrypted:'Would you like to encrypt the digital copy?',
     summary:'Summary', hwWallets:'Hardware Wallets', seedPhrases:'Seed Phrases',
     smartcards:'Smartcards', softwareWallets:'Software Wallets',
     exchanges:'Exchanges / Services', seedsInMultisig:'Seeds in Multisig',
@@ -1268,7 +1268,7 @@ var STRINGS = {
     pdfLoginLabel:'Login (email or phone):', pdfPassword3:'Password:',
     pdfPwmApp:'App:', pdfDeviceLabel3:'Device:', pdfLoginPIN:'Login PIN:', pdfMasterPassword:'Master password:',
     pdfDigTitle:'Digital Backup of this Plan',
-    pdfDigDetail:function(enc){ return 'This plan is additionally stored digitally'+(enc?' and encrypted':'')+'.'; },
+    pdfDigDetail:function(enc){ return 'A digital copy is planned.'+(enc?' The copy is to be encrypted.':''); },
     pdfDigLocation:'Where (SD card / USB / location):',
     pdfDigPassword:'Decryption password (handwritten):',
     pdfMultisigSectionTitle:'Multisig Wallets',
@@ -1571,8 +1571,8 @@ var STRINGS = {
     timelockStorePwm:'Passwort-Manager',
     timelockStoreOther:'Weitere Speicherorte',
     timelockStoreOtherPh:'z. B. SD-Karte im Tresor, Backup-Rechner, USB-Stick beim Notar',
-    digQ:'Hast du den Nachlassplan auch digital gespeichert (SD-Karte / USB)?',
-    digEncrypted:'Verschlüsselt?',
+    digQ:'Möchtest du später eine digitale Kopie deines Nachlassplans aufbewahren, zum Beispiel auf einer SD-Karte oder einem USB-Stick?',
+    digEncrypted:'Möchtest du die digitale Kopie verschlüsseln?',
     summary:'Zusammenfassung', hwWallets:'Hardware-Wallets', seedPhrases:'Seed-Phrasen',
     smartcards:'Smartcards', softwareWallets:'Software-Wallets',
     exchanges:'Börsen / Dienste', seedsInMultisig:'Seeds in Multisig',
@@ -1706,7 +1706,7 @@ var STRINGS = {
     pdfLoginLabel:'Login (E-Mail oder Telefon):', pdfPassword3:'Passwort:',
     pdfPwmApp:'App:', pdfDeviceLabel3:'Gerät:', pdfLoginPIN:'Login-PIN:', pdfMasterPassword:'Master-Passwort:',
     pdfDigTitle:'Digitale Sicherung dieses Plans',
-    pdfDigDetail:function(enc){ return 'Dieser Plan ist zusätzlich digital gespeichert'+(enc?' und verschlüsselt':'')+'.'; },
+    pdfDigDetail:function(enc){ return 'Eine digitale Kopie dieses Plans ist vorgesehen.'+(enc?' Die Kopie soll verschlüsselt werden.':''); },
     pdfDigLocation:'Wo (SD-Karte / USB / Ort):',
     pdfDigPassword:'Entschlüsselungs-Passwort (handschriftlich):',
     pdfMultisigSectionTitle:'Multisig-Wallets',
@@ -2428,7 +2428,7 @@ var CHAPTER_COPY = {
     lianaSigType:["Liana wallet type","Choose whether your Liana setup uses single-sig or multisig."],
     liana:["Liana wallets","Document each primary path and recovery path."],
     timelock:["Timelock recovery","Document the recovery setup and where its backups are stored."],
-    dig:["Digital copy","Record where you saved the plan and whether it is encrypted."],
+    dig:["Digital copy","Decide whether you want to keep a digital copy and encrypt it."],
     contacts:["Trusted contacts","Add people who can help your heirs with the recovery process."],
     summary:["Review your plan","Check the information and prepare your PDF."]
   },
@@ -2448,7 +2448,7 @@ var CHAPTER_COPY = {
     lianaSigType:["Liana-Wallet-Typ","Single-Sig oder Multisig für deine Liana-Einrichtung auswählen."],
     liana:["Liana-Wallets","Primär- und Recovery-Pfade dokumentieren."],
     timelock:["Timelock Recovery","Recovery-Setup und Aufbewahrung der Backups festhalten."],
-    dig:["Digitale Kopie","Speicherort und Verschlüsselung des Plans festhalten."],
+    dig:["Digitale Kopie","Entscheide, ob du eine digitale Kopie aufbewahren und verschlüsseln möchtest."],
     contacts:["Vertrauenswürdige Kontakte","Personen eintragen, die deine Erben unterstützen können."],
     summary:["Plan prüfen","Angaben kontrollieren und den PDF-Plan vorbereiten."]
   }
@@ -5454,7 +5454,7 @@ document.addEventListener("DOMContentLoaded", function(){
  registerOfflineSupport();
 });
 </script>
-<script src="diagram.js?v=20261216-37"></script>
+<script src="diagram.js?v=20261216-38"></script>
 <div style="text-align:center;padding:0 24px;">
   <button type="button" id="offline-status-badge" class="app-header-offline-badge is-checking" onclick="prepareOfflineNow()" aria-live="polite" title="Prepare offline cache"><span class="offline-status-dot" aria-hidden="true"></span><span id="offline-status-text">Offline available</span><span id="offline-status-check" class="offline-status-check" hidden>✓</span></button>
 </div>

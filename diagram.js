@@ -178,8 +178,10 @@
     }
     if(state.book.use===true) add(node('book','storage',tr('Passwortbuch','Password book'),[],3));
     if(state.dig.use===true){
-      var digitalTitle=state.dig.enc?tr('Verschlüsseltes Digital-Backup','Encrypted digital backup'):tr('Digitales Backup','Digital backup');
-      add(node('digital','storage',digitalTitle,state.dig.enc?[]:[tr('Nicht verschlüsselt','Unencrypted')],3));
+      var digitalDetails=[];
+      if(state.dig.enc===true) digitalDetails.push(tr('Verschlüsselung geplant','Encryption planned'));
+      if(state.dig.enc===false) digitalDetails.push(tr('Ohne Verschlüsselung geplant','Planned without encryption'));
+      add(node('digital','storage',tr('Digitale Kopie geplant','Digital copy planned'),digitalDetails,3));
     }
     if(state.timelock.use){
       var tl=state.timelock,tlLines=[];
