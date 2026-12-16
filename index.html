@@ -982,6 +982,11 @@ var STRINGS = {
     specterDiyNote:'Specter DIY (without Shield) cannot use smartcards – the seed phrase is stored directly on the device instead.',
     companionLabel:'Which companion app(s) do you use with this device?',
     companionNote:'Software for operating the hardware wallet. Multiple possible, per app on PC or phone.',
+    opendimeCheck:'A set-up OpenDime has one public Bitcoin address and no seed phrase. Plug it into a computer via USB and open index.htm on the stick. With an internet connection, you can check the balance for that address. While the stick is sealed, you cannot spend the bitcoin.',
+    opendimeSpend:'Read the manufacturer’s instructions for your version before opening the seal. Unsealing is irreversible and reveals the private key. Use a trusted computer and follow the instructions to transfer the full balance to a wallet you control (a sweep).',
+    opendimeManual:'Official OpenDime instructions',
+    opendimeAddress:'Public Bitcoin address (optional)',
+    opendimeSeedHint:'OpenDime has no seed phrase. Count only the seed phrases for your other wallets here.',
     companionApp:function(n){ return 'Companion App '+n; },
     appLabel:'App', selectSmall:'-- select --', onWhichDevice:'On which device?',
     deviceModelLabel:'Device model (optional)',
@@ -1212,7 +1217,7 @@ var STRINGS = {
     pdfContactRelLabel:'Who is this / Relationship:',
     pdfGlossary:'Glossary – Key Terms',
     pdfOverviewTable:'Seed Phrase', pdfOvBackups:'Backups', pdfOvAccounts:'Accounts', pdfOvPassphrases:'Passphrases', pdfOvMultisig:'Multisig',
-    pdfDevicesDetail:'Here are my devices with PIN and anti-phishing words (handwritten). Which seed phrase is on which device is listed in the "Seed Phrases" section.',
+    pdfDevicesDetail:'Here are my devices and where to find them. Any PINs and anti-phishing words are filled in by hand. The "Seed Phrases" section lists any seed phrases associated with these devices.',
     pdfDeviceTitle:function(n,m){ return 'Hardware Wallet '+(n+1)+(m?' – '+m:''); },
     pdfDeviceName:'Name / description of device:',
     pdfDeviceLocation:'Where is the device:',
@@ -1416,6 +1421,11 @@ var STRINGS = {
     specterDiyNote:'Specter DIY (ohne Shield) kann keine Smartcards verwenden – die Seed-Phrase wird stattdessen direkt auf dem Gerät gespeichert.',
     companionLabel:'Welche Companion-App(s) nutzt du mit diesem Gerät?',
     companionNote:'Software zur Bedienung des Hardware-Wallets. Mehrere möglich, je App auf PC oder Handy.',
+    opendimeCheck:'Ein eingerichteter OpenDime hat eine öffentliche Bitcoin-Adresse und keine Seed-Phrase. Stecke ihn per USB in einen Computer und öffne index.htm auf dem Stick. Mit Internetverbindung kannst du den Kontostand dieser Adresse prüfen. Solange der Stick versiegelt ist, lassen sich die Bitcoin nicht ausgeben.',
+    opendimeSpend:'Lies vor dem Entsiegeln die Herstelleranleitung für deine Version. Das Entsiegeln ist unumkehrbar und legt den privaten Schlüssel offen. Folge der Anleitung an einem vertrauenswürdigen Computer, um das gesamte Guthaben in eine eigene Wallet zu übertragen (Sweep).',
+    opendimeManual:'Offizielle OpenDime-Anleitung',
+    opendimeAddress:'Öffentliche Bitcoin-Adresse (optional)',
+    opendimeSeedHint:'OpenDime hat keine Seed-Phrase. Zähle hier nur die Seed-Phrasen deiner anderen Wallets.',
     companionApp:function(n){ return 'Companion-App '+n; },
     appLabel:'App', selectSmall:'-- wählen --', onWhichDevice:'Auf welchem Gerät?',
     deviceModelLabel:'Geräte-Modell (optional)',
@@ -1645,7 +1655,7 @@ var STRINGS = {
     pdfContactRelLabel:'Wer ist das / Beziehung:',
     pdfGlossary:'Glossar – wichtige Begriffe',
     pdfOverviewTable:'Seed-Phrase', pdfOvBackups:'Backups', pdfOvAccounts:'Accounts', pdfOvPassphrases:'Passphrasen', pdfOvMultisig:'Multisig',
-    pdfDevicesDetail:'Hier sind meine Geräte samt PIN und Anti-Phishing-Wörtern (handschriftlich). Welche Seed-Phrase auf welchem Gerät liegt, steht im Abschnitt „Seed-Phrasen".',
+    pdfDevicesDetail:'Hier sind meine Geräte und ihre Aufbewahrungsorte. Etwaige PINs und Anti-Phishing-Wörter werden handschriftlich ergänzt. Zugeordnete Seed-Phrasen stehen im Abschnitt „Seed-Phrasen“.',
     pdfDeviceTitle:function(n,m){ return 'Hardware-Wallet '+(n+1)+(m?' – '+m:''); },
     pdfDeviceName:'Name / Bezeichnung des Geräts:',
     pdfDeviceLocation:'Wo befindet sich das Gerät:',
@@ -1912,6 +1922,7 @@ var HW_MODELS = [
   {label:"Blockstream Jade",      url:"https://blockstream.com/jade", img:"assets/products/hw-jade.webp", manual:"https://help.blockstream.com/blockstream-jade/set-up-transact-recover-your-wallet/set-up-jade"},
   {label:"Blockstream Jade Plus", url:"https://blockstream.com/jade", img:"assets/products/hw-jade-plus.webp", manual:"https://help.blockstream.com/blockstream-jade/use-jade-air-gapped/air-gapped-jade-plus-setup"},
   {label:"Keepkey",               url:"https://www.keepkey.com",   img:"assets/products/hw-keepkey.png", manual:"https://www.keepkey.com/get-started"},
+  {label:"OpenDime",              url:"https://opendime.com/",     img:"assets/products/hw-opendime.webp", manual:"https://opendime.com/faq"},
   {label:"Andere",                url:"",                          img:"assets/products/hw-generic.png", antiPhish:true}
 ];
 // Von ClavaStack empfohlene Kauf-Stellen zuerst, danach die zuvor gelisteten Boersen. kyc:true = mit Verifizierung.
@@ -2113,6 +2124,7 @@ function newLianaWallet(){
 function anyLianaCompanion(){
   for(var d=0;d<state.devices.length;d++){
     var dv=state.devices[d];
+    if(isOpendime(dv)) continue;
     for(var c=0;c<(dv.companions||[]).length;c++){ if(dv.companions[c].app==="Liana") return true; }
   }
   return false;
@@ -2171,6 +2183,11 @@ function hotWalletList(){ var out=[]; for(var i=0;i<state.sw.pc;i++){ out.push({
 function hotLabelById(id){ var l=hotWalletList(); for(var i=0;i<l.length;i++){ if(l[i].id===id) return l[i].label; } return id; }
 function seedName(i){ var s=state.seeds[i]; return s ? (s.name||(tr("Seed-Phrase #","Seed #")+(i+1))) : (tr("Seed-Phrase #","Seed #")+(i+1)); }
 function newDevice(){ return {model:"", modelCustom:"", manualCustom:"", smartcards:0, smartcardNames:[], companions:[]}; }
+function isOpendime(device){ return !!device && device.model==="OpenDime"; }
+function opendimePhotoCredit(){
+  return '<a href="https://commons.wikimedia.org/wiki/File:Coinkite_Opendime_(42880206301).png" target="_blank" rel="noopener noreferrer">Gareth Halfacree</a> · '
+    +'<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>';
+}
 function newCompanion(){ return {app:"", appCustom:"", platform:"", model:""}; }
 function newBackup(){ return {type:"paper", brand:"", brandCustom:"", smartcard:"", bagDigital:true, bagNo:"", descriptorWithBackup:false}; }
 function deviceModelName(dv){ return (dv && dv.model==="Andere" && dv.modelCustom) ? dv.modelCustom : (dv?dv.model:""); }
@@ -2629,7 +2646,13 @@ function renderDev(i){
       +'<input class="form-control" type="text" value="'+esc(dv.manualCustom||"")+'" placeholder="'+L('customManualPh')+'" oninput="setDevManualCustom('+i+',this.value)"></div>';
   }
   if(m && m.img){ h+='<div class="wizard-device-preview"><img src="'+m.img+'" alt="'+esc(m.label)+'"></div>'; }
-  if(m && dv.model && !m.antiPhish){ h+='<p class="mini-note">'+Lf('antiPhishNotSupported',esc(dv.model))+'</p>'; }
+  if(isOpendime(dv)){
+    h+='<p class="mini-note">'+opendimePhotoCredit()+'</p>';
+    h+='<p class="wizard-hint">'+L('opendimeCheck')+'</p>';
+    h+='<p class="wizard-hint">'+L('opendimeSpend')+' <a href="'+m.manual+'" target="_blank" rel="noopener noreferrer">'+L('opendimeManual')+'</a></p>';
+  } else if(m && !m.antiPhish){
+    h+='<p class="mini-note">'+Lf('antiPhishNotSupported',esc(dv.model))+'</p>';
+  }
   if(m && m.specter && m.shield){
     h+='<div class="sub-block"><label class="form-label">'+L('smartcardCountLabel')+'</label>';
     h+='<p class="mini-note">'+L('smartcardNote')+'</p>';
@@ -2642,7 +2665,7 @@ function renderDev(i){
   } else if(m && m.specter && !m.shield){
     h+='<p class="mini-note">'+L('specterDiyNote')+'</p>';
   }
-  if(m){
+  if(m && !isOpendime(dv)){
     h+='<div class="sub-block"><label class="form-label">'+L('companionLabel')+'</label>';
     h+='<p class="mini-note">'+L('companionNote')+'</p>';
     h+=pills(dv.companions.length,0,4,"setCompanionCount("+i+",");
@@ -2686,6 +2709,7 @@ function renderSeedCount(){
   var h='<div class="section-card"><div class="section-card-body">';
   h+='<div class="wizard-question">'+L('seedCountQ')+'</div>';
   h+='<p class="wizard-hint">'+L('seedCountHint')+'</p>';
+  if(state.devices.some(isOpendime)) h+='<p class="mini-note">'+L('opendimeSeedHint')+'</p>';
   h+=pills(state.seeds.length,0,8,"setSeedCount(");
   h+=nav();
   h+='</div></div>';
@@ -2718,9 +2742,10 @@ var h='<div class="section-card"><div class="section-card-body">';
   for(var b=0;b<s.backups.length;b++){ h+=renderBackup(idx,b); }
   h+='</div>';
 
-  if(state.devices.length>0){
+  if(state.devices.some(function(device){ return !isOpendime(device); })){
     h+='<div class="sub-block"><label class="form-label">'+L('onWhichHW')+'</label>';
     for(var d=0;d<state.devices.length;d++){
+      if(isOpendime(state.devices[d])) continue;
       var on=s.devices.indexOf(d)>=0; var m2=getModel(state.devices[d].model);
       h+='<label class="chk-row"><input type="checkbox" '+(on?"checked":"")+' onchange="toggleSeedDevice('+idx+','+d+')"> '+esc(deviceLabel(d))+'</label>';
       if(on){
@@ -3525,7 +3550,7 @@ function lwAllCosigners(i){
 function lwDeviceIdxs(i){
   var seeds=lwAllSeedIdxs(i), out=[], seen={};
   for(var k=0;k<seeds.length;k++){ var s=state.seeds[seeds[k]]; if(!s) continue;
-    for(var d=0;d<(s.devices||[]).length;d++){ var di=s.devices[d]; if(state.devices[di] && !seen[di]){ seen[di]=1; out.push(di); } } }
+    for(var d=0;d<(s.devices||[]).length;d++){ var di=s.devices[d]; if(state.devices[di] && !isOpendime(state.devices[di]) && !seen[di]){ seen[di]=1; out.push(di); } } }
   return out;
 }
 function lwBackupRefs(i){
@@ -3623,7 +3648,9 @@ function lwDescriptorBackupSection(i){
   h+='<label class="chk-row"><input type="checkbox" '+(lw.descriptorInPasswordManager?"checked":"")+' onchange="toggleLwDescriptorInPwmDirect('+i+')"> '+tr('Wallet-Descriptor selbst im Passwort-Manager gespeichert','Wallet descriptor itself stored in the password manager')+'</label>';
 
   var allDevLabels=[];
-  for(var dd=0;dd<state.devices.length;dd++){ allDevLabels.push({id:dd,label:deviceLabel(dd)}); }
+  for(var dd=0;dd<state.devices.length;dd++){
+    if(!isOpendime(state.devices[dd])) allDevLabels.push({id:dd,label:deviceLabel(dd)});
+  }
   if(allDevLabels.length){
     h+='<div style="margin-top:8px;"><label class="form-label">'+tr('Zusätzlich: Wallet-Descriptor auf Hardware-Wallet registriert (gegen Blind-Signing)?','Additionally: wallet descriptor registered on a hardware wallet (against blind signing)?')+'</label>';
     for(var h2=0;h2<allDevLabels.length;h2++){ h+='<label class="chk-row"><input type="checkbox" '+(lw.descriptorLoadedOnHardwareWallets[allDevLabels[h2].id]?"checked":"")+' onchange="toggleLwDescriptorOnHwDirect('+i+',\''+allDevLabels[h2].id+'\')"> '+allDevLabels[h2].label+'</label>'; }
@@ -3722,6 +3749,7 @@ function buildIncompleteItems(){
     var dv=state.devices[d];
     if(!dv.model){ add(Lf('incDevNoModel',d+1), 'dev', d); }
     else if(dv.model==='Andere' && !dv.modelCustom){ add(Lf('incDevNoModelCustom',d+1), 'dev', d); }
+    if(isOpendime(dv)) continue;
     for(var c=0;c<(dv.companions||[]).length;c++){
       var cp=dv.companions[c];
       if(!cp.app){ add(Lf('incCompNoApp',d+1,c+1), 'dev', d); }
@@ -4236,7 +4264,7 @@ function ensureMsDb(ms){
 function msDeviceIdxs(i){
   var ms=state.multisigs[i], out=[], seen={};
   for(var k=0;k<ms.seeds.length;k++){ var s=state.seeds[ms.seeds[k]]; if(!s) continue;
-    for(var d=0;d<(s.devices||[]).length;d++){ var di=s.devices[d]; if(state.devices[di] && !seen[di]){ seen[di]=1; out.push(di); } } }
+    for(var d=0;d<(s.devices||[]).length;d++){ var di=s.devices[d]; if(state.devices[di] && !isOpendime(state.devices[di]) && !seen[di]){ seen[di]=1; out.push(di); } } }
   return out;
 }
 // Alle Seed-Phrase-Backups der Seeds dieses Multisigs (mit eindeutigem Schluessel "seedIdx:backupIdx").
@@ -4711,6 +4739,13 @@ function buildAndPrint(){
       if(manualUrl){ h+=manualQrBlock(manualUrl); }
       h+=eRow(L('pdfDeviceName'));
       h+=eRow(L('pdfDeviceLocation'));
+      if(isOpendime(dv)){
+        h+=eRow(L('opendimeAddress'));
+        h+='<p class="pdf-text">'+L('opendimeCheck')+'</p>';
+        h+='<p class="pdf-text">'+L('opendimeSpend')+'</p>';
+        h+='<p class="pdf-tamper-note">'+opendimePhotoCredit()+'</p></div>';
+        continue;
+      }
       h+=secRow(L('pdfDevicePIN'));
       if(m && m.antiPhish){ h+=eRow(L('pdfDeviceAntiPhishing')); }
       if(m && m.shield && dv.smartcards>0){
@@ -4757,7 +4792,7 @@ function buildAndPrint(){
       h+='<div class="pdf-wallet-block-title">'+Lf('pdfSeedSection',si+1)+(sd.name?" &ndash; "+esc(sd.name):"")+'</div>';
       if(sd.devices.length>0){
         var dn=[]; for(var k=0;k<sd.devices.length;k++){
-          var di=sd.devices[k]; if(state.devices[di]){
+          var di=sd.devices[k]; if(state.devices[di] && !isOpendime(state.devices[di])){
             var op=(sd.deviceOpts||{})[di]||{}; var tags=[];
             if(op.withSc)tags.push(LANG==='de'?"mit Smartcard verschlüsselt":"encrypted with smartcard");
             if(op.pin)tags.push(LANG==='de'?"PIN-verschlüsselt auf Gerät":"PIN-encrypted on device");

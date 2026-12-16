@@ -65,7 +65,7 @@
         edge('seed-'+i,'backup-'+i+'-'+j,tr('Backup','Backup'));
       }
       for(j=0;j<(s.devices||[]).length;j++){
-        d=s.devices[j]; if(!state.devices[d]) continue;
+        d=s.devices[j]; if(!state.devices[d] || isOpendime(state.devices[d])) continue;
         var dv=state.devices[d],dl=[detail(tr('Gerät','Device'),pdfDeviceModelName(dv))];
         if(dv.smartcards) dl.push(detail('Smartcards',(dv.smartcardNames||[]).filter(Boolean).join(', ')||dv.smartcards));
         var apps=(dv.companions||[]).map(companionAppName).filter(Boolean);
@@ -83,7 +83,11 @@
       if(!ids['device-'+i]){
         d=state.devices[i];
         var standaloneCatalog=getModel(d.model);
-        add(node('device-'+i,'device',label(pdfDeviceModelName(d),tr('Gerät ','Device ')+(i+1)),[(d.smartcards?detail('Smartcards',(d.smartcardNames||[]).filter(Boolean).join(', ')||d.smartcards):'')].concat((d.companions||[]).map(function(c){return detail('App',companionAppName(c));})),1,standaloneCatalog&&standaloneCatalog.img));
+        var lines=isOpendime(d)
+          ? [tr('Eine Bitcoin-Adresse','One Bitcoin address')]
+          : [d.smartcards?detail('Smartcards',(d.smartcardNames||[]).filter(Boolean).join(', ')||d.smartcards):'']
+            .concat((d.companions||[]).map(function(c){return detail('App',companionAppName(c));}));
+        add(node('device-'+i,'device',label(pdfDeviceModelName(d),tr('Gerät ','Device ')+(i+1)),lines,1,standaloneCatalog&&standaloneCatalog.img));
       }
     }
     ['pc','phone'].forEach(function(kind){

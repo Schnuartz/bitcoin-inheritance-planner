@@ -85,6 +85,8 @@ hand. Only fill it out on a trusted device, save/print it offline, and store pri
 
 ## License
 
+The [OpenDime photograph](https://commons.wikimedia.org/wiki/File:Coinkite_Opendime_(42880206301).png) by Gareth Halfacree is licensed under [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). The bundled WebP is a resized copy under the same license.
+
 Licensed under the [Common Public Attribution License 1.0 (CPAL-1.0)](LICENSE). Unlike a
 plain MIT/Apache license, CPAL contractually requires visible attribution: if you embed,
 redistribute, or build on this tool — including on your own website — [Exhibit B of the
