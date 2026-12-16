@@ -105,13 +105,13 @@ select.form-control option { background: var(--specter-dark-accent); }
 .toast.toast-ok { border-color: var(--specter-primary); }
 .toast.toast-err { border-color: var(--specter-coral); color: #FFB3B3; }
 /* ===== PDF ===== */
-#pdf-document { display: none; }
+#pdf-document { display: none; color: #0C1A27; overflow-wrap: anywhere; }
 @media print {
   #app-ui { display: none !important; }
   #offline-status-badge, .github-footer { display: none !important; }
   .toast { display: none !important; }
   #pdf-document { display: block !important; }
-  @page { size: A4; margin: 0; }
+  @page { size: A4 portrait; margin: 0; }
   body { background: #fff; }
 }
 #pdf-rh { position: fixed; top: 1cm; left: 1.8cm; right: 1.8cm; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #1F99E5; z-index: 100; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -129,10 +129,10 @@ select.form-control option { background: var(--specter-dark-accent); }
 .pdf-foot-space { height: 56pt; }
 #pdf-body { padding: 0 1.8cm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pdf-h1 { font-size: 16pt; font-weight: 800; color: #0C1A27; margin-bottom: 6pt; margin-top: 8pt; font-family: 'Roboto', system-ui, sans-serif; }
-.pdf-h2 { font-size: 11pt; font-weight: 700; color: #1F99E5; margin-bottom: 5pt; margin-top: 14pt; font-family: 'Roboto', system-ui, sans-serif; border-bottom: 1.5px solid #1F99E5; padding-bottom: 3pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf-h2 { font-size: 11pt; font-weight: 700; color: #1F99E5; margin-bottom: 5pt; margin-top: 14pt; font-family: 'Roboto', system-ui, sans-serif; border-bottom: 1.5px solid #1F99E5; padding-bottom: 3pt; break-after: avoid-page; page-break-after: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pdf-h3 { font-size: 9.5pt; font-weight: 700; color: #0C1A27; margin-bottom: 4pt; margin-top: 10pt; font-family: 'Roboto', system-ui, sans-serif; break-after: avoid-page; page-break-after: avoid; }
 .pdf-text { font-size: 8.5pt; line-height: 1.65; color: #2a2a2a; margin-bottom: 6pt; font-family: 'Roboto', system-ui, sans-serif; }
-.pdf-field-row { font-size: 8.5pt; color: #2a2a2a; margin-bottom: 8pt; display: flex; align-items: flex-end; gap: 4pt; font-family: 'Roboto', system-ui, sans-serif; }
+.pdf-field-row { font-size: 8.5pt; color: #2a2a2a; margin-bottom: 8pt; display: flex; align-items: flex-end; gap: 4pt; font-family: 'Roboto', system-ui, sans-serif; break-inside: avoid-page; page-break-inside: avoid; }
 .pdf-field-label { font-weight: 700; color: #0C1A27; white-space: nowrap; flex-shrink: 0; }
 .pdf-field-line { flex: 1; border-bottom: 1px solid #444; min-height: 14pt; }
 .pdf-field-line-wide { display: block; border-bottom: 1px solid #555; width: 100%; min-height: 14pt; margin-top: 2pt; margin-bottom: 6pt; }
@@ -312,7 +312,8 @@ select.form-control option { background: var(--specter-dark-accent); }
 .pdf-acc-row .lbl { font-weight: 700; color: #0C1A27; white-space: nowrap; }
 .pdf-acc-row .ln { flex: 1; border-bottom: 1px solid #555; min-height: 13pt; }
 .pdf-notes-page { page-break-before: always; }
-.pdf-notes-lines { height: 20.5cm; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, #888 23px, #888 24px); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf-notes-line { height: 6mm; border-bottom: 0.6pt solid #888; }
+.pdf-digital-block { break-inside: avoid-page; page-break-inside: avoid; }
 
 /* ---- RITREK App (Wizard) ---- */
 .ritrek-head { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
@@ -359,7 +360,7 @@ select.form-control option { background: var(--specter-dark-accent); }
 .sec-recs-consult-link { display: inline-block; font-size: 0.85rem; font-weight: 700; color: var(--specter-primary); text-decoration: none; padding: 8px 16px; border: 1px solid var(--specter-primary); border-radius: var(--radius); transition: background 0.2s, color 0.2s; }
 .sec-recs-consult-link:hover { background: var(--specter-primary); color: #fff; }
 </style>
-<link rel="stylesheet" href="diagram.css?v=20261115-36">
+<link rel="stylesheet" href="diagram.css?v=20261216-39">
 </head>
 <body>
 <div id="app-ui">
@@ -4874,10 +4875,11 @@ function buildAndPrint(){
 
   // 8. Digital backup
   if(state.dig.use===true){
-    h+='<h2 class="pdf-h2">'+L('pdfDigTitle')+'</h2>';
+    h+='<section class="pdf-digital-block"><h2 class="pdf-h2">'+L('pdfDigTitle')+'</h2>';
     h+='<p class="pdf-text">'+Lf('pdfDigDetail',state.dig.enc)+'</p>';
     h+=eRow(L('pdfDigLocation'));
     if(state.dig.enc){ h+=secRow(L('pdfDigPassword')); }
+    h+='</section>';
   }
 
   // 9. Multisig
@@ -5035,7 +5037,7 @@ function buildAndPrint(){
   // 13. Notes page
   h+='<h2 class="pdf-h2 pdf-notes-page">'+L('pdfNotes')+'</h2>';
   h+='<p class="pdf-text">'+L('pdfNotesText')+'</p>';
-  h+='<div class="pdf-notes-lines"></div>';
+  h+='<div aria-hidden="true">'+'<div class="pdf-notes-line"></div>'.repeat(34)+'</div>';
 
   var pdfBody=document.getElementById("pdf-body");
 

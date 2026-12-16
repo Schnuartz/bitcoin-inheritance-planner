@@ -184,7 +184,6 @@ body.diagram-open .github-footer,body.diagram-open #offline-status-badge { displ
   body.diagram-print .dg-flow-target > .dg-node { flex-basis: 190px; }
   body.diagram-print .dg-flow-target::before { left: -14px; }
   body.diagram-print.dg-sheet-print { page: diagram-overview; }
-  @page { size: A4 landscape; margin: 15mm; }
   @page diagram-overview { size: A4 landscape; margin: 0; }
 }
 
