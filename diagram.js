@@ -545,7 +545,9 @@
     document.body.classList.remove('diagram-print','dg-sheet-print');
     paint();
   }
-  window.addEventListener('beforeprint',window.prepareDiagramPrint);
+  window.addEventListener('beforeprint',function(){
+    if(document.body.classList.contains('diagram-open')) window.prepareDiagramPrint();
+  });
   window.addEventListener('afterprint',finishDiagramPrint);
   window.printDiagram=function(){
     if(diagramPrintPending) return;
