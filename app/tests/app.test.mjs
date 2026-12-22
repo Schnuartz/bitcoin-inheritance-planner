@@ -277,10 +277,38 @@ test('external links only allow http(s)', () => {
   assert.equal(safe('intent://foo'), null);
 });
 
-test('export: no plaintext plan path and no optional backup password', () => {
-  const html = read('..', 'index.html');
-  assert.ok(!html.includes('allowEmpty:true'), 'no empty password export');
+test('password manager backup remains encrypted', () => {
   const shell = read('src', 'app-shell.js');
   assert.ok(shell.includes('encryptPayload(pw, payload)'), 'password manager backup is encrypted');
   assert.ok(!/packText\(payload\)/.test(shell), 'no plaintext backup payload');
+});
+
+
+test('file export: empty passwords require confirmation and secret data blocks export', async () => {
+  const html = read('..', 'index.html');
+  const code = slice(html, 'function savePlan(){', '// ---- Secret guard:');
+  for (const [password, confirmed, secret, expected] of [
+    ['', true, false, 'plain'], ['', false, false, null],
+    [null, true, false, null], ['long password 123', false, false, 'encrypted'],
+    ['', true, true, null],
+  ]) {
+    const downloads = [], confirmations = [], prompts = [];
+    const deps = {
+      state: {example: 'plan'}, LANG: 'de', BACKUP_MIN_PASSWORD: 10,
+      stateHasSecret: () => secret, showSecretWarning: () => {},
+      L: key => key, askPassword: opts => { prompts.push(opts); return Promise.resolve(password); },
+      askUnencryptedSave: () => { confirmations.push(true); return Promise.resolve(confirmed); },
+      cryptoOK: () => true, encryptState: () => Promise.resolve({enc: 'AES-GCM'}),
+      triggerDownload: text => downloads.push(JSON.parse(text)), showToast: () => {},
+      alert: message => { throw new Error(message); },
+    };
+    new Function('deps', 'with(deps){' + code + '; return savePlan;}')(deps)();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(prompts.length, secret ? 0 : 1);
+    if (!secret) assert.equal(prompts[0].allowEmpty, true);
+    assert.equal(confirmations.length, !secret && password === '' ? 1 : 0);
+    assert.equal(downloads.length, expected ? 1 : 0);
+    if (expected === 'plain') assert.deepEqual(downloads[0], deps.state);
+    if (expected === 'encrypted') assert.equal(downloads[0].enc, 'AES-GCM');
+  }
 });

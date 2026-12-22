@@ -1154,7 +1154,7 @@ var STRINGS = {
     postPdfStep5Title:'Encrypted digital storage',
     postPdfStep5Body:'Store the plan encrypted on a USB stick, an offline storage medium, or a digital estate service. Keep the password and the storage location separate from each other.',
     savePlanBtn:'Save plan encrypted',
-    savePlanInfo:'Saves your current state as an encrypted <strong>.json</strong> file so you can continue later.',
+    savePlanInfo:'Saves your current state as a <strong>.json</strong> file. Encrypted with a password, unencrypted without one.',
     encryptionLabel:'Encryption: <strong>AES-256-GCM</strong>',
     keyDerivation:'Key derivation: <strong>PBKDF2-SHA256</strong> (210,000 iterations)',
     noRecovery:'<strong>Without the password there is no recovery</strong> – no reset, no support',
@@ -1166,7 +1166,7 @@ var STRINGS = {
     passwordMismatch:'Passwords do not match.',
     wrongPassword:'Wrong password',
     savePlanTitle:'Save plan encrypted',
-    savePlanText:'Set a password. You will need it later to load. There is no recovery – without the password the data is lost.',
+    savePlanText:'Set a password. If you leave it blank, the plan will be saved unencrypted.',
     saveLabel:'Save',
     decryptTitle:'Decrypt plan',
     decryptText:'Enter the password with which this plan was saved.',
@@ -2849,14 +2849,11 @@ function purInput(prefix,num,val){
 function renderWalletAcc(i,p){
   var w=walletOf(i,p); var avail=availIdx();
   var h='';
-  h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('fpLabel',p)+'</label>'
+  h+='<div class="form-group" id="fingerprint-'+i+'-'+p+'"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('fpLabel',p)+'</label>'
     +'<div style="display:flex;align-items:center;gap:8px;">'
     +'<input class="form-control" style="flex:1;" type="text" value="'+esc(w.fp||"")+'" placeholder="'+L('fpPh')+'" oninput="setWFp('+i+','+p+',this.value)">'
-    +fingerprintSquiggleFigure(w.fp)
-    +'</div></div>';
-  if((w.fp||'').trim() && !isValidFingerprint(w.fp)){
-    h+='<div class="mini-note" style="color:#f5b41e;">'+L('fpWarnInvalid')+'</div>';
-  }
+    +'<span class="fingerprint-preview">'+fingerprintSquiggleFigure(w.fp)+'</span>'
+    +'</div><div class="mini-note fingerprint-warning" style="color:#f5b41e;"'+((w.fp||'').trim() && !isValidFingerprint(w.fp)?'':' hidden')+'>'+L('fpWarnInvalid')+'</div></div>';
   // Derivation path / xPub are watch-only data (see offline hint) - like the fingerprint above,
   // only typeable in offline mode; otherwise the PDF leaves a handwritten line instead.
   if(state.offline){
@@ -2886,7 +2883,14 @@ function renderWalletAcc(i,p){
 function toggleWFmt(i,p,f){ var w=walletOf(i,p); var k=w.fmts.indexOf(f); if(k>=0){ if(w.fmts.length>1){ w.fmts.splice(k,1); } } else { w.fmts.push(f); if(!w.acc[f]){ w.acc[f]=1; w.pur[f]=[]; } } render(); }
 function setWAcc(i,p,f,n){ var w=walletOf(i,p); w.acc[f]=n; if(!w.pur[f])w.pur[f]=[]; w.pur[f].length=n; render(); }
 function setWPur(i,p,f,a,v){ var w=walletOf(i,p); if(!w.pur[f])w.pur[f]=[]; w.pur[f][a]=v; }
-function setWFp(i,p,v){ walletOf(i,p).fp=(v||'').trim().toUpperCase(); render(); }
+function setWFp(i,p,v){
+  var fp=(v||'').trim().toUpperCase();
+  walletOf(i,p).fp=fp;
+  var group=document.getElementById('fingerprint-'+i+'-'+p);
+  if(!group) return;
+  group.querySelector('.fingerprint-preview').innerHTML=fingerprintSquiggleFigure(fp);
+  group.querySelector('.fingerprint-warning').hidden=!fp || isValidFingerprint(fp);
+}
 function setWDerivPath(i,p,v){ walletOf(i,p).derivPath=v; }
 function setWXpub(i,p,v){ walletOf(i,p).xpub=v; }
 function setSeedName(i,v){ state.seeds[i].name=v; }
@@ -5175,16 +5179,56 @@ function triggerDownload(text, fname){
 
 
 
+function askUnencryptedSave(){
+  return new Promise(function(resolve){
+    var ov=document.createElement('div');
+    ov.className='modal-overlay modal-center';
+    ov.innerHTML='<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="unencrypted-title">'
+      +'<h3 id="unencrypted-title">'+(LANG==='de'?'Möchtest du es unverschlüsselt speichern?':'Do you want to save it unencrypted?')+'</h3>'
+      +'<div class="modal-actions"><button class="btn btn-ghost" id="unencrypted-no">'+(LANG==='de'?'Nein':'No')+'</button>'
+      +'<button class="btn btn-primary" id="unencrypted-yes">'+(LANG==='de'?'Ja':'Yes')+'</button></div></div>';
+    document.body.appendChild(ov);
+    function close(value){
+      if(!ov.parentNode) return;
+      ov.remove(); resolve(value);
+    }
+    ov.querySelector('#unencrypted-no').onclick=function(){ close(false); };
+    ov.querySelector('#unencrypted-yes').onclick=function(){ close(true); };
+    ov.addEventListener('keydown',function(e){
+      if(e.key==='Escape') close(false);
+      if(e.key==='Tab'){
+        e.preventDefault();
+        var no=ov.querySelector('#unencrypted-no'), yes=ov.querySelector('#unencrypted-yes');
+        (document.activeElement===no?yes:no).focus();
+      }
+    });
+    ov.addEventListener('mousedown',function(e){ if(e.target===ov) close(false); });
+    ov.querySelector('#unencrypted-no').focus();
+    requestAnimationFrame(function(){
+      if(!ov.parentNode) return;
+      ov.querySelector('.modal-box').classList.add('modal-visible');
+    });
+  });
+}
+
 function savePlan(){
   if(stateHasSecret()){ showSecretWarning(); return; }
   askPassword({
     title:L('savePlanTitle'),
-    text:LANG==='de' ? 'Lege ein Passwort mit mindestens 10 Zeichen fest. Der Plan wird immer verschlüsselt gespeichert.' : 'Set a password of at least 10 characters. The plan is always saved encrypted.',
-    confirm:true, minLen:BACKUP_MIN_PASSWORD, okLabel:L('saveLabel')
+    text:LANG==='de' ? 'Lege ein Passwort mit mindestens 10 Zeichen fest. Wenn du nichts eingibst, wird der Plan unverschlüsselt gespeichert.' : 'Set a password of at least 10 characters. If you leave it blank, the plan will be saved unencrypted.',
+    confirm:true, allowEmpty:true, minLen:BACKUP_MIN_PASSWORD, okLabel:L('saveLabel')
+  }).then(function(pw){
+    if(pw!=="") return pw;
+    return askUnencryptedSave().then(function(confirmed){ return confirmed ? "" : null; });
   }).then(function(pw){
     if(pw===null) return;
     var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
     var fname = "clavastack-inheritance-plan-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";
+    if(pw===""){
+      triggerDownload(JSON.stringify(state, null, 2), fname);
+      showToast(LANG==='de' ? 'Plan unverschlüsselt gespeichert' : 'Plan saved unencrypted');
+      return;
+    }
     if(!cryptoOK()){ alert(L('cryptoMissingSave')); return; }
     return encryptState(pw).then(function(env){
       triggerDownload(JSON.stringify(env, null, 2), fname);
