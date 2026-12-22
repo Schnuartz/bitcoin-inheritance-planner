@@ -239,6 +239,18 @@ select.form-control option { background: var(--specter-dark-accent); }
 .pdf-sw-details { flex: 1 1 auto; min-width: 0; }
 .pdf-sw-details .pdf-text { font-size: 7.8pt; line-height: 1.35; margin: 0 0 4pt; }
 .pdf-sw-details .pdf-field-row { font-size: 7.8pt; margin-bottom: 4pt; gap: 3pt; }
+.pdf-sw-kind-title { font-size: 8pt; font-weight: 700; color: #0C1A27; margin: 5pt 0 2pt; break-after: avoid-page; page-break-after: avoid; }
+.pdf-sw-group-heading { margin: 3pt 0 3pt; padding: 3pt 6pt; border-left: 2pt solid #1F99E5; border-radius: 0 3pt 3pt 0; background: #e8f4fd; color: #0C1A27; font-size: 7.5pt; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-after: avoid-page; page-break-after: avoid; }
+.pdf-sw-compact-item { border: 1px solid #c8d6e2; border-radius: 3pt; padding: 3pt 5pt; margin: 0 0 2pt; background: #fff; break-inside: avoid-page; page-break-inside: avoid; }
+.pdf-sw-compact-head { display: flex; align-items: baseline; gap: 5pt; font-size: 8pt; line-height: 1.2; }
+.pdf-sw-compact-number { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-width: 18pt; padding: 1pt 4pt; border-radius: 999px; background: #d9edf9; color: #0876b5; font-size: 7.5pt; font-weight: 800; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf-sw-compact-name { font-weight: 700; color: #0C1A27; }
+.pdf-sw-compact-details { margin: 2pt 0 0 23pt; color: #333; font-size: 7pt; line-height: 1.25; }
+.pdf-sw-compact-details > div { margin-top: 1pt; }
+.pdf-sw-compact-recovery { color: #444; }
+.pdf-seeds-intro { display: flex; align-items: flex-start; gap: 8pt; margin-bottom: 5pt; break-inside: avoid-page; page-break-inside: avoid; }
+.pdf-seeds-intro .pdf-text { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 8pt; line-height: 1.4; }
+.pdf-seed-intro-img { display: block; flex: 0 0 82pt; width: 82pt; height: 74pt; max-width: 82pt; max-height: 74pt; object-fit: contain; object-position: top center; margin: 0; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; }
 .pdf-smartcard-block { border: 1px dashed #aaa; border-radius: 4px; padding: 7pt 9pt; margin: 5pt 0; background: #fff; page-break-inside: avoid; }
 .pdf-smartcard-title { font-size: 8pt; font-weight: 700; color: #0C1A27; margin-bottom: 4pt; }
 .pdf-upsell { border: 1px solid #ffd9a0; border-left: 4px solid #ff9a1a; border-radius: 4px; padding: 9pt 11pt; margin: 8pt 0; background: #fff8ef; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -2425,7 +2437,7 @@ function usedScExcept(seedIdx){ var u={}; for(var i=0;i<state.seeds.length;i++){
 function scOptionsFor(seedIdx,curVal,deviceOnly){ var used=usedScExcept(seedIdx),pairs=allScPairs(),h=""; for(var i=0;i<pairs.length;i++){ var p=pairs[i]; if(deviceOnly!=null && parseInt(p.v.split("-")[0])!==deviceOnly) continue; if(used[p.v] && p.v!==curVal) continue; h+='<option value="'+p.v+'"'+(p.v===curVal?" selected":"")+'>'+esc(p.l)+'</option>'; } return h; }
 
 
-var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v76';
+var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v77';
 var OFFLINE_FONT_CSS_URL = 'fonts/fonts.css';
 function collectOfflineAssetUrls(){
  var seen = {};
@@ -5046,6 +5058,40 @@ function softwareWalletPdfBlock(kind,i){
   if(meta.note)details+=fRow(tr('Notiz:','Note:'),meta.note);
   return t+'<div class="pdf-sw-body">'+logo+'<div class="pdf-sw-details">'+details+'</div></div></div>';
 }
+function softwareWalletSortedPdfBlock(kind,i,positionLabel){
+  var wallet=getSwWallet((state.sw[kind+'Models']||[])[i]||''),meta=swMeta(kind,i);
+  var custodial=!!(wallet && (wallet.dualMode?meta.mode==='custodial':wallet.custodial));
+  var name=swModelName(kind,i)||tr('Nicht ausgewählt','Not selected'),details=[];
+  if(wallet){
+    var recovery=recoveryText(wallet,wallet.dualMode&&meta.mode==='noncustodial'?'recoveryNC':'recovery');
+    if(recovery)details.push('<div class="pdf-sw-compact-recovery">'+esc(recovery)+'</div>');
+    if(wallet.dualMode&&meta.mode)details.push('<div>'+esc(tr('Modus:','Mode:'))+' '+esc(meta.mode==='custodial'?tr('Custodial','Custodial'):tr('Non-Custodial','Non-Custodial'))+'</div>');
+    if(custodial&&wallet.dualMode&&meta.recoveryValue)details.push('<div>'+esc(tr('Recovery-Kontakt:','Recovery contact:'))+' '+esc(meta.recoveryValue)+'</div>');
+  }
+  if((!custodial||(wallet&&wallet.bip85))&&state.bip85&&meta.b85){
+    var words=wallet&&wallet.bip85Words||meta.words;
+    details.push('<div><strong>BIP85</strong> '+esc(tr('Index','index'))+' #'+esc(meta.idx||'?')+(words?' · '+esc(words)+' '+esc(tr('Wörter','words')):'')+'</div>');
+  }
+  if(meta.note)details.push('<div><strong>'+esc(tr('Notiz:','Note:'))+'</strong> '+esc(meta.note)+'</div>');
+  return '<div class="pdf-sw-compact-item"><div class="pdf-sw-compact-head"><span class="pdf-sw-compact-number">'+esc(positionLabel)+'</span><strong class="pdf-sw-compact-name">'+esc(name)+'</strong></div>'
+    +(details.length?'<div class="pdf-sw-compact-details">'+details.join('')+'</div>':'')+'</div>';
+}
+function softwareWalletPdfSection(){
+  var h='';
+  ['pc','phone'].forEach(function(kind){
+    var count=swCountLimit(state.sw[kind]),sorted=swWalletSortActive(kind);
+    if(!count)return;
+    if(!sorted){for(var i=0;i<count;i++)h+=softwareWalletPdfBlock(kind,i);return;}
+    h+='<div class="pdf-sw-kind-title">'+esc(kind==='pc'?tr('Computer-Wallets','Computer wallets'):tr('Smartphone-Wallets','Smartphone wallets'))+'</div>';
+    var order=swWalletDisplayOrder(kind),lastGroup=null;
+    for(var pos=0;pos<order.length;pos++){
+      var index=order[pos],group=swWalletSortGroupKey(kind,index);
+      if(group!==lastGroup){h+='<div class="pdf-sw-group-heading">'+esc(swWalletSortGroupLabel(group))+'</div>';lastGroup=group;}
+      h+=softwareWalletSortedPdfBlock(kind,index,swWalletPositionLabel(kind,index,pos+1,true));
+    }
+  });
+  return h;
+}
 function twofaChecks(ei){
   var sel=(state.ex.twofa||[])[ei]||[];
   var parts=[];
@@ -5333,8 +5379,8 @@ function buildAndPrint(){
   // 4. Seeds
   if(state.seeds.length>0){
     h+='<h2 class="pdf-h2">'+L('pdfSeeds')+'</h2>';
-    h+='<p class="pdf-text">'+L('pdfSeedsDetail')+'</p>';
-    h+='<img class="pdf-device-img" src="assets/products/tamper-evident-bag.png" alt="Tamper-Evident-Bag">';
+    h+='<div class="pdf-seeds-intro"><p class="pdf-text">'+L('pdfSeedsDetail')+'</p>';
+    h+='<img class="pdf-seed-intro-img" src="assets/products/tamper-evident-bag.png" alt="Tamper-Evident-Bag"></div>';
     for(var si=0;si<state.seeds.length;si++){
       var sd=state.seeds[si];
       h+='<div class="pdf-wallet-block">';
@@ -5391,7 +5437,7 @@ function buildAndPrint(){
   // 5. Software wallets
   if(state.sw.pc>0 || state.sw.phone>0){
     h+='<h2 class="pdf-h2">'+L('pdfSw')+'</h2><p class="pdf-text">'+Lf('pdfSwDetail',state.bip85)+'</p>';
-    ['pc','phone'].forEach(function(kind){for(var i=0;i<state.sw[kind];i++)h+=softwareWalletPdfBlock(kind,i);});
+    h+=softwareWalletPdfSection();
   }
   // 6. Exchanges
   if(state.ex.count>0){

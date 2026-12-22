@@ -576,6 +576,15 @@ test('standard account derivation paths are omitted while custom paths remain pr
   assert.equal(api.isNonStandardDerivationPathForPdf(0,0,''),false);
 });
 
+test('seed phrase PDF intro text and tamper-evident bag image share a compact row',()=>{
+  const html=read('..','index.html');
+  const print=slice(html,'// 4. Seeds','// 5. Software wallets');
+  assert.match(print,/pdf-seeds-intro/);
+  assert.match(print,/pdfSeedsDetail[\s\S]*pdf-seed-intro-img/);
+  assert.match(html,/\.pdf-seeds-intro \{[^}]*display: flex/);
+  assert.match(html,/\.pdf-seed-intro-img \{[^}]*width: 82pt; height: 74pt/);
+});
+
 test('exchange PDF blocks place a small logo beside account information and notes',()=>{
   const html=read('..','index.html');
   const exchanges=slice(html,'// 6. Exchanges','// 7. Password Manager');
@@ -648,6 +657,46 @@ test('BIP85 sorted groups are labelled by source seed and derived wallets show #
   assert.equal(api.swWalletPositionLabel('pc',2,3,true),'#2');
   assert.equal(api.swWalletPositionLabel('pc',3,4,true),'#?');
   assert.equal(api.swWalletPositionLabel('pc',0,1,true),1);
+});
+
+test('printed software wallets follow the active BIP85 grouping and stay unchanged when sorting is inactive',()=>{
+  const html=read('..','index.html');
+  const sortHelpers=slice(html,'function swB85Count','function swWalletDeleteButton');
+  const pdfHelpers=slice(html,'function softwareWalletSortedPdfBlock','function twofaChecks');
+  const state={bip85:true,seeds:[{name:'Cold seed'},{name:'Travel seed'}],sw:{
+    pc:5,phone:1,
+    pcModels:['Blink','BlueWallet','Fedi','Sparrow','Primal'],pcModelsCustom:[],
+    pcB85:[false,true,true,false,true],pcSeed:['','1','0','','0'],pcIdx:['','3','10','','2'],pcWords:[12,12,12,12,12],pcNotes:['','','Spark on mainnet','',''],
+    pcMode:['noncustodial','','','',''],pcRecoveryValue:['','','','',''],
+    phoneModels:['Phone wallet'],phoneModelsCustom:[],phoneB85:[false],phoneSeed:[''],phoneIdx:[''],phoneWords:[12],phoneNotes:[''],phoneMode:[''],phoneRecoveryValue:['']
+  }};
+  const ui={pc:{sortB85:true},phone:{sortB85:false}};
+  const getMeta=(kind,i)=>({mode:(state.sw[kind+'Mode']||[])[i]||'',recoveryValue:(state.sw[kind+'RecoveryValue']||[])[i]||'',b85:!!(state.sw[kind+'B85']||[])[i],seed:(state.sw[kind+'Seed']||[])[i]||'',idx:(state.sw[kind+'Idx']||[])[i]||'',words:(state.sw[kind+'Words']||[])[i]||12,note:(state.sw[kind+'Notes']||[])[i]||''});
+  const api=new Function('state','swWalletUi','swCountLimit','seedName','tr','getSwWallet','swMeta','swModelName','recoveryText','esc','softwareWalletPdfBlock',sortHelpers+pdfHelpers+'\nreturn softwareWalletPdfSection;')(
+    state,ui,value=>Number(value),index=>state.seeds[index]?.name||'Seed '+index,(de)=>de,
+    label=>({label,custodial:false,recovery:'Recovery details for '+label,bip85Words:12}),getMeta,
+    (kind,i)=>state.sw[kind+'Models'][i],wallet=>wallet.recovery,
+    value=>String(value==null?'':value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),
+    (kind,i)=>'<legacy>'+kind+'-'+i+'</legacy>');
+  const render=api();
+  assert.ok(render.indexOf('Computer-Wallets')<render.indexOf('Nicht abgeleitet'));
+  assert.ok(render.indexOf('Nicht abgeleitet')<render.indexOf('Abgeleitet aus Cold seed'));
+  assert.ok(render.indexOf('Abgeleitet aus Cold seed')<render.indexOf('Abgeleitet aus Travel seed'));
+  assert.ok(render.indexOf('Blink')<render.indexOf('Sparrow'));
+  assert.ok(render.indexOf('Sparrow')<render.indexOf('Primal'));
+  assert.ok(render.indexOf('Primal')<render.indexOf('Fedi'));
+  assert.ok(render.indexOf('Fedi')<render.indexOf('BlueWallet'));
+  assert.match(render,/pdf-sw-compact-number">#2/);
+  assert.match(render,/pdf-sw-compact-number">#10/);
+  assert.match(render,/pdf-sw-compact-number">#3/);
+  assert.match(render,/<strong>BIP85<\/strong> Index #10/);
+  assert.match(render,/Notiz:<\/strong> Spark on mainnet/);
+  assert.match(render,/<legacy>phone-0<\/legacy>/,'a device list without active BIP85 sorting retains the existing PDF card renderer');
+  assert.doesNotMatch(render,/Smartphone-Wallets/,'an unsorted device list does not gain a sorted-view heading');
+  ui.pc.sortB85=false;
+  const unsorted=api();
+  assert.doesNotMatch(unsorted,/pdf-sw-group-heading|pdf-sw-compact-item/);
+  assert.match(unsorted,/<legacy>pc-0<\/legacy>[\s\S]*<legacy>pc-4<\/legacy>/);
 });
 
 test('changing BIP85 sort keeps the same wallet field focused and at its previous screen position',()=>{
