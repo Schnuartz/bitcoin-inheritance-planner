@@ -31,6 +31,10 @@
         </provider>
     </application>
 
+    <!-- Optional camera for scanning public xPubs and Bitcoin addresses offline. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <!-- Permissions -->
 
     <!-- No network permission on purpose: the app works fully offline and must not be able to send data anywhere.

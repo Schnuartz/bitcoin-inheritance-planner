@@ -10,3 +10,4 @@ desktop.ini
 # Local diagram print QA and previews
 tmp/
 output/
+tools/qr-import/node_modules/

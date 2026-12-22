@@ -87,7 +87,7 @@
   // Every plan that is loaded from a file or from the backup text passes through here
   if(typeof window.applyLoadedState === 'function'){
     var origApply = window.applyLoadedState;
-    window.applyLoadedState = function(loaded){ return origApply.call(this, sanitizeState(loaded)); };
+    window.applyLoadedState = function(loaded, filename){ return origApply.call(this, sanitizeState(loaded), filename); };
   }
 
   /* ---------- Date helpers ---------- */

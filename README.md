@@ -67,7 +67,7 @@ handwriting lines, filled in by hand only after printing.
 | `.github/workflows/sync-to-clavastack.yml` | CI: mirrors the planner files to the ClavaStack website on every push |
 | `.gitignore` | OS/editor artifacts |
 
-No external dependencies. Roboto is bundled locally under `fonts/`; no Google Fonts request is made.
+Runtime libraries are bundled locally, including jsQR and the BC-UR decoder; no CDN request is made. Roboto is bundled under `fonts/`. See [QR import compatibility](docs/qr-import-compatibility.md) for supported public wallet exports, limits, and library licenses.
 
 ## Live version
 

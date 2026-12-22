@@ -6,7 +6,7 @@
 <title>Bitcoin Inheritance Plan &#8211; ClavaStack</title>
 <link rel="icon" href="assets/clavastack-logo.png" type="image/png">
 <meta name="theme-color" content="#04070B">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <style>.secret-warn{border-color:#ff7a7a!important;box-shadow:0 0 0 2px rgba(255,122,122,.35)!important}</style>
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -141,6 +141,34 @@ select.form-control option { background: var(--specter-dark-accent); }
 .pdf-qr-img svg { display: block; width: 34mm; height: 34mm; }
 .pdf-qr.pdf-qr-sm .pdf-qr-img svg { width: 24mm; height: 24mm; }
 .pdf-qr-cap { font-size: 7pt; color: #555; margin-top: 3pt; font-family: 'Roboto', system-ui, sans-serif; }
+.pdf-descriptor-panel { margin-top: 4pt; }
+.pdf-descriptor-main { display: flex; align-items: flex-start; gap: 8pt; break-inside: avoid-page; page-break-inside: avoid; }
+.pdf-descriptor-fingerprints { flex: 0 0 52mm; min-width: 0; }
+.pdf-descriptor-fingerprints .pdf-bitsquiggle-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4pt; margin: 3pt 0; }
+.pdf-descriptor-fingerprints .pdf-bitsquiggle-box { min-width: 0; }
+.pdf-descriptor-fingerprints .pdf-bitsquiggle-owner-list { max-width: none; font-size: 5.5pt; line-height: 1.15; }
+.pdf-descriptor-content { flex: 1 1 auto; min-width: 0; }
+.pdf-descriptor-title { font-size: 8.5pt; font-weight: 800; color: #0C1A27; margin: 0 0 2pt; }
+.pdf-descriptor-content-row { display: flex; align-items: flex-start; gap: 6pt; }
+.pdf-descriptor-text { flex: 1 1 auto; min-width: 0; font-family: monospace; font-size: 6.5pt; line-height: 1.15; color: #1a1a1a; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid #c8d6e2; border-radius: 4px; padding: 4pt; background: #fff; }
+.pdf-descriptor-qr-single { flex: 0 0 31mm; width: 31mm; }
+.pdf-descriptor-qr-single .pdf-qr { margin: 0; text-align: center; }
+.pdf-descriptor-qr-single .pdf-qr-img { padding: 2pt; }
+.pdf-descriptor-qr-single .pdf-qr-img svg { width: 27mm; height: 27mm; }
+.pdf-descriptor-qr-single .pdf-qr-cap { font-size: 6pt; line-height: 1.2; margin-top: 2pt; }
+.pdf-descriptor-fingerprint-title { font-size: 7.5pt; font-weight: 700; color: #0C1A27; margin: 0 0 2pt; }
+.pdf-descriptor-fingerprint-note { font-size: 5.5pt; line-height: 1.15; color: #555; margin: 2pt 0 0; }
+.pdf-descriptor-panel .pdf-tamper-note { margin: 2pt 0 4pt; }
+.pdf-descriptor-branch { margin: 5pt 0; }
+.pdf-descriptor-branch-title { font-size: 7.5pt; font-weight: 700; margin: 3pt 0 2pt; }
+.pdf-descriptor-branch .pdf-descriptor-qr-single { margin-top: 3pt; }
+.pdf-qr-inline { display: flex; align-items: center; justify-content: flex-start; gap: 6pt; margin: 2pt 0 5pt; text-align: left; }
+.pdf-qr-inline .pdf-qr-img { flex: 0 0 auto; padding: 2pt; }
+.pdf-qr.pdf-qr-sm.pdf-qr-inline .pdf-qr-img svg { width: 15mm; height: 15mm; }
+.pdf-qr-inline .pdf-qr-cap { margin: 0; text-align: left; overflow-wrap: anywhere; }
+.pdf-qr-manual { flex: 0 0 124pt; width: 124pt; justify-content: flex-end; align-items: flex-start; margin: 2pt 0 0 auto; }
+.pdf-qr-manual .pdf-qr-cap { order: 1; max-width: 76pt; text-align: right; font-size: 6.7pt; }
+.pdf-qr-manual .pdf-qr-img { order: 2; }
 .editor-qr { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
 .editor-qr-box { margin: 0; text-align: center; }
 .editor-qr-img { display: inline-block; background: #fff; padding: 6px; border-radius: 6px; width: 116px; height: 116px; }
@@ -149,19 +177,21 @@ select.form-control option { background: var(--specter-dark-accent); }
 .editor-qr-hint { display: inline-block; margin-top: 8px; font-size: 0.68rem; color: #d0a531; }
 .bitsquiggle-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .bitsquiggle-box { margin: 0; text-align: center; }
-.bitsquiggle-img { display: inline-block; background: #fff; padding: 5px; border-radius: 6px; width: 52px; height: 72px; }
+.bitsquiggle-img { display: inline-block; background: #fff; padding: 5px; border: 3px solid var(--fingerprint-ring,#8ba0b4); border-radius: 9px; width: 52px; height: 72px; }
 .bitsquiggle-img svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
 .bitsquiggle-box figcaption { font-size: 0.6rem; color: #8aa0b3; margin-top: 4px; letter-spacing: 0.02em; font-family: monospace; }
+.bitsquiggle-owner-list { max-width: 120px; margin-top: 3px; color: #b7c8d6; font-size: 0.62rem; line-height: 1.3; overflow-wrap: anywhere; }
 .pdf-bitsquiggle-row { display: flex; flex-wrap: wrap; gap: 10pt; margin: 4pt 0 8pt; break-inside: avoid-page; page-break-inside: avoid; }
 .pdf-bitsquiggle-box { margin: 0; text-align: center; }
-.pdf-bitsquiggle-img { display: inline-block; padding: 3pt; background: #fff; border: 1px solid #c8d6e2; border-radius: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf-bitsquiggle-img { display: inline-block; padding: 3pt; background: #fff; border: 1.5pt solid var(--fingerprint-ring,#8ba0b4); border-radius: 5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pdf-bitsquiggle-img svg { display: block; width: 10mm; height: 13.75mm; border-radius: 2px; }
 .pdf-bitsquiggle-box figcaption { font-size: 6.5pt; color: #555; margin-top: 2pt; font-family: 'Roboto', system-ui, sans-serif; }
+.pdf-bitsquiggle-owner-list { max-width: 45mm; margin-top: 2pt; color: #314a5e; font-size: 6.5pt; line-height: 1.2; overflow-wrap: anywhere; }
 .bitsquiggle-inline-box { margin: 0; flex-shrink: 0; }
-.bitsquiggle-inline-img { display: inline-block; background: #fff; padding: 3px; border-radius: 5px; width: 30px; height: 41px; }
+.bitsquiggle-inline-img { display: inline-block; background: #fff; padding: 3px; border: 2px solid var(--fingerprint-ring,#8ba0b4); border-radius: 7px; width: 30px; height: 41px; }
 .bitsquiggle-inline-img svg { display: block; width: 100%; height: 100%; border-radius: 3px; }
 .pdf-bitsquiggle-inline-box { margin: 0; flex-shrink: 0; }
-.pdf-bitsquiggle-inline-img { display: inline-block; padding: 2pt; background: #fff; border: 1px solid #c8d6e2; border-radius: 3px; vertical-align: middle; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf-bitsquiggle-inline-img { display: inline-block; padding: 2pt; background: #fff; border: 1.25pt solid var(--fingerprint-ring,#8ba0b4); border-radius: 4pt; vertical-align: middle; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pdf-bitsquiggle-inline-img svg { display: block; width: 7mm; height: 9.6mm; border-radius: 1.5px; }
 .pdf-contact-box { background: #f4f8fc; border: 1px solid #c8dff0; border-left: 4px solid #1F99E5; border-radius: 4px; padding: 8pt 10pt; margin-bottom: 8pt; font-size: 8.5pt; break-inside: avoid-page; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .pdf-contact-box strong { color: #1F99E5; font-size: 9pt; display: block; margin-bottom: 5pt; }
@@ -190,6 +220,25 @@ select.form-control option { background: var(--specter-dark-accent); }
 .pdf-tamper-title { font-size: 8.5pt; font-weight: 700; color: #1F99E5; margin-bottom: 5pt; }
 .pdf-tamper-note { font-size: 7.5pt; color: #555; line-height: 1.5; margin-top: 4pt; }
 .pdf-device-img { display: block; max-height: 110pt; max-width: 60%; margin: 4pt 0 6pt; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; }
+.pdf-hw-intro { display: flex; align-items: flex-start; gap: 8pt; margin: 2pt 0 5pt; }
+.pdf-hw-visual { flex: 0 0 82pt; width: 82pt; }
+.pdf-hw-device-img { display: block; width: 78pt; height: 64pt; max-width: 78pt; max-height: 64pt; object-fit: contain; margin: 2pt 0 0; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; }
+.pdf-hw-details { flex: 1 1 auto; min-width: 0; }
+.pdf-hw-details .pdf-field-row { font-size: 7.8pt; margin-bottom: 4pt; gap: 3pt; }
+.pdf-hw-notes { font-size: 7.7pt; line-height: 1.35; color: #2a2a2a; margin: 4pt 0; font-family: 'Roboto', system-ui, sans-serif; }
+.pdf-hw-smartcard-img { display: block; width: 30pt; height: 22pt; object-fit: contain; margin: 2pt 0 4pt; border: 1px solid #e0e0e0; border-radius: 3px; background: #fff; }
+.pdf-ex-body { display: flex; align-items: flex-start; gap: 8pt; }
+.pdf-ex-logo { flex: 0 0 38pt; width: 38pt; }
+.pdf-ex-logo-img { display: block; width: 36pt; height: 36pt; max-width: 36pt; max-height: 36pt; object-fit: contain; margin: 0; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; }
+.pdf-ex-details { flex: 1 1 auto; min-width: 0; }
+.pdf-ex-details .pdf-field-row { font-size: 7.8pt; margin-bottom: 4pt; gap: 3pt; }
+.pdf-ex-recovery { font-size: 7.2pt; line-height: 1.35; background: #e8f4fd; border-left: 3px solid #1F99E5; padding: 4pt 6pt; margin: 3pt 0 4pt; color: #0c3d6b; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pdf-sw-body { display: flex; align-items: flex-start; gap: 8pt; }
+.pdf-sw-logo { flex: 0 0 40pt; width: 40pt; }
+.pdf-sw-logo-img { display: block; width: 38pt; height: 38pt; max-width: 38pt; max-height: 38pt; object-fit: contain; margin: 0; border: 1px solid #e0e0e0; border-radius: 4px; background: #fff; }
+.pdf-sw-details { flex: 1 1 auto; min-width: 0; }
+.pdf-sw-details .pdf-text { font-size: 7.8pt; line-height: 1.35; margin: 0 0 4pt; }
+.pdf-sw-details .pdf-field-row { font-size: 7.8pt; margin-bottom: 4pt; gap: 3pt; }
 .pdf-smartcard-block { border: 1px dashed #aaa; border-radius: 4px; padding: 7pt 9pt; margin: 5pt 0; background: #fff; page-break-inside: avoid; }
 .pdf-smartcard-title { font-size: 8pt; font-weight: 700; color: #0C1A27; margin-bottom: 4pt; }
 .pdf-upsell { border: 1px solid #ffd9a0; border-left: 4px solid #ff9a1a; border-radius: 4px; padding: 9pt 11pt; margin: 8pt 0; background: #fff8ef; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -278,6 +327,7 @@ select.form-control option { background: var(--specter-dark-accent); }
 .progress-tooltip--below::after { top: -7px; bottom: auto; transform: rotate(225deg); }
 .progress-tooltip__chapter { display: block; margin-bottom: 2px; color: #a8bac8; font-size: .9rem; font-weight: 500; line-height: 1.4; }
 .progress-tooltip__title { display: block; color: #f4f8fb; font-size: 1rem; font-weight: 800; line-height: 1.35; }
+.progress-tooltip__detail { display: block; margin-top: 5px; color: #70c5f3; font-size: .9rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .progress-tooltip__description { display: block; margin-top: 3px; color: #d6e0e7; font-size: .92rem; font-weight: 400; line-height: 1.45; }
 .progress-label { font-size: 0.82rem; color: var(--specter-light-secondary); margin-bottom: 20px; }
 @media (max-width: 640px) { .progress-timeline, .progress-chapter { height: 44px; } .progress-chapter::before { top: 17px; bottom: 17px; } .progress-chapter.has-divider::after { top: 19px; } }
@@ -302,6 +352,21 @@ select.form-control option { background: var(--specter-dark-accent); }
 .count-pill { width: 40px; height: 40px; border: 2px solid #2a3a4a; border-radius: var(--radius); background: var(--specter-dark-secondary); color: var(--specter-light-secondary); font-weight: 700; cursor: pointer; }
 .count-pill.selected { border-color: var(--specter-primary); background: var(--specter-primary); color: #fff; }
 .mini-note { font-size: 0.78rem; color: var(--specter-light-secondary); margin: 4px 0 8px; line-height: 1.45; }
+.sw-wallet-accordion { margin: 10px 0; border: 1px solid #2a3a4a; border-radius: var(--radius); overflow: hidden; background: var(--specter-dark-secondary); }
+.sw-wallet-accordion-toggle { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 0; background: transparent; color: var(--specter-light); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.sw-wallet-accordion-toggle:hover, .sw-wallet-accordion-toggle:focus-visible { background: rgba(31,153,229,0.12); outline: none; }
+.sw-wallet-accordion-number { min-width: 28px; min-height: 28px; flex: 0 0 auto; padding: 0 7px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(31,153,229,0.16); color: var(--specter-primary); white-space: nowrap; }
+.sw-wallet-accordion-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sw-wallet-accordion-icon { color: var(--specter-primary); font-size: 1.15rem; }
+.sw-wallet-accordion-body { padding: 0 12px 12px; }
+.sw-wallet-accordion-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.sw-wallet-delete { width: 38px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255,111,111,.42); border-radius: 7px; background: rgba(165,43,43,.13); color: #ff8585; cursor: pointer; }
+.sw-wallet-delete:hover, .sw-wallet-delete:focus-visible { background: rgba(206,55,55,.24); border-color: #ff8585; outline: none; }
+.sw-wallet-delete:focus-visible { box-shadow: 0 0 0 2px rgba(255,133,133,.25); }
+.sw-wallet-delete svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sw-wallet-group-heading { margin: 18px 0 8px; padding: 9px 12px; border-left: 3px solid var(--specter-primary); border-radius: 0 var(--radius) var(--radius) 0; background: rgba(31,153,229,0.09); color: var(--specter-light); font-size: 0.84rem; font-weight: 700; }
+.sw-wallet-sort { margin: 9px 0 2px; padding: 8px 12px; border: 1px solid #2a3a4a; border-radius: var(--radius); background: var(--specter-dark-secondary); color: var(--specter-light); font: inherit; font-weight: 600; cursor: pointer; }
+.sw-wallet-sort:hover, .sw-wallet-sort:focus-visible { border-color: var(--specter-primary); outline: none; }
 
 /* ---- PDF: bessere Lesbarkeit ---- */
 .pdf-backup-table { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin: 4pt 0 8pt; font-family: 'Roboto', system-ui, sans-serif; }
@@ -360,7 +425,11 @@ select.form-control option { background: var(--specter-dark-accent); }
 .sec-recs-consult-link { display: inline-block; font-size: 0.85rem; font-weight: 700; color: var(--specter-primary); text-decoration: none; padding: 8px 16px; border: 1px solid var(--specter-primary); border-radius: var(--radius); transition: background 0.2s, color 0.2s; }
 .sec-recs-consult-link:hover { background: var(--specter-primary); color: #fff; }
 </style>
-<link rel="stylesheet" href="diagram.css?v=20261216-39">
+<link rel="stylesheet" href="diagram.css?v=20261216-41">
+<script src="assets/vendor/jsQR-1.4.0.js"></script>
+<script src="assets/vendor/wallet-qr-transport.js"></script>
+<script src="assets/public-wallet-import.js"></script>
+<script src="assets/qr-scanner.js"></script>
 </head>
 <body>
 <div id="app-ui">
@@ -830,8 +899,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var ur = urOD(d).toUpperCase(); // UPPER => QR-Alphanumeric-Mode (kompakt)
     var svg = qrSvg(ur, "Alphanumeric", "M", 4);
     if(!svg) return ""; // passt nicht in einen statischen QR -> nur Klartext bleibt
-    return '<div class="pdf-qr"><div class="pdf-qr-img">'+svg+'</div>'
+    return '<div class="pdf-qr pdf-qr-descriptor"><div class="pdf-qr-img">'+svg+'</div>'
          + '<div class="pdf-qr-cap">'+cap("pdfDescriptorQrCaption","QR scannen: Watch-Only-Import (BC-UR / Sparrow-kompatibel)")+'</div></div>';
+  };
+  window.bitcoinAddressQr = function(address){
+    var value=String(address||'').trim();
+    if(!value) return '';
+    var svg=qrSvg(value, 'Byte', 'M', 4);
+    return svg ? '<div class="pdf-qr pdf-qr-sm pdf-qr-inline pdf-qr-address"><div class="pdf-qr-img">'+svg+'</div><div class="pdf-qr-cap">Bitcoin-Adresse / Bitcoin address</div></div>' : '';
   };
   // xPub-QR-Block (Klartext)
   window.xpubQrBlock = function(xpub){
@@ -857,7 +932,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!u) return "";
     var svg = qrSvg(u, "Byte", "M", 4);
     if(!svg) return "";
-    return '<div class="pdf-qr pdf-qr-sm"><div class="pdf-qr-img">'+svg+'</div>'
+    return '<div class="pdf-qr pdf-qr-sm pdf-qr-inline pdf-qr-manual"><div class="pdf-qr-img">'+svg+'</div>'
          + '<div class="pdf-qr-cap">'+cap("pdfManualQrCaption","Tutorials für diese Hardware Wallet")+'<br>'+u+'</div></div>';
   };
   // Zusaetzlicher Klartext-Descriptor-QR (fuer Wallets ohne BC-UR-Unterstuetzung)
@@ -866,8 +941,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!d) return "";
     var svg = qrSvg(d, "Byte", "M", 4);
     if(!svg) return "";
-    return '<div class="pdf-qr"><div class="pdf-qr-img">'+svg+'</div>'
+    return '<div class="pdf-qr pdf-qr-descriptor"><div class="pdf-qr-img">'+svg+'</div>'
          + '<div class="pdf-qr-cap">'+cap("pdfDescriptorQrPlainCaption","Klartext-Descriptor als QR (fuer Wallets ohne BC-UR-Unterstuetzung)")+'</div></div>';
+  };
+  window.descriptorSpecterQrBlock = function(desc){
+    var plain=window.descriptorPlainQrBlock(desc);
+    return plain ? '<div class="pdf-descriptor-qr-single">'+plain+'</div>' : '';
   };
 
   // ---- Live-Vorschau im Editor ----
@@ -887,16 +966,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   // cls-box/-img matchen die CSS-Klassenpaare .bitsquiggle-*, .bitsquiggle-inline-*,
   // .pdf-bitsquiggle-* und .pdf-bitsquiggle-inline-*. caption ist optional (leer = reines Icon).
-  function squiggleFigure(fp, caption, cls){
+  function squiggleFigure(fp, caption, cls, ownerLabels){
     var svg = window.bitSquiggleSvg ? window.bitSquiggleSvg(fp) : "";
     if(!svg) return "";
     var figcap = caption ? ('<figcaption>'+caption+'</figcaption>') : '';
-    return '<figure class="'+cls+'-box"><div class="'+cls+'-img">'+svg+'</div>'+figcap+'</figure>';
+    if(ownerLabels&&ownerLabels.length)figcap+='<div class="'+(cls.indexOf('pdf-')===0?'pdf-':'')+'bitsquiggle-owner-list">'+ownerLabels.map(esc).join('<br>')+'</div>';
+    return '<figure class="'+cls+'-box" style="--fingerprint-ring:'+fingerprintRingColor(fp)+'"><div class="'+cls+'-img">'+svg+'</div>'+figcap+'</figure>';
   }
   // Reines BitSquiggle-Icon fuer ein einzelnes Fingerprint-Feld (Seed/Passphrase) - ohne
   // Beschriftung, damit es direkt neben dem Eingabefeld/Wert stehen kann.
-  window.fingerprintSquiggleFigure = function(fp, cls){
-    return squiggleFigure(String(fp||"").trim().toUpperCase(), "", cls||"bitsquiggle-inline");
+  window.fingerprintSquiggleFigure = function(fp, cls, ownerLabels){
+    var normalized=String(fp||"").trim().toUpperCase();
+    return squiggleFigure(normalized, "", cls||"bitsquiggle-inline", ownerLabels||fingerprintWalletLabels(normalized));
   };
   // Live-Vorschau im Editor: ein BitSquiggle-Icon je im Descriptor gefundenem Signer-Fingerprint,
   // mit dem Hex-Fingerprint als Beschriftung darunter.
@@ -905,17 +986,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if(!fps.length) return "";
     var h = '<p class="mini-note">'+cap("bitSquiggleHint","Visuelle Fingerprint-Symbole (BitSquiggle) je Unterzeichner - zum schnellen Abgleich, z. B. gegen die Anzeige einer Hardware-Wallet.")+'</p>';
     h += '<div class="bitsquiggle-row">';
-    for(var i=0;i<fps.length;i+=1){ h += squiggleFigure(fps[i], esc(fps[i]), "bitsquiggle"); }
+    for(var i=0;i<fps.length;i+=1){ h += squiggleFigure(fps[i], esc(fps[i]), "bitsquiggle", fingerprintWalletLabels(fps[i])); }
     return h+'</div>';
   };
   // PDF-Block: gleiche Icons, PDF-taugliche Klassen + Ueberschrift/Hinweistext.
   window.descriptorSquiggleBlock = function(desc){
     var fps = extractDescriptorFingerprints(desc);
     if(!fps.length) return "";
-    var h = '<div style="font-size:8.5pt;font-weight:700;color:#0C1A27;margin:6pt 0 2pt;">'+cap("pdfBitSquiggleTitle","Fingerprint-Abgleich (BitSquiggle)")+'</div>';
+    var h = '<div class="pdf-descriptor-fingerprint-title">'+cap("pdfBitSquiggleTitle","Fingerprint-Abgleich (BitSquiggle)")+'</div>';
     h += '<div class="pdf-bitsquiggle-row">';
-    for(var i=0;i<fps.length;i+=1){ h += squiggleFigure(fps[i], esc(fps[i]), "pdf-bitsquiggle"); }
-    h += '</div><p class="pdf-tamper-note">'+cap("pdfBitSquiggleNote","Visuelle Symbole je im Descriptor gefundenem Master-Key-Fingerprint - zum Abgleich mit einer Hardware-Wallet oder Companion-App, die ebenfalls BitSquiggles anzeigt.")+'</p>';
+    for(var i=0;i<fps.length;i+=1){ h += squiggleFigure(fps[i], esc(fps[i]), "pdf-bitsquiggle", fingerprintWalletLabels(fps[i])); }
+    h += '</div><p class="pdf-descriptor-fingerprint-note">'+cap("pdfBitSquiggleNote","Visuelle Symbole je im Descriptor gefundenem Master-Key-Fingerprint - zum Abgleich mit einer Hardware-Wallet oder Companion-App, die ebenfalls BitSquiggles anzeigt.")+'</p>';
     return h;
   };
 
@@ -1035,7 +1116,7 @@ var STRINGS = {
     bip85Hint:'With BIP-85 you derive additional seeds from an existing seed phrase – often for software wallets.',
     bip85Derived:'Derived via BIP-85?', bip85FromSeed:'From which seed phrase?', bip85Index:'BIP-85 index',
     swQ:'Software Wallets on Computer or Smartphone',
-    swHint:'Apps on PC or phone.',
+    swHint:'Apps on PC or phone. Select each app and document its recovery setup.',
     swBip85Hint:' Per wallet you can specify if it was derived via BIP-85.', swWordsQ:'How many seed words does this wallet have?',
     swPcCount:'How many wallet apps on the computer?',
     swPcWallet:function(n){ return 'Computer Wallet '+n; },
@@ -1078,7 +1159,7 @@ var STRINGS = {
     addrHint:'Choose all types you use. These appear later per wallet for checking. Default is Native SegWit.',
     addrDefault:'Default (Native SegWit only)',
     offlineQ:'Offline mode for sensitive data',
-    offlineHint:"By default you don't type in sensitive data. If you use this tool <strong>completely offline</strong> (no internet), you can additionally type in data like fingerprint, derivation path, xPubs and wallet descriptor – they'll appear in the PDF.",
+    offlineHint:"By default you don't type in sensitive data. If you use this tool <strong>completely offline</strong> (no internet), you can additionally enter a fingerprint, a non-standard derivation path or a wallet descriptor. xPubs are not included as separate fields in the PDF.",
     offlineReadyHint:"Open the page once while online and it will cache the page shell, images and fonts so it can keep working without Wi-Fi.",
     offlinePreloadBtn:"Make available offline",
     offlinePreloadStart:"Preparing offline cache...",
@@ -1289,7 +1370,7 @@ var STRINGS = {
     pdfXpubQrCaption:'Scan the QR to read in this xPub',
     pdfDerivPathQrCaption:'Scan the QR to read in this derivation path',
     pdfManualQrCaption:'Tutorials for this hardware wallet:',
-    pdfDescriptorQrPlainCaption:'Scan the QR: watch-only import – compatible with most wallets (BlueWallet, Sparrow, Nunchuk, Specter, Wasabi, and others)',
+    pdfDescriptorQrPlainCaption:'Specter Wallet descriptor QR code',
     qrPreviewUr:'BC-UR / Sparrow airgap', qrPreviewPlain:'Plain text (recommended)', qrPreviewXpub:'xPub', qrPreviewTooLong:'Too long for a single QR',
     pdfSellTitle:'Selling Bitcoin',
     pdfSellText:'To convert Bitcoin to conventional money, ideally use one of the exchanges mentioned above where I already have an account, or transfer the coins directly to another person. Check every destination address twice, transactions are irreversible. <strong>The hardware wallet\'s seed phrase must never be entered into a phone or any other internet-connected device for this.</strong> It is clearly recommended to use the existing hardware wallet(s) to sign the transaction. Only deviate from this if you really know exactly what you are doing.',
@@ -1474,7 +1555,7 @@ var STRINGS = {
     bip85Hint:'Mit BIP85 leitet man aus einer vorhandenen Seed-Phrase weitere Seeds ab – oft für Software-Wallets.',
     bip85Derived:'Mit BIP85 abgeleitet?', bip85FromSeed:'Aus welcher Seed-Phrase?', bip85Index:'BIP85-Index',
     swQ:'Software-Wallets auf Computer oder Smartphone',
-    swHint:'Apps auf PC oder Handy.',
+    swHint:'Apps auf PC oder Handy. Wähle die Apps aus und halte fest, wie sie wiederhergestellt werden.',
     swBip85Hint:' Pro Wallet kannst du angeben, ob sie per BIP85 abgeleitet wurde.', swWordsQ:'Wie viele Seed-Wörter hat dieses Wallet?',
     swPcCount:'Wie viele Wallet-Apps auf dem Computer?',
     swPcWallet:function(n){ return 'Computer-Wallet '+n; },
@@ -1517,7 +1598,7 @@ var STRINGS = {
     addrHint:'Wähle alle Typen, die du verwendest. Diese erscheinen später pro Wallet zum Ankreuzen. Standard ist Native SegWit.',
     addrDefault:'Default (nur Native SegWit)',
     offlineQ:'Offline-Modus für sensible Daten',
-    offlineHint:'Standardmäßig tippst du keine sensiblen Daten ein. Wenn du diese App einmal online öffnest, cached sie die Seite, Bilder und Schriftarten, sodass sie danach offline weiterarbeitet. Wenn du diesen Dienst <strong>komplett offline</strong> nutzt (kein Internet), kannst du zusätzlich Angaben wie Fingerprint, Derivation Path, xPubs und den Wallet-Descriptor direkt eintippen – sie landen dann fertig im PDF.',
+    offlineHint:'Standardmäßig tippst du keine sensiblen Daten ein. Wenn du diese App einmal online öffnest, cached sie die Seite, Bilder und Schriftarten, sodass sie danach offline weiterarbeitet. Wenn du diesen Dienst <strong>komplett offline</strong> nutzt (kein Internet), kannst du zusätzlich Angaben wie Fingerprint, einen abweichenden Derivation Path oder den Wallet-Descriptor eintragen. xPubs erscheinen nicht als separate Felder im PDF.',
     offlineReadyHint:'Öffne die Seite einmal online, dann cached sie die komplette Oberfläche inklusive Bilder und Schriftarten, sodass sie danach auch ohne WLAN weiterläuft.',
     offlinePreloadBtn:'Offline verfügbar machen',
     offlinePreloadStart:'Offline-Cache wird vorbereitet ...',
@@ -1727,7 +1808,7 @@ var STRINGS = {
     pdfXpubQrCaption:'QR scannen, um diesen xPub einzulesen',
     pdfDerivPathQrCaption:'QR scannen, um diesen Derivation Path einzulesen',
     pdfManualQrCaption:'Tutorials für diese Hardware Wallet:',
-    pdfDescriptorQrPlainCaption:'QR scannen: Watch-Only-Import – kompatibel mit den meisten Wallets (BlueWallet, Sparrow, Nunchuk, Specter, Wasabi u. a.)',
+    pdfDescriptorQrPlainCaption:'Specter-Wallet-Descriptor als QR-Code',
     qrPreviewUr:'BC-UR / Sparrow-Airgap', qrPreviewPlain:'Klartext (empfohlen)', qrPreviewXpub:'xPub', qrPreviewTooLong:'Zu lang für einen einzelnen QR',
     pdfSellTitle:'Verkaufen der Bitcoin',
     pdfSellText:'Um Bitcoin in herkömmliches Geld umzuwandeln, verwendet am besten eine der oben genannten Börsen, bei der ich bereits ein Konto habe, oder übertragt die Coins direkt an eine andere Person. Prüft jede Zieladresse doppelt, Transaktionen sind unwiderruflich. <strong>Die Seed-Phrase der Hardware-Wallet darf dabei auf keinen Fall in ein Handy oder ein anderes internetfähiges Gerät eingegeben werden.</strong> Es wird klar empfohlen, für die Transaktion die vorhandene(n) Hardware-Wallet(s) zu verwenden und damit zu signieren. Nur wer wirklich genau weiß, was er oder sie tut, sollte davon abweichen.',
@@ -1996,6 +2077,9 @@ function getCompanion(label){ for(var i=0;i<COMPANION_APPS.length;i++){ if(COMPA
 // noSeed:true   = self-custodial, aber kein Standard-BIP39-Seed (z.B. Muun: Recovery Code / Emergency Kit)
 // custodial:true= kein eigener Schlüssel; Recovery über Account-Login (E-Mail/Telefon + Passwort + 2FA)
 var SOFTWARE_WALLETS = [
+  {label:"Bull Bitcoin", url:"https://wallet.bullbitcoin.com/en", img:"assets/apps/bull-bitcoin.webp",
+   seed:true, recovery:"Self-Custody-Wallet (BULL Wallet). Wiederherstellung mit der Seed-Phrase oder dem eingerichteten RecoverBull-Backup. Bei RecoverBull die Backup-Datei, das Passwort und die nötigen Recovery-Angaben separat sichern.",
+   recoveryEn:"Self-custody wallet (BULL Wallet). Restore with the seed phrase or the configured RecoverBull backup. For RecoverBull, separately secure the backup file, password and required recovery information."},
   // ── Self-custodial mit Standard-BIP39-Seed ────────────────────────────────
   {label:"Aqua Wallet",       url:"https://aquawallet.io",         img:"assets/apps/aqua.webp",
    seed:true, recovery:"12/24-Wort-Recovery-Phrase (BIP84 für BTC, BIP49 für Liquid). Kein Passphrase-Support. AQUA speichert die Phrase nicht.", recoveryEn:"12/24-word recovery phrase (BIP84 for BTC, BIP49 for Liquid). No passphrase support. AQUA does not store the phrase."},
@@ -2026,15 +2110,15 @@ var SOFTWARE_WALLETS = [
   // ── Self-custodial mit Sonder-Recovery (kein Standard-BIP39) ─────────────
    {label:"Muun",              url:"https://muun.com",              img:"assets/apps/muun.png",
     noSeed:true, recovery:"Kein BIP39-Seed. Recovery via Cold Recovery Code ODER E-Mail + Passwort + Recovery Code. Emergency Kit (PDF mit Keys/Output Descriptors) sichern – ermöglicht unabhängigen Sweep ohne Muun-Dienst.", recoveryEn:"No BIP39 seed. Recovery via Cold Recovery Code OR email + password + recovery code. Back up the Emergency Kit (PDF with keys/output descriptors) – enables an independent sweep without the Muun service."},
+  {label:"Primal",            url:"https://primal.net",            img:"assets/apps/primal.png", seed:true,
+   custodial:false, recovery:"Spark-Wallet mit eigener Wiederherstellung. Sichere die Wallet-Recovery-Phrase; bei BIP85 zusätzlich Quell-Seedphrase und Index.", recoveryEn:"Spark wallet with user-controlled recovery. Back up the wallet recovery phrase. For BIP85, also record the source seed phrase and index."},
   // ── Custodial / Account-basiert ───────────────────────────────────────────
-  {label:"Blink",             url:"https://www.blink.sv",          img:"assets/apps/blink.png", dualMode:true,
-   custodial:true, recovery:"Custodial. KEIN Seed. Recovery über Telefonnummer + OTP per SMS/WhatsApp, optional 2FA via Authenticator-App. Trial-Accounts ohne Telefonnummer können bei Geräteverlust laut Blink NICHT wiederhergestellt werden.", recoveryEn:"Custodial. NO seed. Recovery via phone number + OTP by SMS/WhatsApp, optional 2FA via authenticator app. Trial accounts without a phone number cannot be restored after device loss according to Blink.", recoveryNC:"Non-custodial. Recovery über die Seedphrase; wenn du BIP85 nutzt, notiere zusätzlich die Quell-Seedphrase und den Index.", recoveryNCEn:"Non-custodial. Recovery via the seed phrase; if you use BIP85, also note the source seed phrase and index."},
+  {label:"Blink",             url:"https://www.blink.sv",          img:"assets/apps/blink.png", dualMode:true, bip85:true, bip85Words:12,
+   custodial:true, recovery:"Custodial. KEIN Seed. Recovery über Telefonnummer + OTP per SMS/WhatsApp, optional 2FA via Authenticator-App. Trial-Accounts ohne Telefonnummer können bei Geräteverlust laut Blink NICHT wiederhergestellt werden.", recoveryEn:"Custodial. NO seed. Recovery via phone number + OTP by SMS/WhatsApp, optional 2FA via authenticator app. Trial accounts without a phone number cannot be restored after device loss according to Blink.", recoveryNC:"Non-custodial. Wiederherstellung mit der 12-Wort-Seedphrase; wenn du BIP85 nutzt, notiere zusätzlich Quell-Seedphrase und Index.", recoveryNCEn:"Non-custodial. Recover with the 12-word seed phrase; if you use BIP85, also note the source seed phrase and index."},
   {label:"Wallet of Satoshi", url:"https://walletofsatoshi.com",   img:"assets/apps/wallet-of-satoshi.svg",
    custodial:true, recovery:"Classic/Custodial: WoS hält die Keys – Recovery über E-Mail-Login (kein Seed). Self-Custody-Modus: 12/24-Wort-Seedphrase ODER Google-Drive-Backup + Backup-Passwort. Ohne Backup/Seed/Passwort kein Restore möglich.", recoveryEn:"Classic/custodial: WoS holds the keys – recovery via email login (no seed). Self-custody mode: 12/24-word seed phrase OR Google Drive backup + backup password. Without backup/seed/password no restore is possible."},
-  {label:"Fedi",              url:"https://www.fedi.xyz",          img:"assets/apps/fedi.png",
-   custodial:true, recovery:"Fedimint-basiert (federiertes Custodial). Recovery hängt von der Federation ab. Kein klassischer BIP39-Seed. Federation-Zugangsdaten und ggf. Recovery-Keys sichern.", recoveryEn:"Fedimint-based (federated custodial). Recovery depends on the federation. No classic BIP39 seed. Back up federation credentials and any recovery keys."},
-  {label:"Primal",            url:"https://primal.net",            img:"assets/apps/primal.png",
-   custodial:true, recovery:"Nostr-Client mit custodialem Lightning-Wallet. Recovery über Nostr-Schlüssel (nsec) + Account-Login. Primal-Wallet-Guthaben nicht unabhängig wiederherstellbar.", recoveryEn:"Nostr client with custodial Lightning wallet. Recovery via Nostr key (nsec) + account login. Primal wallet balance cannot be recovered independently."},
+  {label:"Fedi",              url:"https://www.fedi.xyz",          img:"assets/apps/fedi.png", bip85:true, bip85Words:12,
+   custodial:true, recovery:"Fedimint-basiert (federiertes Wallet). Fedi dokumentiert eine persönliche 12-Wort-Recovery-Phrase. Sichere diese Phrase und die Federation-Zugangsdaten.", recoveryEn:"Fedimint-based federated wallet. Fedi documents a personal 12-word recovery phrase. Back up this phrase and your federation access details."},
    {label:"Coinsnap POS",      url:"https://coinsnap.io",           img:"assets/apps/coinsnap.png",
     seed:true, recovery:"Self-custodial. Wallet per 12/24-Wort-Recovery-Phrase wiederherstellbar. Coinsnap hält keine Funds. Web-POS/Plugins: Recovery läuft über die konfigurierte Ziel-Wallet.", recoveryEn:"Self-custodial. Wallet restorable with 12/24-word recovery phrase. Coinsnap does not hold funds. Web POS/plugins: recovery via the configured destination wallet."},
    {label:"Andere",            url:""}
@@ -2082,6 +2166,19 @@ var LIANA_LOGO_URL = "assets/apps/liana-wallet.jpg";
 var LIANA_MAX_TIMELOCK_BLOCKS = 65535;
 var BLOCKS_PER_DAY = 144, DAYS_PER_MONTH = 30.44, DAYS_PER_YEAR = 365.25;
 
+var currentPlanFilename = "";
+function sanitizePlanFilename(name){
+  if(typeof name!=="string")return "";
+  var clean=name.replace(/[\u0000-\u001f\u007f]/g,"").replace(/\\/g,"/").split("/").pop().trim();
+  return clean && clean!=="." && clean!==".." ? clean.slice(0,200) : "";
+}
+function setCurrentPlanFilename(name){ currentPlanFilename=sanitizePlanFilename(name); }
+function defaultPlanFilename(){
+  var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+  return "clavastack-inheritance-plan-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";
+}
+function planFilenameForSave(){ return sanitizePlanFilename(currentPlanFilename)||defaultPlanFilename(); }
+
 // ===== STATE =====
 function defaultState(){ return {
   offline: false,
@@ -2090,8 +2187,8 @@ function defaultState(){ return {
   devices: [],
   seeds: [],
   addrTypes: [ADDR_DEFAULT],
-  sw: {pc:0, phone:0, pcModels:[], pcModelsCustom:[], phoneModels:[], phoneModelsCustom:[], pcB85:[], pcSeed:[], pcIdx:[], pcWords:[], phoneB85:[], phoneSeed:[], phoneIdx:[], phoneWords:[]},
-  ex: {count:0, names:[], namesCustom:[], twofa:[], twofaHwModel:[], twofaSmsNumber:[], twofaEmailAddr:[]},
+  sw: {pc:0, phone:0, pcModels:[], pcModelsCustom:[], phoneModels:[], phoneModelsCustom:[], pcB85:[], pcSeed:[], pcIdx:[], pcWords:[], pcNotes:[], phoneB85:[], phoneSeed:[], phoneIdx:[], phoneWords:[], phoneNotes:[]},
+  ex: {count:0, names:[], namesCustom:[], twofa:[], twofaHwModel:[], twofaSmsNumber:[], twofaEmailAddr:[], notes:[]},
   multisigs: [],
   lianaMode: null,      // null = unbeantwortet, "single" = Liana Single-Sig, "multi" = Liana Multi-Sig
   lianaWallets: [],
@@ -2104,7 +2201,7 @@ function defaultState(){ return {
 var state = defaultState();
 // newMultisig() ist im fix/multisig-descriptor-backup-rules-Branch entstanden (Deskriptor-Backup-Pflicht-Tracking);
 // im feature-Branch fehlte die Factory ganz (setMsCount/addMs riefen eine nicht existierende Funktion auf).
-function newMultisig(){ return {name:"", m:2, n:3, seeds:[], hot:[], custom:"", cosigners:[], descriptor:"", exp:false, dbExp:false, dbDevices:[], dbBackups:[], dbPwm:false, dbBook:false, companion:"", companionPc:false, descriptorInPasswordManager:false, descriptorLoadedOnHardwareWallets:{}}; }
+function newMultisig(){ return {name:"", m:2, n:3, seeds:[], hot:[], custom:"", cosigners:[], descriptor:"", descriptorBranches:[], descriptorLabel:"", exp:false, dbExp:false, dbDevices:[], dbBackups:[], dbPwm:false, dbBook:false, companion:"", companionPc:false, descriptorInPasswordManager:false, descriptorLoadedOnHardwareWallets:{}}; }
 
 // Liana Wallet: ein Primaerpfad + 1..4 Recovery-Pfade. Bei state.lianaMode==="single" ist
 // m/n fest 1/1 (UI blendet die Signaturen-Auswahl aus); bei "multi" frei waehlbar wie Multisig.
@@ -2117,7 +2214,7 @@ function newLianaRecovery(){
   return r;
 }
 function newLianaWallet(){
-  return {name:"", primary:newLianaKeySet(), recoveries:[newLianaRecovery()], descriptor:"",
+  return {name:"", primary:newLianaKeySet(), recoveries:[newLianaRecovery()], descriptor:"", descriptorBranches:[], descriptorLabel:"",
     dbExp:false, dbDevices:[], dbBackups:[], dbPwm:false, dbBook:false, dbLianaApp:false,
     descriptorInPasswordManager:false, descriptorLoadedOnHardwareWallets:{}};
 }
@@ -2150,6 +2247,11 @@ function lwTimelockLabel(rec){
   return "~"+rec.timelockValue+" "+unit+" (~"+b+" "+tr("Blöcke","blocks")+(atMax?tr(", Maximum",", maximum"):"")+")";
 }
 
+var SW_WALLET_MAX=25;
+var swWalletUi={pc:{openIndex:0,sortB85:false},phone:{openIndex:0,sortB85:false}};
+function resetSwWalletUi(){ swWalletUi={pc:{openIndex:0,sortB85:false},phone:{openIndex:0,sortB85:false}}; }
+function swCountLimit(value){var n=Number(value);return Number.isFinite(n)?Math.min(SW_WALLET_MAX,Math.max(0,Math.floor(n))):0;}
+function swCountChoices(count,prefix){return pills(count,0,Math.min(SW_WALLET_MAX,Math.max(5,count+1)),prefix);}
 function ensureArrayLen(arr, len, fill) {
  if (!Array.isArray(arr)) arr = [];
  while (arr.length < len) arr.push(fill);
@@ -2157,6 +2259,10 @@ function ensureArrayLen(arr, len, fill) {
  return arr;
 }
 function isValidFingerprint(v){ return /^[0-9A-Fa-f]{8}$/.test((v || '').trim()); }
+function swWalletNotes(sw,kind){
+  if(Array.isArray(sw[kind+'Notes']))return sw[kind+'Notes'];
+  return Array.isArray(sw[kind+'B85Note'])?sw[kind+'B85Note']:[];
+}
 function syncSwKind(kind, len) {
  state.sw[kind + 'Models'] = ensureArrayLen(state.sw[kind + 'Models'], len, '');
  state.sw[kind + 'ModelsCustom'] = ensureArrayLen(state.sw[kind + 'ModelsCustom'], len, '');
@@ -2164,6 +2270,8 @@ function syncSwKind(kind, len) {
  state.sw[kind + 'Seed'] = ensureArrayLen(state.sw[kind + 'Seed'], len, '');
  state.sw[kind + 'Idx'] = ensureArrayLen(state.sw[kind + 'Idx'], len, '');
  state.sw[kind + 'Words'] = ensureArrayLen(state.sw[kind + 'Words'], len, 12);
+ state.sw[kind + 'Notes'] = ensureArrayLen(swWalletNotes(state.sw,kind), len, '');
+ delete state.sw[kind + 'B85Note'];
  state.sw[kind + 'Mode'] = ensureArrayLen(state.sw[kind + 'Mode'], len, '');
  state.sw[kind + 'RecoveryType'] = ensureArrayLen(state.sw[kind + 'RecoveryType'], len, '');
  state.sw[kind + 'RecoveryValue'] = ensureArrayLen(state.sw[kind + 'RecoveryValue'], len, '');
@@ -2176,14 +2284,34 @@ function swMeta(kind, i) {
  b85: !!((state.sw[kind + 'B85'] || [])[i]),
  seed: (state.sw[kind + 'Seed'] || [])[i] || '',
  idx: (state.sw[kind + 'Idx'] || [])[i] || '',
- words: (state.sw[kind + 'Words'] || [])[i] || 12
+ words: (state.sw[kind + 'Words'] || [])[i] || 12,
+ note: swWalletNotes(state.sw,kind)[i] || ''
  };
 }
 function swModelName(kind,i){ var raw=(state.sw[kind+"Models"]||[])[i]||""; var custom=(state.sw[kind+"ModelsCustom"]||[])[i]||""; return (raw==="Andere" && custom) ? custom : raw; }
 function hotWalletList(){ var out=[]; for(var i=0;i<state.sw.pc;i++){ out.push({id:"pc-"+i, label:(swModelName("pc",i)||("Computer-Wallet "+(i+1)))+" (PC)"}); } for(var j=0;j<state.sw.phone;j++){ out.push({id:"phone-"+j, label:(swModelName("phone",j)||("Smartphone-Wallet "+(j+1)))+" (Handy)"}); } return out; }
 function hotLabelById(id){ var l=hotWalletList(); for(var i=0;i<l.length;i++){ if(l[i].id===id) return l[i].label; } return id; }
 function seedName(i){ var s=state.seeds[i]; return s ? (s.name||(tr("Seed-Phrase #","Seed #")+(i+1))) : (tr("Seed-Phrase #","Seed #")+(i+1)); }
-function newDevice(){ return {model:"", modelCustom:"", manualCustom:"", smartcards:0, smartcardNames:[], companions:[]}; }
+function fingerprintRingColor(fp){
+  var value=String(fp||'').trim().toUpperCase(),hash=2166136261;
+  for(var i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0;
+  return 'hsl('+(hash%360)+', 72%, 44%)';
+}
+function fingerprintWalletLabels(fp){
+  var normalized=String(fp||'').trim().toUpperCase(),labels=[],seen={};
+  if(!isValidFingerprint(normalized)||!state||!Array.isArray(state.seeds))return labels;
+  function add(wallet,label){
+    if(wallet&&String(wallet.fp||'').trim().toUpperCase()===normalized&&!seen[label]){seen[label]=true;labels.push(label);}
+  }
+  for(var i=0;i<state.seeds.length;i++){
+    var seed=state.seeds[i];if(!seed)continue;
+    add(seed.wallet,seedName(i));
+    var passphrases=Array.isArray(seed.pp)?seed.pp:[];
+    for(var p=0;p<passphrases.length;p++)add(passphrases[p],seedName(i)+' · '+tr('Passphrase-Wallet #','Passphrase wallet #')+(p+1));
+  }
+  return labels;
+}
+function newDevice(){ return {model:"", modelCustom:"", manualCustom:"", address:"", smartcards:0, smartcardNames:[], companions:[]}; }
 function isOpendime(device){ return !!device && device.model==="OpenDime"; }
 function opendimePhotoCredit(){
   return '<a href="https://commons.wikimedia.org/wiki/File:Coinkite_Opendime_(42880206301).png" target="_blank" rel="noopener noreferrer">Gareth Halfacree</a> · '
@@ -2209,10 +2337,27 @@ function backupBrandName(bk){ return (bk && bk.brand==="Andere" && bk.brandCusto
 // Adressformat-Index (0=Native,1=Taproot,2=Nested,3=Legacy). Accounts werden je Format gruppiert.
 function availIdx(){ var out=[]; for(var i=0;i<ADDR_TYPES.length;i++){ if(state.addrTypes.indexOf(ADDR_TYPES[i])>=0) out.push(i); } if(!out.length)out.push(0); return out; }
 function defFmt(){ return availIdx()[0]; }
-function newWallet(){ var d=defFmt(); var o={fp:"",fmts:[d],acc:{},pur:{}}; o.acc[d]=1; o.pur[d]=[]; return o; }
+function newWallet(){ var d=defFmt(); var o={fp:"",xpub:"",derivPath:"",descriptor:"",descriptorBranches:[],descriptorLabel:"",accountKeys:{},fmts:[d],acc:{},pur:{}}; o.acc[d]=1; o.pur[d]=[]; return o; }
 function walletOf(i,p){ var s=state.seeds[i]; return p<0 ? s.wallet : s.pp[p]; }
+function walletAccountKey(w,f,a){
+  if(!w.accountKeys || typeof w.accountKeys!=='object' || Array.isArray(w.accountKeys))w.accountKeys={};
+  var key=f+':'+a;
+  if(!w.accountKeys[key])w.accountKeys[key]={xpub:'',derivPath:''};
+  return w.accountKeys[key];
+}
+function migrateWalletAccountKeys(w){
+  if(!w.accountKeys || typeof w.accountKeys!=='object' || Array.isArray(w.accountKeys))w.accountKeys={};
+  // Earlier plans had one unassigned key for the whole seed/passphrase wallet.
+  // Keep it once in the first documented account, rather than duplicating it.
+  if(w.xpub || w.derivPath){
+    var f=(w.fmts && w.fmts.length)?w.fmts[0]:defFmt(),target=walletAccountKey(w,f,0);
+    if(!target.xpub && !target.derivPath){
+      target.xpub=w.xpub||'';target.derivPath=w.derivPath||'';w.xpub='';w.derivPath='';
+    }
+  }
+}
 function totalAccounts(s){ var t=0; var ws=[s.wallet]; for(var p=0;p<s.pp.length;p++) ws.push(s.pp[p]); for(var w=0;w<ws.length;w++){ var ww=ws[w]; for(var f=0;f<ww.fmts.length;f++){ t+=(ww.acc[ww.fmts[f]]||1); } } return t; }
-function newSeed(){ return {name:"", backups:[newBackup()], devices:[], deviceOpts:{}, wallet:newWallet(), passphrases:0, pp:[]}; }
+function newSeed(){ return {name:"", backups:[newBackup()], devices:[], deviceOpts:{}, wallet:newWallet(), passphrases:0, pp:[], bip85Derived:false, bip85Source:"", bip85Index:"", bip85Words:12}; }
 function devOpt(s,d){ if(!s.deviceOpts) s.deviceOpts={}; if(!s.deviceOpts[d]) s.deviceOpts[d]={pin:false, withSc:false, sc:"", sdCard:false}; return s.deviceOpts[d]; }
 
 // Seed-Phrase- / Passphrase- / Account-Strukturen – fuer das presigned-Transaction-Dropdown (Timelock Recovery / RITREK).
@@ -2259,12 +2404,28 @@ function deviceSmartcards(d){
 }
 function scLabel(d,s){ var dv=state.devices[d]; var nm=((dv&&dv.smartcardNames)||[])[s-1]; return Lf('pdfScLabel',d,s,nm||""); }
 function scLabelById(id){ if(!id) return ""; var p=String(id).split("-"); return scLabel(parseInt(p[0]),parseInt(p[1])); }
+function smartcardSeedName(deviceIndex,smartcardIndex){
+ var id=String(deviceIndex)+'-'+String(smartcardIndex),names=[];
+ for(var i=0;i<(state.seeds||[]).length;i++){
+  var seed=state.seeds[i]||{},linked=false,opts=seed.deviceOpts||{};
+  for(var d in opts){
+   var opt=opts[d];
+   if(Number(d)===Number(deviceIndex)&&opt&&opt.withSc&&String(opt.sc)===id){ linked=true; break; }
+  }
+  if(!linked){
+   var backups=Array.isArray(seed.backups)?seed.backups:[];
+   for(var b=0;b<backups.length;b++)if(backups[b]&&backups[b].type==='smartcard'&&String(backups[b].smartcard)===id){ linked=true; break; }
+  }
+  if(linked)names.push(seedName(i));
+ }
+ return names.join(', ');
+}
 function allScPairs(){ var out=[]; for(var d=0;d<state.devices.length;d++){ var dv=state.devices[d],m=getModel(dv.model); if(m&&m.shield&&dv.smartcards>0){ for(var s=1;s<=dv.smartcards;s++){ out.push({v:d+"-"+s,l:scLabel(d,s)}); } } } return out; }
 function usedScExcept(seedIdx){ var u={}; for(var i=0;i<state.seeds.length;i++){ if(i===seedIdx) continue; var sd=state.seeds[i]; if(sd.deviceOpts){ for(var k in sd.deviceOpts){ if(sd.deviceOpts[k].sc) u[sd.deviceOpts[k].sc]=1; } } for(var b=0;b<sd.backups.length;b++){ if(sd.backups[b].type==="smartcard"&&sd.backups[b].smartcard) u[sd.backups[b].smartcard]=1; } } return u; }
 function scOptionsFor(seedIdx,curVal,deviceOnly){ var used=usedScExcept(seedIdx),pairs=allScPairs(),h=""; for(var i=0;i<pairs.length;i++){ var p=pairs[i]; if(deviceOnly!=null && parseInt(p.v.split("-")[0])!==deviceOnly) continue; if(used[p.v] && p.v!==curVal) continue; h+='<option value="'+p.v+'"'+(p.v===curVal?" selected":"")+'>'+esc(p.l)+'</option>'; } return h; }
 
 
-var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v41';
+var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v76';
 var OFFLINE_FONT_CSS_URL = 'fonts/fonts.css';
 function collectOfflineAssetUrls(){
  var seen = {};
@@ -2279,6 +2440,10 @@ function collectOfflineAssetUrls(){
  add('./diagram.js');
  add('./diagram.css');
  add('./sw.js');
+ add('assets/vendor/jsQR-1.4.0.js');
+ add('assets/qr-scanner.js');
+ add('assets/public-wallet-import.js');
+ add('assets/vendor/wallet-qr-transport.js');
  add('./site.webmanifest');
  add('assets/clavastack-logo.png');
  add('assets/products/smartcard.png');
@@ -2456,8 +2621,46 @@ var CHAPTER_COPY = {
 };
 function chapterMeta(sc){
   var copy=CHAPTER_COPY[LANG==="de"?"de":"en"][sc.k]||CHAPTER_COPY[LANG==="de"?"de":"en"].summary;
-  return {title:copy[0].replace("{n}",String((sc.i||0)+1)),description:copy[1]};
+  return {title:copy[0].replace("{n}",String((sc.i||0)+1)),description:copy[1],detail:chapterProgressDetail(sc)};
 }
+function chapterProgressDetail(sc){
+  var out=[];
+  function add(value){ value=String(value||"").trim(); if(value && out.indexOf(value)<0) out.push(value); }
+  function addList(values){ values=(values||[]).map(function(value){return String(value||"").trim();}).filter(Boolean); if(values.length) add(values.join(" · ")); }
+  if(!sc) return "";
+  if(sc.k==="dev"){
+    var device=state.devices[sc.i];
+    if(device){ add(deviceModelName(device)); addList((device.companions||[]).map(companionAppName)); }
+  } else if(sc.k==="devcount"){
+    addList(state.devices.map(deviceModelName));
+  } else if(sc.k==="seed"){
+    var seed=state.seeds[sc.i];
+    if(seed){ add(seed.name); if(seed.bip85Derived && seed.bip85Index!=="") add("BIP85 #"+seed.bip85Index); }
+  } else if(sc.k==="seedcount"){
+    addList(state.seeds.map(function(seed){return seed.name;}));
+  } else if(sc.k==="addr"){
+    addList(state.addrTypes);
+  } else if(sc.k==="sw"){
+    ["pc","phone"].forEach(function(kind){
+      var names=[];
+      for(var i=0;i<(state.sw[kind]||0);i++) addName(swModelName(kind,i),names);
+      if(names.length) add((kind==="pc"?tr("PC","Computer"):tr("Handy","Phone"))+": "+names.join(", "));
+    });
+  } else if(sc.k==="ex"){
+    var exchanges=[];
+    for(var e=0;e<state.ex.count;e++) addName(exDisplayName(e),exchanges);
+    addList(exchanges);
+  } else if(sc.k==="multisig"){
+    var multisig=state.multisigs[sc.i]; if(multisig) add(multisig.name);
+  } else if(sc.k==="liana"){
+    addList((state.lianaWallets||[]).map(function(wallet){return wallet.name;}));
+  } else if(sc.k==="contacts"){
+    var contactCount=(state.contacts||[]).filter(function(contact){return String(contact.info||"").trim();}).length;
+    if(contactCount) add(contactCount+" "+tr("Kontakte eingetragen","contacts entered"));
+  }
+  return out.join(" · ").slice(0,180);
+}
+function addName(value,list){ value=String(value||"").trim(); if(value && list.indexOf(value)<0) list.push(value); }
 function screens(){
   var arr=[{k:"intro"},{k:"offline"},{k:"book"},{k:"pwm"},{k:"devcount"}];
   for (var i=0;i<state.devices.length;i++) arr.push({k:"dev",i:i});
@@ -2479,7 +2682,7 @@ function screens(){
 function go(d){ var list=screens(); pos+=d; if(pos<0)pos=0; if(pos>=list.length)pos=list.length-1; render(); window.scrollTo(0,0); }
 function screenIndexFor(key,idx){ var list=screens(); for(var i=0;i<list.length;i++){ var sc=list[i]; if(sc.k===key && (idx==null || sc.i===idx)) return i; } return -1; }
 function gotoScreen(key,idx){ var p=screenIndexFor(key,idx); if(p>=0){ pos=p; render(); window.scrollTo(0,0); } }
-function jumpToChapter(step){ var list=screens(); if(step>0 && step<list.length){ pos=step; render(); window.scrollTo(0,0); } }
+function jumpToChapter(step){ var list=screens(); if(step>0 && step<list.length){ pos=step; render(); window.scrollTo(0,0); var current=document.querySelector('.progress-chapter[aria-current="step"]'); if(current)showChapterTooltip(current); } }
 function clearChapterEmphasis(){
   var chapters=document.querySelectorAll(".progress-chapter");
   for(var i=0;i<chapters.length;i++) chapters[i].classList.remove("is-hovered","is-neighbor");
@@ -2495,9 +2698,13 @@ function showChapterTooltip(button){
   var tooltip=document.getElementById("progress-tooltip");
   if(!tooltip || !button) return;
   emphasizeChapter(button);
+  var sc={k:button.getAttribute("data-screen-key"),i:Number(button.getAttribute("data-screen-index"))||0};
+  var meta=chapterMeta(sc),chapter=button.getAttribute("data-chapter"),title=meta.title,description=meta.description,detail=meta.detail;
+  button.setAttribute("aria-label",chapter+": "+title+(detail?". "+detail:"")+". "+description);
   tooltip.innerHTML='<span class="progress-tooltip__chapter">'+esc(button.getAttribute("data-chapter"))+'</span>'
-    +'<span class="progress-tooltip__title">'+esc(button.getAttribute("data-title"))+'</span>'
-    +'<span class="progress-tooltip__description">'+esc(button.getAttribute("data-description"))+'</span>';
+    +'<span class="progress-tooltip__title">'+esc(title)+'</span>'
+    +(detail?'<span class="progress-tooltip__detail">'+esc(detail)+'</span>':'')
+    +'<span class="progress-tooltip__description">'+esc(description)+'</span>';
   tooltip.hidden=false;
   tooltip.style.visibility="hidden";
   var marker=button.getBoundingClientRect();
@@ -2564,10 +2771,10 @@ function render(){
     for(var chapter=1;chapter<list.length;chapter++){
       var meta=chapterMeta(list[chapter]);
       var chapterName=Lf("chapterLabel",chapter);
-      var ariaText=chapterName+": "+meta.title+". "+meta.description;
+      var ariaText=chapterName+": "+meta.title+(meta.detail?". "+meta.detail:"")+". "+meta.description;
       var chapterClass="progress-chapter"+(chapter<=pos?" is-complete":"")+(chapter<pos?" has-divider":"")+(chapter===pos?" is-current":"");
       chaptersHtml+='<button type="button" class="'+chapterClass+'"'
-        +' data-chapter="'+esc(chapterName)+'" data-title="'+esc(meta.title)+'" data-description="'+esc(meta.description)+'"'
+        +' data-chapter="'+esc(chapterName)+'" data-title="'+esc(meta.title)+'" data-description="'+esc(meta.description)+'" data-screen-key="'+esc(list[chapter].k)+'" data-screen-index="'+(list[chapter].i==null?0:list[chapter].i)+'"'
         +' aria-label="'+esc(ariaText)+'"'+(chapter===pos?' aria-current="step"':'')
         +' onclick="jumpToChapter('+chapter+')" onmouseenter="showChapterTooltip(this)" onmouseleave="hideChapterTooltip()" onfocus="showChapterTooltip(this)" onblur="hideChapterTooltip()"><span class="progress-chapter-number" aria-hidden="true">'+chapter+'</span></button>';
     }
@@ -2605,7 +2812,16 @@ function modelOpts(sel){
   for(var i=0;i<models.length;i++){ h+='<option value="'+esc(models[i].label)+'"'+(models[i].label===sel?" selected":"")+'>'+esc(models[i].label)+'</option>'; }
   return h;
 }
-function swOpts(sel){ var h=""; for(var i=0;i<SOFTWARE_WALLETS.length;i++){ var l=SOFTWARE_WALLETS[i].label; h+='<option value="'+esc(l)+'"'+(l===sel?" selected":"")+'>'+esc(l)+'</option>'; } return h; }
+function swOpts(sel){
+  var wallets=SOFTWARE_WALLETS.slice().sort(function(a,b){
+    if(a.label==='Andere')return b.label==='Andere'?0:1;
+    if(b.label==='Andere')return -1;
+    return a.label.localeCompare(b.label,LANG==='de'?'de':'en',{sensitivity:'base'});
+  });
+  var h='';
+  wallets.forEach(function(wallet){var label=wallet.label;h+='<option value="'+esc(label)+'"'+(label===sel?' selected':'')+'>'+esc(label)+'</option>';});
+  return h;
+}
 
 // ---- Screens ----
 function renderIntro(){
@@ -2649,6 +2865,10 @@ function renderDev(i){
   if(m && m.img){ h+='<div class="wizard-device-preview"><img src="'+m.img+'" alt="'+esc(m.label)+'"></div>'; }
   if(isOpendime(dv)){
     h+='<p class="mini-note">'+opendimePhotoCredit()+'</p>';
+    h+='<div class="form-group"><label class="form-label">'+L('opendimeAddress')+'</label>'
+      +'<input class="form-control" type="text" value="'+esc(dv.address||'')+'" placeholder="1… / 3… / bc1…" oninput="setOpendimeAddress('+i+',this.value)">'
+      +publicQrScanButton('address')+'<div id="opendime-address-qr-'+i+'">'+bitcoinAddressQr(dv.address)+'</div></div>';
+
     h+='<p class="wizard-hint">'+L('opendimeCheck')+'</p>';
     h+='<p class="wizard-hint">'+L('opendimeSpend')+' <a href="'+m.manual+'" target="_blank" rel="noopener noreferrer">'+L('opendimeManual')+'</a></p>';
   } else if(m && !m.antiPhish){
@@ -2695,6 +2915,11 @@ function renderDev(i){
   return h;
 }
 function compOpts(sel){ var h=""; for(var i=0;i<COMPANION_APPS.length;i++){ var l=COMPANION_APPS[i].label; h+='<option value="'+esc(COMPANION_APPS[i].label)+'"'+(COMPANION_APPS[i].label===sel?" selected":"")+'>'+esc(l)+'</option>'; } return h; }
+function setOpendimeAddress(i,value){
+  state.devices[i].address=value.trim();
+  var preview=document.getElementById('opendime-address-qr-'+i);
+  if(preview) preview.innerHTML=bitcoinAddressQr(value);
+}
 function setDevModel(i,v){ state.devices[i].model=v; var m=getModel(v); if(!(m&&m.shield)) state.devices[i].smartcards=0; render(); }
 function setDevModelCustom(i,v){ state.devices[i].modelCustom=v; }
 function setDevManualCustom(i,v){ state.devices[i].manualCustom=v; }
@@ -2736,6 +2961,7 @@ var h='<div class="section-card"><div class="section-card-body">';
   h+='<div class="seed-card">';
   h+='<div class="form-group"><label class="form-label">'+L('seedNameLabel')+'</label>'
     +'<input class="form-control" type="text" value="'+esc(s.name)+'" placeholder="'+L('seedNamePh')+'" oninput="setSeedName('+idx+',this.value)"></div>';
+  h+=seedB85Block(idx);
 
   h+='<div class="sub-block"><label class="form-label">'+L('backupCountLabel')+'</label>';
   h+='<p class="mini-note">'+L('backupNote')+'</p>';
@@ -2802,6 +3028,28 @@ var h='<div class="section-card"><div class="section-card-body">';
   h+='</div></div>';
   return h;
 }
+function seedB85Block(index){
+  var seed=state.seeds[index],derived=!!seed.bip85Derived,options='';
+  for(var i=0;i<state.seeds.length;i++)if(i!==index)options+='<option value="'+i+'"'+(String(seed.bip85Source)===String(i)?' selected':'')+'>'+esc(seedName(i))+'</option>';
+  var h='<div class="sub-block"><label class="form-label">'+tr('Ableitung dieses Cold Seeds','Cold seed derivation')+'</label>'
+    +'<label class="chk-row"><input type="checkbox" '+(derived?'checked':'')+' onchange="toggleSeedB85('+index+')"> '+L('bip85Derived')+'</label>';
+  if(derived){
+    h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('bip85FromSeed')+'</label>'
+      +'<select class="form-control" onchange="setSeedB85Source('+index+',this.value)"><option value="">'+L('pleaseSelectSmall')+'</option>'+options+'</select></div>';
+    h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('bip85Index')+'</label>'
+      +'<input class="form-control" type="number" min="0" step="1" value="'+esc(seed.bip85Index||'')+'" placeholder="0" oninput="setSeedB85Index('+index+',this.value)"></div>';
+    h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+tr('Wortanzahl des abgeleiteten Seeds','Derived seed word count')+'</label>'
+      +'<select class="form-control" onchange="setSeedB85Words('+index+',this.value)">';
+    [12,15,18,21,24].forEach(function(words){h+='<option value="'+words+'"'+(Number(seed.bip85Words||12)===words?' selected':'')+'>'+words+'</option>';});
+    h+='</select></div>';
+    if(state.seeds.length<2)h+='<p class="mini-note">'+tr('Lege auch den Quell-Seed als Cold-Storage-Seed-Phrase an, damit du ihn hier auswählen kannst.','Add the source as a cold-storage seed phrase so you can select it here.')+'</p>';
+  }
+  return h+'</div>';
+}
+function toggleSeedB85(index){ state.seeds[index].bip85Derived=!state.seeds[index].bip85Derived;render(); }
+function setSeedB85Source(index,value){ state.seeds[index].bip85Source=value; }
+function setSeedB85Index(index,value){ state.seeds[index].bip85Index=value; }
+function setSeedB85Words(index,value){ state.seeds[index].bip85Words=Number(value)||12; }
 function renderBackup(idx,b){
   var bk=state.seeds[idx].backups[b];
   var h='<div class="seed-card" style="margin-top:10px;background:var(--specter-dark-secondary);">';
@@ -2848,20 +3096,13 @@ function purInput(prefix,num,val){
 }
 function renderWalletAcc(i,p){
   var w=walletOf(i,p); var avail=availIdx();
+  migrateWalletAccountKeys(w);
   var h='';
   h+='<div class="form-group" id="fingerprint-'+i+'-'+p+'"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('fpLabel',p)+'</label>'
     +'<div style="display:flex;align-items:center;gap:8px;">'
     +'<input class="form-control" style="flex:1;" type="text" value="'+esc(w.fp||"")+'" placeholder="'+L('fpPh')+'" oninput="setWFp('+i+','+p+',this.value)">'
-    +'<span class="fingerprint-preview">'+fingerprintSquiggleFigure(w.fp)+'</span>'
+    +'<span class="fingerprint-preview">'+fingerprintSquiggleFigure(w.fp,'bitsquiggle-inline',fingerprintWalletLabels(w.fp))+'</span>'
     +'</div><div class="mini-note fingerprint-warning" style="color:#f5b41e;"'+((w.fp||'').trim() && !isValidFingerprint(w.fp)?'':' hidden')+'>'+L('fpWarnInvalid')+'</div></div>';
-  // Derivation path / xPub are watch-only data (see offline hint) - like the fingerprint above,
-  // only typeable in offline mode; otherwise the PDF leaves a handwritten line instead.
-  if(state.offline){
-    h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('derivPathLabel')+'</label>'
-      +'<input class="form-control" type="text" value="'+esc(w.derivPath||"")+'" placeholder="'+L('derivPathPh')+'" oninput="setWDerivPath('+i+','+p+',this.value)"></div>';
-    h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('xpubLabel')+'</label>'
-      +'<input class="form-control" type="text" value="'+esc(w.xpub||"")+'" placeholder="'+L('xpubPh')+'" oninput="setWXpub('+i+','+p+',this.value)"></div>';
-  }
   if(avail.length>=2){
     h+='<p class="mini-note">'+L('addrFormatNote')+'</p>';
     h+='<div class="chip-group">';
@@ -2875,7 +3116,20 @@ function renderWalletAcc(i,p){
     if(avail.length>=2) h+='<div style="font-weight:700;color:var(--specter-primary);font-size:0.82rem;margin-bottom:6px;">'+esc(ADDR_TYPES[fmt])+'</div>';
     h+='<label class="form-label">'+L('accCount')+'</label>';
     h+=pills(cnt,1,8,"setWAcc("+i+","+p+","+fmt+",");
-    for(var a=0;a<cnt;a++){ h+=purInput("setWPur("+i+","+p+","+fmt+","+a, a, (w.pur[fmt]||[])[a]); }
+    for(var a=0;a<cnt;a++){
+      var account=walletAccountKey(w,fmt,a),qrId='account-xpub-qr-'+i+'-'+p+'-'+fmt+'-'+a;
+      h+='<div class="wallet-account" data-format-index="'+fmt+'" data-account-index="'+a+'" style="border-top:1px solid #2a3a4a;margin-top:10px;padding-top:8px;">';
+      h+='<div style="font-weight:700;font-size:0.82rem;">Account #'+a+'</div>';
+      h+=purInput("setWPur("+i+","+p+","+fmt+","+a, a, (w.pur[fmt]||[])[a]);
+      if(state.offline){
+        h+='<div class="form-group"><label class="form-label">'+L('derivPathLabel')+'</label>'
+          +'<input class="form-control" type="text" value="'+esc(account.derivPath||'')+'" placeholder="'+L('derivPathPh')+'" oninput="setWAccountPath('+i+','+p+','+fmt+','+a+',this.value)"></div>';
+        h+='<div class="form-group"><label class="form-label">'+L('xpubLabel')+' – Account #'+a+'</label>'
+          +'<input class="form-control" type="text" value="'+esc(account.xpub||'')+'" placeholder="'+L('xpubPh')+'" data-public-wallet="seed" data-wallet-index="'+i+'" data-passphrase-index="'+p+'" data-format-index="'+fmt+'" data-account-index="'+a+'" oninput="setWAccountXpub('+i+','+p+','+fmt+','+a+',this.value)">'
+          +publicQrScanButton('xpub')+'<div id="'+qrId+'">'+xpubPreview(account.xpub)+'</div></div>';
+      }
+      h+='</div>';
+    }
     h+='</div>';
   }
   return h;
@@ -2887,13 +3141,55 @@ function setWFp(i,p,v){
   var fp=(v||'').trim().toUpperCase();
   walletOf(i,p).fp=fp;
   var group=document.getElementById('fingerprint-'+i+'-'+p);
-  if(!group) return;
-  group.querySelector('.fingerprint-preview').innerHTML=fingerprintSquiggleFigure(fp);
-  group.querySelector('.fingerprint-warning').hidden=!fp || isValidFingerprint(fp);
+  if(group){
+    group.querySelector('.fingerprint-preview').innerHTML=fingerprintSquiggleFigure(fp,'bitsquiggle-inline',fingerprintWalletLabels(fp));
+    group.querySelector('.fingerprint-warning').hidden=!fp || isValidFingerprint(fp);
+  }
+  refreshDescriptorFingerprintPreviews();
 }
-function setWDerivPath(i,p,v){ walletOf(i,p).derivPath=v; }
-function setWXpub(i,p,v){ walletOf(i,p).xpub=v; }
-function setSeedName(i,v){ state.seeds[i].name=v; }
+function refreshDescriptorFingerprintPreviews(){
+  if(typeof document==='undefined')return;
+  (state.multisigs||[]).forEach(function(wallet,i){var el=document.getElementById('ms-desc-qr-'+i);if(el)el.innerHTML=walletDescriptorPreview(wallet.descriptor||'');});
+  (state.lianaWallets||[]).forEach(function(wallet,i){var el=document.getElementById('lw-desc-qr-'+i);if(el)el.innerHTML=walletDescriptorPreview(wallet.descriptor||'');});
+}
+function setWAccountXpub(i,p,f,a,value){
+  walletAccountKey(walletOf(i,p),f,a).xpub=value;
+  updateWalletQr('account-xpub-qr-'+i+'-'+p+'-'+f+'-'+a,value,'xpub');
+}
+function setWAccountPath(i,p,f,a,value){walletAccountKey(walletOf(i,p),f,a).derivPath=value;}
+function applyPublicWalletMetadata(input,candidate){
+  var kind=input.dataset.publicWallet,index=Number(input.dataset.walletIndex),p=Number(input.dataset.passphraseIndex);
+  var wallet=kind==='seed'?walletOf(index,p):kind==='ms'?state.multisigs[index]:kind==='lw'?state.lianaWallets[index]:null;
+  if(!wallet)return;
+  if(input.tagName==='TEXTAREA'){
+    wallet.descriptorBranches=(candidate.branches||[]).slice();
+    wallet.descriptorLabel=candidate.label||'';
+    var old=input.parentElement.querySelector('.import-branches');if(old)old.remove();
+    if(wallet.descriptorBranches.length){
+      var note=document.createElement('p');note.className='mini-note import-branches';
+      note.textContent=tr('Zusätzliche Descriptor-Zweige im Plan und PDF: ','Additional descriptor branches saved in plan and PDF: ')+wallet.descriptorBranches.length;
+      input.parentElement.appendChild(note);
+    }
+  }else if(kind==='seed'){
+    if(candidate.fingerprint){setWFp(index,p,candidate.fingerprint);var fp=document.querySelector('[id="fingerprint-'+index+'-'+p+'"] input');if(fp)fp.value=candidate.fingerprint.toUpperCase();}
+    if(candidate.derivation){
+      var f=Number(input.dataset.formatIndex),a=Number(input.dataset.accountIndex);
+      setWAccountPath(index,p,f,a,candidate.derivation);
+      var field=input.closest('.wallet-account').querySelector('input[oninput^="setWAccountPath"]');if(field)field.value=candidate.derivation;
+    }
+  }
+}
+function extraDescriptorBranchesPdf(wallet){
+  var branches=Array.isArray(wallet.descriptorBranches)?wallet.descriptorBranches:[],h='';
+  branches.forEach(function(descriptor,i){
+    if(typeof descriptor!=='string' || descriptor===wallet.descriptor)return;
+    h+='<div class="pdf-descriptor-branch"><div class="pdf-descriptor-branch-title">'+tr('Zusätzlicher Descriptor-Zweig ','Additional descriptor branch ')+(i+1)+'</div>';
+    h+='<div class="pdf-descriptor-content-row"><div class="pdf-descriptor-text">'+esc(formatDescriptorForPdf(descriptor))+'</div>';
+    h+=descriptorSpecterQrBlock(descriptor)+'</div></div>';
+  });
+  return h;
+}
+function setSeedName(i,v){ state.seeds[i].name=v;refreshDescriptorFingerprintPreviews(); }
 function setBackupCount(i,n){ var s=state.seeds[i]; while(s.backups.length<n)s.backups.push(newBackup()); while(s.backups.length>n)s.backups.pop(); render(); }
 function setBackupType(i,b,t){ state.seeds[i].backups[b].type=t; render(); }
 function setBackupBrand(i,b,v){ state.seeds[i].backups[b].brand=v; render(); }
@@ -2909,16 +3205,18 @@ function toggleDevSd(i,d){ var op=devOpt(state.seeds[i],d); op.sdCard=!op.sdCard
 function setDevSc(i,d,v){ devOpt(state.seeds[i],d).sc=v; }
 function setSeedPassphrases(i,n){ var s=state.seeds[i]; s.passphrases=n; while(s.pp.length<n){ s.pp.push(newWallet()); } s.pp.length=n; render(); }
 
-function bip85Block(kind,i,skipWords){
+function bip85Block(kind,i,skipWords,catalog){
   var b85 = state.sw[kind+"B85"]||[]; var seedA=state.sw[kind+"Seed"]||[]; var idxA=state.sw[kind+"Idx"]||[]; var wordsA=state.sw[kind+"Words"]||[];
   var on = !!b85[i];
-  var h='<label class="chk-row" style="margin-left:4px;"><input type="checkbox" '+(on?"checked":"")+' onchange="toggleSwB85(\''+kind+'\','+i+')"> '+L('bip85Derived')+'</label>';
+  var h='<label class="chk-row" style="margin-left:4px;"><input type="checkbox" data-sw-sort-focus="'+kind+'-'+i+'-derived" '+(on?"checked":"")+' onchange="toggleSwB85(\''+kind+'\','+i+',this)"> '+L('bip85Derived')+'</label>';
   if(on){
     h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('bip85FromSeed')+'</label>'
-      +'<select class="form-control" onchange="setSwB85Seed(\''+kind+'\','+i+',this.value)"><option value="">'+L('pleaseSelectSmall')+'</option>'+seedOpts(seedA[i])+'</select></div>';
+      +'<select class="form-control" data-sw-sort-focus="'+kind+'-'+i+'-seed" onchange="setSwB85Seed(\''+kind+'\','+i+',this.value);refreshSwB85Sort(\''+kind+'\','+i+',this)"><option value="">'+L('pleaseSelectSmall')+'</option>'+seedOpts(seedA[i])+'</select></div>';
     h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('bip85Index')+'</label>'
-      +'<input class="form-control" type="text" value="'+esc(idxA[i]||"")+'" placeholder="e.g. 0" oninput="setSwB85Idx(\''+kind+'\','+i+',this.value)"></div>';
-    if(!skipWords){
+      +'<input class="form-control" type="text" data-sw-sort-focus="'+kind+'-'+i+'-index" value="'+esc(idxA[i]||"")+'" placeholder="e.g. 0" oninput="setSwB85Idx(\''+kind+'\','+i+',this.value)" onchange="refreshSwB85Sort(\''+kind+'\','+i+',this)"></div>';
+    if(!skipWords && catalog && catalog.bip85Words){
+      h+='<p class="mini-note" style="margin-left:28px;">'+tr('Diese Wallet verwendet eine '+catalog.bip85Words+'-Wort-Seedphrase.','This wallet uses a '+catalog.bip85Words+'-word seed phrase.')+'</p>';
+    } else if(!skipWords){
       h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('swWordsQ')+'</label><div class="chip-group">'
         +'<span class="chip '+(Number(wordsA[i])===12?"selected":"")+'" onclick="setSwWords(\''+kind+'\','+i+',12)">12</span>'
         +'<span class="chip '+(Number(wordsA[i])===24?"selected":"")+'" onclick="setSwWords(\''+kind+'\','+i+',24)">24</span>'
@@ -2928,6 +3226,14 @@ function bip85Block(kind,i,skipWords){
   return h;
 }
 
+function swDerivationBlock(kind,i,catalog,skipWords){
+  return state.bip85 && catalog && (catalog.seed || catalog.bip85 || catalog.label==='Andere') ? bip85Block(kind,i,skipWords,catalog) : '';
+}
+function swWalletNoteBlock(kind,i,note){
+  var id='sw-note-'+kind+'-'+i;
+  return '<div class="form-group" style="margin-top:8px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;" for="'+id+'">'+tr('Notiz (optional)','Note (optional)')+'</label>'
+    +'<textarea class="form-control" id="'+id+'" rows="2" maxlength="'+MAX_STRING+'" data-sw-note="'+kind+'-'+i+'" placeholder="'+tr('z. B. Mainnet, Liquid, Spark, Lightning oder Wallet-Zweck','e.g. Mainnet, Liquid, Spark, Lightning, or wallet purpose')+'" oninput="setSwNote(\''+kind+'\','+i+',this.value)">'+esc(note||'')+'</textarea></div>';
+}
 function renderSw(){
   var h='<div class="section-card"><div class="section-card-body">';
   var blinkModeLabel = LANG==='de' ? 'Blink-Modus' : 'Blink mode';
@@ -2939,15 +3245,27 @@ function renderSw(){
   var recoveryValueLabel = LANG==='de' ? 'E-Mail-Adresse oder Telefonnummer' : 'Email address or phone number';
   h+='<div class="wizard-question">'+L('swQ')+'</div>';
   h+='<p class="wizard-hint">'+L('swHint')+(state.bip85?L('swBip85Hint'):'')+'</p>';
-  h+='<label class="form-label">'+L('swPcCount')+'</label>'+pills(state.sw.pc,0,5,"setSwPc(");
-  for(var i=0;i<state.sw.pc;i++){
+  h+='<label class="form-label">'+L('swPcCount')+'</label>'+swCountChoices(state.sw.pc,"setSwPc(");
+  syncSwKind('pc',state.sw.pc);syncSwKind('phone',state.sw.phone);
+  var pcOrder=swWalletDisplayOrder('pc'),pcCompact=state.sw.pc>3,pcSorted=swWalletSortActive('pc'),lastPcGroup=null;
+  h+=swB85SortButton('pc');
+  for(var pcPos=0;pcPos<pcOrder.length;pcPos++){
+    var i=pcOrder[pcPos],pcNumber=pcPos+1,pcPositionLabel=swWalletPositionLabel('pc',i,pcNumber,pcSorted);
+    if(pcSorted){var pcGroup=swWalletSortGroupKey('pc',i);if(pcGroup!==lastPcGroup){h+='<div class="sw-wallet-group-heading">'+esc(swWalletSortGroupLabel(pcGroup))+'</div>';lastPcGroup=pcGroup;}}
+    if(pcCompact){
+      var pcOpen=swWalletOpenIndex('pc',state.sw.pc)===i;
+      h+='<div class="sw-wallet-accordion"><button type="button" class="sw-wallet-accordion-toggle" aria-expanded="'+pcOpen+'" aria-controls="sw-wallet-pc-'+i+'" onclick="toggleSwWalletOpen(\'pc\','+i+')">'
+        +'<span class="sw-wallet-accordion-number">'+esc(pcPositionLabel)+'</span><span class="sw-wallet-accordion-title">'+esc(swModelName('pc',i)||tr('Wallet-App auswählen','Choose wallet app'))+'</span><span class="sw-wallet-accordion-icon" aria-hidden="true">'+(pcOpen?'−':'+')+'</span></button>';
+      if(!pcOpen){h+='</div>';continue;}
+      h+='<div class="sw-wallet-accordion-body" id="sw-wallet-pc-'+i+'">';
+    }
     var _swpc=getSwWallet(state.sw.pcModels[i]||"");
     var meta=swMeta('pc',i);
-    h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('swPcWallet',i+1)+'</label>'
+    h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('swPcWallet',pcPositionLabel)+'</label>'
       +'<select class="form-control" onchange="setSwPcModel('+i+',this.value)"><option value="">'+L('pleaseSelectSmall')+'</option>'+swOpts(state.sw.pcModels[i]||"")+'</select></div>';
     if((state.sw.pcModels[i]||"")==="Andere"){
       h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('customNameLabel')+'</label>'
-        +'<input class="form-control" type="text" value="'+esc(state.sw.pcModelsCustom[i]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setSwPcModelCustom('+i+',this.value)"></div>';
+        +'<input class="form-control" type="text" value="'+esc(state.sw.pcModelsCustom[i]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setSwPcModelCustom('+i+',this.value)" onchange="refreshSwWalletUi()"></div>';
     }
     if(_swpc && _swpc.img){ h+='<div class="wizard-device-preview"><img src="'+_swpc.img+'" alt="'+esc(_swpc.label)+'" style="height:48px;"></div>'; }
     if(_swpc && _swpc.dualMode){
@@ -2967,28 +3285,44 @@ function renderSw(){
           +'<input class="form-control" type="text" value="'+esc(meta.recoveryValue||"")+'" placeholder="'+(LANG==='de' ? 'z. B. name@domain.de oder +49...' : 'e.g. name@domain.com or +49...')+'" oninput="setSwRecoveryValue(\'pc\','+i+',this.value)"></div>';
       } else if(meta.mode==="noncustodial"){
         h+='<p class="mini-note">'+esc(recoveryText(_swpc,"recoveryNC") || (LANG==='de' ? 'Non-Custodial: Wiederherstellung über Seedphrase. Falls per BIP85 abgeleitet, hier Quell-Seedphrase und Index notieren.' : 'Non-custodial: recover via seed phrase. If derived with BIP85, note the source seed phrase and index here.'))+'</p>';
-        h+=bip85Block('pc',i,true);
-        h+='<div class="form-group" style="margin-top:8px;"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
-        h+='<span class="chip '+(Number(meta.words)===12?"selected":"")+'" onclick="setSwWords(\'pc\','+i+',12)">12</span>';
-        h+='<span class="chip '+(Number(meta.words)===24?"selected":"")+'" onclick="setSwWords(\'pc\','+i+',24)">24</span>';
-        h+='</div></div>';
+        h+=swDerivationBlock('pc',i,_swpc,true);
+        if(_swpc.bip85Words) h+='<p class="mini-note">'+tr('Blink Non-Custodial verwendet eine 12-Wort-Seedphrase.','Blink Non-Custodial uses a 12-word seed phrase.')+'</p>';
+        else {
+          h+='<div class="form-group" style="margin-top:8px;"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
+          h+='<span class="chip '+(Number(meta.words)===12?"selected":"")+'" onclick="setSwWords(\'pc\','+i+',12)">12</span>';
+          h+='<span class="chip '+(Number(meta.words)===24?"selected":"")+'" onclick="setSwWords(\'pc\','+i+',24)">24</span>';
+          h+='</div></div>';
+        }
       } else {
         h+='<p class="mini-note">'+chooseModeNote+'</p>';
       }
     } else {
       if(_swpc && _swpc.custodial) h+='<p class="mini-note">'+L('custodialNote')+'</p>'; else if(_swpc && _swpc.noSeed) h+='<p class="mini-note" style="color:#f5b41e;">'+L('noSeedNote')+esc(recoveryText(_swpc))+'</p>';
-      if(state.bip85 && _swpc && _swpc.seed) h+=bip85Block('pc',i);
+      if(_swpc && (!_swpc.custodial || _swpc.bip85)) h+=swDerivationBlock('pc',i,_swpc);
     }
+    if(state.sw.pcModels[i])h+=swWalletNoteBlock('pc',i,meta.note);
+    if(pcCompact)h+=swWalletDeleteButton('pc',i)+'</div></div>';
   }
-  h+='<label class="form-label" style="margin-top:14px;">'+L('swPhoneCount')+'</label>'+pills(state.sw.phone,0,5,"setSwPhone(");
-  for(var j=0;j<state.sw.phone;j++){
+  h+='<label class="form-label" style="margin-top:14px;">'+L('swPhoneCount')+'</label>'+swCountChoices(state.sw.phone,"setSwPhone(");
+  var phoneOrder=swWalletDisplayOrder('phone'),phoneCompact=state.sw.phone>3,phoneSorted=swWalletSortActive('phone'),lastPhoneGroup=null;
+  h+=swB85SortButton('phone');
+  for(var phonePos=0;phonePos<phoneOrder.length;phonePos++){
+    var j=phoneOrder[phonePos],phoneNumber=phonePos+1,phonePositionLabel=swWalletPositionLabel('phone',j,phoneNumber,phoneSorted);
+    if(phoneSorted){var phoneGroup=swWalletSortGroupKey('phone',j);if(phoneGroup!==lastPhoneGroup){h+='<div class="sw-wallet-group-heading">'+esc(swWalletSortGroupLabel(phoneGroup))+'</div>';lastPhoneGroup=phoneGroup;}}
+    if(phoneCompact){
+      var phoneOpen=swWalletOpenIndex('phone',state.sw.phone)===j;
+      h+='<div class="sw-wallet-accordion"><button type="button" class="sw-wallet-accordion-toggle" aria-expanded="'+phoneOpen+'" aria-controls="sw-wallet-phone-'+j+'" onclick="toggleSwWalletOpen(\'phone\','+j+')">'
+        +'<span class="sw-wallet-accordion-number">'+esc(phonePositionLabel)+'</span><span class="sw-wallet-accordion-title">'+esc(swModelName('phone',j)||tr('Wallet-App auswählen','Choose wallet app'))+'</span><span class="sw-wallet-accordion-icon" aria-hidden="true">'+(phoneOpen?'−':'+')+'</span></button>';
+      if(!phoneOpen){h+='</div>';continue;}
+      h+='<div class="sw-wallet-accordion-body" id="sw-wallet-phone-'+j+'">';
+    }
     var _swph=getSwWallet(state.sw.phoneModels[j]||"");
     var meta2=swMeta('phone',j);
-    h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('swPhoneWallet',j+1)+'</label>'
+    h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('swPhoneWallet',phonePositionLabel)+'</label>'
       +'<select class="form-control" onchange="setSwPhoneModel('+j+',this.value)"><option value="">'+L('pleaseSelectSmall')+'</option>'+swOpts(state.sw.phoneModels[j]||"")+'</select></div>';
     if((state.sw.phoneModels[j]||"")==="Andere"){
       h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('customNameLabel')+'</label>'
-        +'<input class="form-control" type="text" value="'+esc(state.sw.phoneModelsCustom[j]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setSwPhoneModelCustom('+j+',this.value)"></div>';
+        +'<input class="form-control" type="text" value="'+esc(state.sw.phoneModelsCustom[j]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setSwPhoneModelCustom('+j+',this.value)" onchange="refreshSwWalletUi()"></div>';
     }
     if(_swph && _swph.img){ h+='<div class="wizard-device-preview"><img src="'+_swph.img+'" alt="'+esc(_swph.label)+'" style="height:48px;"></div>'; }
     if(_swph && _swph.dualMode){
@@ -3008,25 +3342,171 @@ function renderSw(){
           +'<input class="form-control" type="text" value="'+esc(meta2.recoveryValue||"")+'" placeholder="'+(LANG==='de' ? 'z. B. name@domain.de oder +49...' : 'e.g. name@domain.com or +49...')+'" oninput="setSwRecoveryValue(\'phone\','+j+',this.value)"></div>';
       } else if(meta2.mode==="noncustodial"){
         h+='<p class="mini-note">'+esc(recoveryText(_swph,"recoveryNC") || (LANG==='de' ? 'Non-Custodial: Wiederherstellung über Seedphrase. Falls per BIP85 abgeleitet, hier Quell-Seedphrase und Index notieren.' : 'Non-custodial: recover via seed phrase. If derived with BIP85, note the source seed phrase and index here.'))+'</p>';
-        h+=bip85Block('phone',j,true);
-        h+='<div class="form-group" style="margin-top:8px;"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
-        h+='<span class="chip '+(Number(meta2.words)===12?"selected":"")+'" onclick="setSwWords(\'phone\','+j+',12)">12</span>';
-        h+='<span class="chip '+(Number(meta2.words)===24?"selected":"")+'" onclick="setSwWords(\'phone\','+j+',24)">24</span>';
-        h+='</div></div>';
+        h+=swDerivationBlock('phone',j,_swph,true);
+        if(_swph.bip85Words) h+='<p class="mini-note">'+tr('Blink Non-Custodial verwendet eine 12-Wort-Seedphrase.','Blink Non-Custodial uses a 12-word seed phrase.')+'</p>';
+        else {
+          h+='<div class="form-group" style="margin-top:8px;"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
+          h+='<span class="chip '+(Number(meta2.words)===12?"selected":"")+'" onclick="setSwWords(\'phone\','+j+',12)">12</span>';
+          h+='<span class="chip '+(Number(meta2.words)===24?"selected":"")+'" onclick="setSwWords(\'phone\','+j+',24)">24</span>';
+          h+='</div></div>';
+        }
       } else {
         h+='<p class="mini-note">'+chooseModeNote+'</p>';
       }
     } else {
       if(_swph && _swph.custodial) h+='<p class="mini-note">'+L('custodialNote')+'</p>'; else if(_swph && _swph.noSeed) h+='<p class="mini-note" style="color:#f5b41e;">'+L('noSeedNote')+esc(recoveryText(_swph))+'</p>';
-      if(state.bip85 && _swph && _swph.seed) h+=bip85Block('phone',j);
+      if(_swph && (!_swph.custodial || _swph.bip85)) h+=swDerivationBlock('phone',j,_swph);
     }
+    if(state.sw.phoneModels[j])h+=swWalletNoteBlock('phone',j,meta2.note);
+    if(phoneCompact)h+=swWalletDeleteButton('phone',j)+'</div></div>';
   }
   h+=nav();
   h+='</div></div>';
   return h;
 }
-function setSwPc(n){ state.sw.pc=n; syncSwKind("pc",n); render(); }
-function setSwPhone(n){ state.sw.phone=n; syncSwKind("phone",n); render(); }
+function swArrayValueIsEntered(key,value){
+  if(value==null)return false;
+  if(key.endsWith('Words'))return Number(value)!==12;
+  if(typeof value==='boolean')return value;
+  if(typeof value==='number')return value!==0;
+  if(typeof value==='string')return value.trim().length>0;
+  if(Array.isArray(value))return value.some(function(item){return swArrayValueIsEntered(key,item);});
+  if(typeof value==='object')return Object.keys(value).some(function(item){return swArrayValueIsEntered(item,value[item]);});
+  return false;
+}
+function swB85Count(kind){
+  var values=state.sw[kind+'B85']||[],count=swCountLimit(state.sw[kind]),total=0;
+  for(var i=0;i<count;i++)if(values[i])total++;
+  return total;
+}
+function compareSwSortValues(a,b){
+  var left=a==null?'':String(a).trim(),right=b==null?'':String(b).trim();
+  if(!left&&!right)return 0;if(!left)return 1;if(!right)return -1;
+  var leftNum=/^\d+$/.test(left),rightNum=/^\d+$/.test(right);
+  if(leftNum&&rightNum)return Number(left)-Number(right);
+  return left.localeCompare(right,undefined,{numeric:true,sensitivity:'base'});
+}
+function swWalletDisplayOrder(kind){
+  var count=swCountLimit(state.sw[kind]),order=[];
+  for(var i=0;i<count;i++)order.push(i);
+  var ui=swWalletUi[kind];
+  if(!state.bip85||!ui.sortB85||swB85Count(kind)<2)return order;
+  var derived=state.sw[kind+'B85']||[],seeds=state.sw[kind+'Seed']||[],indices=state.sw[kind+'Idx']||[];
+  return order.sort(function(a,b){
+    var aDerived=!!derived[a],bDerived=!!derived[b];
+    if(aDerived!==bDerived)return aDerived?1:-1;
+    if(!aDerived)return a-b;
+    return compareSwSortValues(seeds[a],seeds[b])||compareSwSortValues(indices[a],indices[b])||a-b;
+  });
+}
+function swWalletSortActive(kind){ return !!(state.bip85 && swWalletUi[kind].sortB85 && swB85Count(kind)>=2); }
+function swWalletSortGroupKey(kind,index){
+  if(!(state.sw[kind+'B85']||[])[index])return 'not-derived';
+  var source=(state.sw[kind+'Seed']||[])[index];
+  return source==null||String(source).trim()===''?'derived-missing-seed':'derived-seed-'+String(source).trim();
+}
+function swWalletSortGroupLabel(key){
+  if(key==='not-derived')return tr('Nicht abgeleitet','Not BIP85-derived');
+  if(key==='derived-missing-seed')return tr('Abgeleitet, Quell-Seed nicht ausgewählt','BIP85-derived, source seed not selected');
+  var source=key.slice('derived-seed-'.length),number=/^\d+$/.test(source)?Number(source):NaN;
+  var name=Number.isFinite(number)&&state.seeds&&state.seeds[number]?seedName(number):tr('Quell-Seed','Source seed')+' '+source;
+  return tr('Abgeleitet aus ','Derived from ')+name;
+}
+function swWalletPositionLabel(kind,index,position,sorted){
+  if(sorted&&(state.sw[kind+'B85']||[])[index]){
+    var derivationIndex=(state.sw[kind+'Idx']||[])[index];
+    return '#'+(derivationIndex==null||String(derivationIndex).trim()===''?'?':String(derivationIndex).trim());
+  }
+  return position;
+}
+function swWalletDeleteButton(kind,index){
+  var label=tr('Wallet entfernen','Remove wallet');
+  return '<div class="sw-wallet-accordion-actions"><button type="button" class="sw-wallet-delete" title="'+label+'" aria-label="'+label+'" onclick="removeSwWallet(\''+kind+'\','+index+')">'
+    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button></div>';
+}
+function swWalletOpenIndex(kind,count){
+  if(count<=0)return null;
+  var open=swWalletUi[kind].openIndex;
+  if(open!=null&&(open<0||open>=count)){open=0;swWalletUi[kind].openIndex=open;}
+  return open;
+}
+function toggleSwWalletOpen(kind,index){ swWalletUi[kind].openIndex=swWalletUi[kind].openIndex===index?null:index;render(); }
+function toggleSwB85Sort(kind){ if(!state.bip85||swB85Count(kind)<2)return;swWalletUi[kind].sortB85=!swWalletUi[kind].sortB85;render(); }
+function swB85SortButton(kind){
+  if(!state.bip85||swB85Count(kind)<2)return '';
+  var active=!!swWalletUi[kind].sortB85;
+  return '<button type="button" class="sw-wallet-sort" aria-pressed="'+active+'" onclick="toggleSwB85Sort(\''+kind+'\')">'+(active?tr('Ursprüngliche Reihenfolge','Original order'):tr('Nach BIP85-Index sortieren','Sort by BIP85 index'))+'</button>'
+    +(active?'<p class="mini-note">'+tr('Zuerst Wallets ohne BIP85, danach nach Quell-Seed und BIP85-Index.','Non-BIP85 wallets first, then by source seed and BIP85 index.')+'</p>':'');
+}
+function rerenderSwWalletKeepingPosition(kind,index,changedControl){
+  var active=changedControl&&changedControl.getAttribute?changedControl:document.activeElement;
+  var focusKey=active&&active.getAttribute?active.getAttribute('data-sw-sort-focus'):null;
+  if(!focusKey&&index!=null)focusKey=kind+'-'+index+'-index';
+  var viewportTop=active&&active.getBoundingClientRect?active.getBoundingClientRect().top:null;
+  var selectionStart=active&&typeof active.selectionStart==='number'?active.selectionStart:null;
+  var selectionEnd=active&&typeof active.selectionEnd==='number'?active.selectionEnd:null;
+  render();
+  if(!focusKey)return;
+  requestAnimationFrame(function(){
+    var candidates=document.querySelectorAll('[data-sw-sort-focus]'),target=null;
+    for(var i=0;i<candidates.length;i++)if(candidates[i].getAttribute('data-sw-sort-focus')===focusKey){target=candidates[i];break;}
+    if(!target)return;
+    try{target.focus({preventScroll:true});}catch(e){target.focus();}
+    if(selectionStart!==null&&selectionEnd!==null&&target.setSelectionRange){
+      try{target.setSelectionRange(selectionStart,selectionEnd);}catch(e){}
+    }
+    if(viewportTop!==null&&target.getBoundingClientRect){
+      var delta=target.getBoundingClientRect().top-viewportTop;
+      if(Math.abs(delta)>1)window.scrollBy(0,delta);
+    }
+  });
+}
+function refreshSwB85Sort(kind,index,changedControl){
+  if(swWalletUi[kind].sortB85)rerenderSwWalletKeepingPosition(kind,index,changedControl);
+}
+function hasSwWalletDataAfter(kind,firstRemoved){
+  return Object.keys(state.sw).some(function(key){
+    var values=state.sw[key];
+    if(key.indexOf(kind)!==0||!Array.isArray(values))return false;
+    for(var i=firstRemoved;i<values.length;i++)if(swArrayValueIsEntered(key,values[i]))return true;
+    return false;
+  });
+}
+function hasSwWalletDataAt(kind,index){
+  return Object.keys(state.sw).some(function(key){
+    var values=state.sw[key];
+    return key.indexOf(kind)===0&&Array.isArray(values)&&swArrayValueIsEntered(key,values[index]);
+  });
+}
+function removeSwWallet(kind,index){
+  if(kind!=="pc"&&kind!=="phone")return false;
+  var current=swCountLimit(state.sw[kind]);
+  if(!Number.isInteger(index)||index<0||index>=current)return false;
+  if(hasSwWalletDataAt(kind,index)&&!window.confirm(tr('Diese Wallet und alle eingetragenen Angaben löschen?','Delete this wallet and all entered details?')))return false;
+  Object.keys(state.sw).forEach(function(key){
+    var values=state.sw[key];
+    if(key.indexOf(kind)===0&&Array.isArray(values))values.splice(index,1);
+  });
+  var next=current-1;state.sw[kind]=next;
+  var open=swWalletUi[kind].openIndex;
+  if(next===0)swWalletUi[kind].openIndex=null;
+  else if(open===index)swWalletUi[kind].openIndex=Math.min(index,next-1);
+  else if(open!=null&&open>index)swWalletUi[kind].openIndex=open-1;
+  if(swB85Count(kind)<2)swWalletUi[kind].sortB85=false;
+  render();return true;
+}
+function setSwCount(kind,value){
+  var next=swCountLimit(value),current=swCountLimit(state.sw[kind]);
+  if(next<current&&hasSwWalletDataAfter(kind,next)
+    &&!window.confirm(tr('Möchtest du wirklich den Fortschritt für die entfernten Wallets löschen?','Do you really want to delete the progress for the removed wallets?')))return false;
+  state.sw[kind]=next;syncSwKind(kind,next);
+  if(next===0)swWalletUi[kind].openIndex=null;
+  else if(swWalletUi[kind].openIndex==null||swWalletUi[kind].openIndex>=next)swWalletUi[kind].openIndex=0;
+  if(swB85Count(kind)<2)swWalletUi[kind].sortB85=false;
+  render();return true;
+}
+function setSwPc(n){ return setSwCount("pc",n); }
+function setSwPhone(n){ return setSwCount("phone",n); }
 function setSwPcModel(i,v){ state.sw.pcModels[i]=v; render(); }
 function setSwPcModelCustom(i,v){ state.sw.pcModelsCustom[i]=v; }
 function setSwPhoneModel(i,v){ state.sw.phoneModels[i]=v; render(); }
@@ -3035,9 +3515,18 @@ function setSwMode(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); st
 function setSwWords(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"Words"][i]=parseInt(v,10)||12; render(); }
 function setSwRecoveryType(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"RecoveryType"][i]=v; render(); }
 function setSwRecoveryValue(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"RecoveryValue"][i]=v; }
-function toggleSwB85(k,i){ var a=state.sw[k+"B85"]; a[i]=!a[i]; render(); }
+function toggleSwB85(k,i,changedControl){
+  var wasSorted=!!swWalletUi[k].sortB85;
+  syncSwKind(k,state.sw[k]);var a=state.sw[k+'B85'];a[i]=!a[i];
+  if(swB85Count(k)<2)swWalletUi[k].sortB85=false;
+  if(wasSorted)rerenderSwWalletKeepingPosition(k,i,changedControl);else render();
+}
 function setSwB85Seed(k,i,v){ state.sw[k+"Seed"][i]=v; }
 function setSwB85Idx(k,i,v){ state.sw[k+"Idx"][i]=v; }
+function setSwNote(kind,index,value){
+  syncSwKind(kind,state.sw[kind]);
+  state.sw[kind+'Notes'][index]=value.slice(0,MAX_STRING);
+}
 function renderEx(){
   var h='<div class="section-card"><div class="section-card-body">';
   h+='<div class="wizard-question">'+L('exQ')+'</div>';
@@ -3079,15 +3568,21 @@ function renderEx(){
         }
       }
       h+='</div>';
+      h+='<div class="form-group" style="margin-top:8px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;" for="exchange-note-'+i+'">'+tr('Notiz (optional)','Note (optional)')+'</label>'
+        +'<textarea class="form-control" id="exchange-note-'+i+'" rows="2" maxlength="'+MAX_STRING+'" placeholder="'+tr('z. B. Sparplan, Kaufzweck oder weitere Hinweise','e.g. savings plan, account purpose or other notes')+'" oninput="setExNote('+i+',this.value)">'+esc((state.ex.notes||[])[i]||'')+'</textarea></div>';
     }
   }
   h+=nav();
   h+='</div></div>';
   return h;
 }
-function setExCount(n){ state.ex.count=n; state.ex.names.length=n; state.ex.namesCustom=ensureArrayLen(state.ex.namesCustom,n,''); if(state.ex.twofa)state.ex.twofa.length=n; if(state.ex.twofaHwModel)state.ex.twofaHwModel.length=n; if(state.ex.twofaSmsNumber)state.ex.twofaSmsNumber.length=n; if(state.ex.twofaEmailAddr)state.ex.twofaEmailAddr.length=n; render(); }
+function setExCount(n){ state.ex.count=n; state.ex.names.length=n; state.ex.namesCustom=ensureArrayLen(state.ex.namesCustom,n,''); state.ex.notes=ensureArrayLen(state.ex.notes,n,''); if(state.ex.twofa)state.ex.twofa.length=n; if(state.ex.twofaHwModel)state.ex.twofaHwModel.length=n; if(state.ex.twofaSmsNumber)state.ex.twofaSmsNumber.length=n; if(state.ex.twofaEmailAddr)state.ex.twofaEmailAddr.length=n; render(); }
 function setExName(i,v){ state.ex.names[i]=v; render(); }
 function setExNameCustom(i,v){ if(!state.ex.namesCustom)state.ex.namesCustom=[]; state.ex.namesCustom[i]=v; }
+function setExNote(i,value){
+  state.ex.notes=ensureArrayLen(state.ex.notes,state.ex.count,'');
+  state.ex.notes[i]=value.slice(0,MAX_STRING);
+}
 function exDisplayName(i){ var nm=state.ex.names[i]; var custom=(state.ex.namesCustom||[])[i]; return (nm==="Andere" && custom) ? custom : nm; }
 function toggleExTwofa(i,key){
   if(!state.ex.twofa)state.ex.twofa=[];
@@ -3236,7 +3731,7 @@ function renderBip85(){
   h+='</div></div>';
   return h;
 }
-function setBip85(v){ state.bip85=v; render(); }
+function setBip85(v){ state.bip85=v;if(!v){swWalletUi.pc.sortB85=false;swWalletUi.phone.sortB85=false;}render(); }
 
 function seedOpts(sel){ var h=""; for(var i=0;i<state.seeds.length;i++){ var l=seedName(i); h+='<option value="'+i+'"'+(String(i)===String(sel)?" selected":"")+'>'+esc(l)+'</option>'; } return h; }
 
@@ -3293,7 +3788,7 @@ function renderMs(i){
       +'<input class="form-control" type="text" value="'+esc(cs.name)+'" placeholder="'+L('cosignerPh')+'" oninput="setMsCosignerName('+i+','+ci+',this.value)"></div>';
     if(state.offline){
       h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('cosignerXpub')+'</label>'
-        +'<input class="form-control" type="text" value="'+esc(cs.xpub||"")+'" placeholder="'+L('cosignerXpubPh')+'" oninput="setMsCosignerXpub('+i+','+ci+',this.value);updateWalletQr(\'ms-xpub-qr-'+i+'-'+ci+'\',this.value,\'xpub\')">'
+        +'<input class="form-control" type="text" value="'+esc(cs.xpub||"")+'" placeholder="'+L('cosignerXpubPh')+'" oninput="setMsCosignerXpub('+i+','+ci+',this.value);updateWalletQr(\'ms-xpub-qr-'+i+'-'+ci+'\',this.value,\'xpub\')">'+publicQrScanButton('xpub')
         +'<div id="ms-xpub-qr-'+i+'-'+ci+'">'+xpubPreview(cs.xpub)+'</div></div>';
       h+='<label class="chk-row" style="margin-top:6px;"><input type="checkbox" '+(cs.descriptorStored?"checked":"")+' onchange="toggleMsCosignerDescriptorStored('+i+','+ci+')"> '+tr('Cosigner hat den Wallet-Descriptor hinterlegt','Cosigner has stored the wallet descriptor')+'</label>';
       if(cs.descriptorStored||cs.descriptorLocation){
@@ -3308,7 +3803,7 @@ function renderMs(i){
   h+='</div>';
   if(state.offline){
     h+='<div class="sub-block"><label class="form-label">'+L('walletDescriptor')+'</label>'
-      +'<textarea class="form-control" rows="3" placeholder="'+L('walletDescriptorPh')+'" oninput="setMsDescriptor('+i+',this.value);updateWalletQr(\'ms-desc-qr-'+i+'\',this.value,\'descriptor\')">'+esc(ms.descriptor||"")+'</textarea>'
+      +'<textarea class="form-control" rows="3" placeholder="'+L('walletDescriptorPh')+'" data-public-wallet="ms" data-wallet-index="'+i+'" oninput="setMsDescriptor('+i+',this.value);updateWalletQr(\'ms-desc-qr-'+i+'\',this.value,\'descriptor\')">'+esc(ms.descriptor||"")+'</textarea>'+publicQrScanButton('descriptor')
       +'<p class="mini-note">'+L('descriptorWarning')+'</p>'
       +'<div id="ms-desc-qr-'+i+'">'+walletDescriptorPreview(ms.descriptor)+'</div></div>';
     h+=descriptorBackupSection(i);
@@ -3332,9 +3827,9 @@ function setMsCosignerCount(i,n){ var a=state.multisigs[i].cosigners; while(a.le
 function setMsCosignerName(i,ci,v){ state.multisigs[i].cosigners[ci].name=v; }
 function setMsCosignerXpub(i,ci,v){ state.multisigs[i].cosigners[ci].xpub=v; }
 function toggleMsCosignerDescriptorStored(i,ci){ var cs=state.multisigs[i].cosigners[ci]; cs.descriptorStored=!cs.descriptorStored; render(); }
-function setMsCosignerDescriptorLocation(i,ci,v){ state.multisigs[i].cosigners[ci].descriptorLocation=v; render(); }
+function setMsCosignerDescriptorLocation(i,ci,v){ state.multisigs[i].cosigners[ci].descriptorLocation=v; }
 function setMsCosignerLastChecked(i,ci,v){ state.multisigs[i].cosigners[ci].lastChecked=v; render(); }
-function setMsDescriptor(i,v){ state.multisigs[i].descriptor=v; }
+function setMsDescriptor(i,v){ state.multisigs[i].descriptor=v; state.multisigs[i].descriptorBranches=[]; }
 
 // ===== Liana Wallet (Primaerpfad + Recovery-Pfad(e) mit Timelock) =====
 // Ausloeser: sobald irgendein Hardware-Geraet "Liana" als Companion-App eingetragen hat
@@ -3438,7 +3933,7 @@ function renderLwPathBlock(i,ri,title,hintNote,isMulti){
       +'<select class="form-control" onchange="setLwCosignerHwModel('+i+','+ri+','+ci+',this.value)"><option value="">-- '+tr('unbekannt / nicht relevant','unknown / not relevant')+' --</option>'+modelOpts(cs.hwModel)+'</select></div>';
     if(state.offline){
       h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">xPub '+tr('(nur offline, optional)','(offline only, optional)')+'</label>'
-        +'<input class="form-control" type="text" value="'+esc(cs.xpub||"")+'" placeholder="xpub… / zpub… '+tr('(falls vorhanden)','(if available)')+'" oninput="setLwCosignerXpub('+i+','+ri+','+ci+',this.value);updateWalletQr(\'lw-xpub-qr-'+i+'-'+ri+'-'+ci+'\',this.value,\'xpub\')">'
+        +'<input class="form-control" type="text" value="'+esc(cs.xpub||"")+'" placeholder="xpub… / zpub… '+tr('(falls vorhanden)','(if available)')+'" oninput="setLwCosignerXpub('+i+','+ri+','+ci+',this.value);updateWalletQr(\'lw-xpub-qr-'+i+'-'+ri+'-'+ci+'\',this.value,\'xpub\')">'+publicQrScanButton('xpub')
         +'<div id="lw-xpub-qr-'+i+'-'+ri+'-'+ci+'">'+xpubPreview(cs.xpub)+'</div></div>';
       h+='<label class="chk-row" style="margin-top:6px;"><input type="checkbox" '+(cs.descriptorStored?"checked":"")+' onchange="toggleLwCosignerDescriptorStored('+i+','+ri+','+ci+')"> '+tr('Person hat den Wallet-Descriptor hinterlegt','Person has stored the wallet descriptor')+'</label>';
       if(cs.descriptorStored||cs.descriptorLocation){
@@ -3465,13 +3960,13 @@ function setLwCosignerName(i,ri,ci,v){ lwPath(i,ri).cosigners[ci].name=v; }
 function setLwCosignerHwModel(i,ri,ci,v){ lwPath(i,ri).cosigners[ci].hwModel=v; render(); }
 function setLwCosignerXpub(i,ri,ci,v){ lwPath(i,ri).cosigners[ci].xpub=v; }
 function toggleLwCosignerDescriptorStored(i,ri,ci){ var cs=lwPath(i,ri).cosigners[ci]; cs.descriptorStored=!cs.descriptorStored; render(); }
-function setLwCosignerDescriptorLocation(i,ri,ci,v){ lwPath(i,ri).cosigners[ci].descriptorLocation=v; render(); }
+function setLwCosignerDescriptorLocation(i,ri,ci,v){ lwPath(i,ri).cosigners[ci].descriptorLocation=v; }
 function setLwCosignerLastChecked(i,ri,ci,v){ lwPath(i,ri).cosigners[ci].lastChecked=v; render(); }
 function setLwRecoveryCount(i,n){ var lw=state.lianaWallets[i]; if(n<1)n=1; while(lw.recoveries.length<n)lw.recoveries.push(newLianaRecovery()); while(lw.recoveries.length>n)lw.recoveries.pop(); render(); }
 function addLwRecovery(i){ if(state.lianaWallets[i].recoveries.length<4){ state.lianaWallets[i].recoveries.push(newLianaRecovery()); render(); } }
 function setLwRecTimelockValue(i,ri,v){ state.lianaWallets[i].recoveries[ri].timelockValue=v; render(); }
 function setLwRecTimelockUnit(i,ri,v){ state.lianaWallets[i].recoveries[ri].timelockUnit=v; render(); }
-function setLwDescriptor(i,v){ state.lianaWallets[i].descriptor=v; }
+function setLwDescriptor(i,v){ state.lianaWallets[i].descriptor=v; state.lianaWallets[i].descriptorBranches=[]; }
 
 function renderLw(i){
   var lw=state.lianaWallets[i];
@@ -3510,7 +4005,7 @@ function renderLw(i){
 
   if(state.offline){
     h+='<div class="sub-block"><label class="form-label">'+tr('Wallet-Descriptor (nur offline)','Wallet descriptor (offline only)')+'</label>'
-      +'<textarea class="form-control" rows="3" placeholder="wsh(or_i(pk([..]xpub..),and_v(v:pkh(xpub..),older(26280))))" oninput="setLwDescriptor('+i+',this.value);updateWalletQr(\'lw-desc-qr-'+i+'\',this.value,\'descriptor\')">'+esc(lw.descriptor||"")+'</textarea>'
+      +'<textarea class="form-control" rows="3" placeholder="wsh(or_i(pk([..]xpub..),and_v(v:pkh(xpub..),older(26280))))" data-public-wallet="lw" data-wallet-index="'+i+'" oninput="setLwDescriptor('+i+',this.value);updateWalletQr(\'lw-desc-qr-'+i+'\',this.value,\'descriptor\')">'+esc(lw.descriptor||"")+'</textarea>'+publicQrScanButton('descriptor')
       +'<p class="mini-note"><strong>'+tr('Achtung:','Note:')+'</strong> '+tr('Der Wallet-Descriptor erlaubt Watch-Only-Zugriff – damit ist <strong>sichtbar, wie viel Bitcoin</strong> auf der Wallet liegt (kein Senden). Wird im PDF groß unter „Wallet Descriptor“ abgedruckt.','The wallet descriptor allows watch-only access – it shows <strong>how much bitcoin</strong> is on the wallet (no spending). It is printed large in the PDF under "Wallet Descriptor".')+'</p>'
       +'<div id="lw-desc-qr-'+i+'">'+walletDescriptorPreview(lw.descriptor)+'</div></div>';
     h+=lwDescriptorBackupSection(i);
@@ -4502,6 +4997,7 @@ function renderSecurityRecs() {
 }
 
 // ===== PDF HELPERS =====
+function formatDescriptorForPdf(descriptor){ return cleanForQr(descriptor).replace(/,/g,',\n'); }
 function fRow(lbl,val){
   if(val) return '<div class="pdf-field-row"><span class="pdf-field-label">'+lbl+'</span>&nbsp;<span style="font-size:8.5pt;color:#0C1A27;font-weight:600;">'+esc(val)+'</span></div>';
   return '<div class="pdf-field-row"><span class="pdf-field-label">'+lbl+'</span><span class="pdf-field-line"></span></div>';
@@ -4524,9 +5020,31 @@ function bagTable(bk){
 function bip85Row(kind,i){
   if(!state.bip85) return "";
   if(!(state.sw[kind+"B85"]||[])[i]) return eRow(L('pdfBip85Empty'));
-  var si=(state.sw[kind+"Seed"]||[])[i]; var idx=(state.sw[kind+"Idx"]||[])[i]; var words=(state.sw[kind+"Words"]||[])[i];
+  var wallet=getSwWallet((state.sw[kind+'Models']||[])[i]||'');
+  var si=(state.sw[kind+"Seed"]||[])[i]; var idx=(state.sw[kind+"Idx"]||[])[i]; var words=wallet&&wallet.bip85Words||((state.sw[kind+"Words"]||[])[i]);
   var nm = (si!=="" && si!=null) ? seedName(parseInt(si)) : "";
   return fRow(L('pdfBip85Label'), Lf('pdfBip85Val',nm,idx!=null&&idx!==""?esc(idx):null,words||null));
+}
+function softwareWalletPdfBlock(kind,i){
+  var wallet=getSwWallet((state.sw[kind+'Models']||[])[i]||''),meta=swMeta(kind,i);
+  var custodial=!!(wallet && (wallet.dualMode?meta.mode==='custodial':wallet.custodial));
+  var logo='',details='';
+  var t='<div class="pdf-wallet-block"><div class="pdf-wallet-block-title">'+Lf('pdfSwTitle',kind,i,esc(swModelName(kind,i)))+'</div>';
+  if(wallet){
+    if(wallet.img)logo='<div class="pdf-sw-logo"><img class="pdf-sw-logo-img" src="'+wallet.img+'" alt="'+esc(wallet.label)+'"></div>';
+    var recovery=recoveryText(wallet,wallet.dualMode && meta.mode==='noncustodial'?'recoveryNC':'recovery');
+    if(recovery)details+='<p class="pdf-text">'+esc(recovery)+'</p>';
+    if(wallet.dualMode){details+=fRow(tr('Modus:','Mode:'),meta.mode||null);}
+    if(custodial && wallet.dualMode){details+=fRow(tr('E-Mail-Adresse / Telefonnummer:','Email address / phone number:'),meta.recoveryValue||null);}
+  }
+  if(!custodial || (wallet && wallet.bip85)){
+    if(state.bip85 && meta.b85){
+      var source=meta.seed!==''?seedName(Number(meta.seed)):null;
+      details+=fRow(L('pdfBip85Label'),Lf('pdfBip85Val',source,meta.idx,wallet&&wallet.bip85Words||meta.words));
+    }
+  }
+  if(meta.note)details+=fRow(tr('Notiz:','Note:'),meta.note);
+  return t+'<div class="pdf-sw-body">'+logo+'<div class="pdf-sw-details">'+details+'</div></div></div>';
 }
 function twofaChecks(ei){
   var sel=(state.ex.twofa||[])[ei]||[];
@@ -4549,6 +5067,23 @@ function storageChecks(){
   parts.push('&#9744; '+L('pdfStoreOther'));
   return '<div style="font-size:7.5pt;color:#1a1a1a;margin:1pt 0 6pt;">'+parts.join(' &nbsp;&nbsp; ')+'</div>';
 }
+function normalizedDerivationPathForPdf(path){
+ var value=String(path||'').trim().replace(/\s+/g,'').replace(/[hH]/g,"'").replace(/\/+$/,'');
+ if(!value)return '';
+ if(/^m\//i.test(value))return 'm/'+value.slice(2);
+ if(value.charAt(0)==='/')return 'm'+value;
+ return 'm/'+value;
+}
+function isNonStandardDerivationPathForPdf(format,accountIndex,path){
+ var value=normalizedDerivationPathForPdf(path);
+ if(!value)return false;
+ var purpose=[84,86,49,44][Number(format)];
+ if(!purpose)return true;
+ var account=Number(accountIndex);
+ if(!Number.isInteger(account)||account<0)account=0;
+ var standard="m/"+purpose+"'/0'/"+account+"'";
+ return value!==standard&&value!==standard+'/0'&&value!==standard+'/1';
+}
 function walletAccountsBlock(title, w, isPp){
   var h='<div class="pdf-smartcard-block"><div class="pdf-smartcard-title">'+title+'</div>';
   if(isPp){
@@ -4559,21 +5094,24 @@ function walletAccountsBlock(title, w, isPp){
   }
   if(w && w.fp){
     h+='<div class="pdf-field-row" style="align-items:center;"><span class="pdf-field-label">'+L('pdfFingerprintFull')+'</span>&nbsp;<span style="font-size:8.5pt;color:#0C1A27;font-weight:600;">'+esc(w.fp)+'</span>'
-      +fingerprintSquiggleFigure(w.fp,'pdf-bitsquiggle-inline')+'</div>';
+      +fingerprintSquiggleFigure(w.fp,'pdf-bitsquiggle-inline',fingerprintWalletLabels(w.fp))+'</div>';
   } else {
     h+=eRow(L('pdfFingerprintEmpty'));
   }
-  if(state.offline){
-    if(w && w.derivPath){ h+=fRow('Derivation Path:', w.derivPath); h+=derivPathQrBlock(w.derivPath); }
-    else { h+=eRow('Derivation Path:'); }
-    if(w && w.xpub){ h+=fRow('xPub (Watch-Only):', cleanForQr(w.xpub)); h+=xpubQrBlock(w.xpub); }
-    else { h+=eRow('xPub (Watch-Only):'); }
-  }
+  if(w)migrateWalletAccountKeys(w);
   var fmts = (w&&w.fmts&&w.fmts.length)? w.fmts : [defFmt()];
   for(var fi=0;fi<fmts.length;fi++){
     var f=fmts[fi]; var cnt=(w.acc&&w.acc[f])||1; var pur=(w.pur&&w.pur[f])||[];
     h+='<div class="pdf-field-label" style="font-size:8pt;margin:6pt 0 2pt;color:#1F99E5;">'+Lf('pdfAddrFormatRow',esc(ADDR_TYPES[f]))+'</div>';
-    for(var ac=0;ac<cnt;ac++){ h+=fRow(Lf('pdfAccountRow',ac), pur[ac]||null); }
+    for(var ac=0;ac<cnt;ac++){
+      h+='<div class="pdf-wallet-account" style="break-inside:avoid-page;">';
+      h+=fRow(Lf('pdfAccountRow',ac), pur[ac]||null);
+      if(state.offline){
+        var account=w?walletAccountKey(w,f,ac):{xpub:'',derivPath:''};
+        if(isNonStandardDerivationPathForPdf(f,ac,account.derivPath))h+=fRow('Derivation Path:',account.derivPath);
+      }
+      h+='</div>';
+    }
   }
   h+='</div>';
   return h;
@@ -4592,10 +5130,8 @@ function pdfLwPathRows(p){
   for(var ci=0;ci<p.cosigners.length;ci++){
     var cs=p.cosigners[ci];
     h+=fRow(tr('Person ','Person ')+(ci+1)+tr(' (wem gehört die Hardware-Wallet):',' (whose hardware wallet is it):'), cs.name||null);
-    // Hardware-Wallet-Modell und xPub sind optional (die Person verwaltet ihren eigenen Schl&uuml;ssel
-    // selbst) - keine leere Handschrift-Zeile drucken, wenn nichts eingetragen wurde.
+    // Hardware-Wallet-Modell ist optional. Der Cosigner-xPub wird nicht in das PDF uebernommen.
     if(cs.hwModel) h+=fRow(tr('Person ','Person ')+(ci+1)+tr(' – Hardware-Wallet-Modell:',' – hardware wallet model:'), cs.hwModel);
-    if(state.offline && cs.xpub){ h+=fRow(tr('Person ','Person ')+(ci+1)+tr(' xPub:',' xPub:'), cleanForQr(cs.xpub)); h+=xpubQrBlock(cs.xpub); }
   }
   return h;
 }
@@ -4739,15 +5275,23 @@ function buildAndPrint(){
       var dv=state.devices[d]; var m=getModel(dv.model);
       h+='<div class="pdf-wallet-block">';
       h+='<div class="pdf-wallet-block-title">'+Lf('pdfDeviceTitle',d,esc(pdfDeviceModelName(dv)))+'</div>';
-      if(m){ h+=fRow('Website:', m.url||null); if(m.img){ h+='<img class="pdf-device-img" src="'+m.img+'" alt="'+esc(pdfDeviceModelName(dv))+'">'; } }
       var manualUrl = dv.model==="Andere" ? (dv.manualCustom||"").trim() : (m ? ((LANG==='de' && m.manualDe) ? m.manualDe : (m.manual||"")) : "");
-      if(manualUrl){ h+=manualQrBlock(manualUrl); }
+      h+='<div class="pdf-hw-intro">';
+      if(m && m.img)h+='<div class="pdf-hw-visual"><img class="pdf-hw-device-img" src="'+m.img+'" alt="'+esc(pdfDeviceModelName(dv))+'"></div>';
+      h+='<div class="pdf-hw-details">';
+      if(m)h+=fRow('Website:',m.url||null);
       h+=eRow(L('pdfDeviceName'));
       h+=eRow(L('pdfDeviceLocation'));
       if(isOpendime(dv)){
-        h+=eRow(L('opendimeAddress'));
-        h+='<p class="pdf-text">'+L('opendimeCheck')+'</p>';
-        h+='<p class="pdf-text">'+L('opendimeSpend')+'</p>';
+        h+=dv.address ? fRow(L('opendimeAddress'),dv.address) : eRow(L('opendimeAddress'));
+        h+=bitcoinAddressQr(dv.address);
+      }
+      h+='</div>';
+      if(manualUrl)h+=manualQrBlock(manualUrl);
+      h+='</div>';
+      if(isOpendime(dv)){
+        h+='<p class="pdf-hw-notes">'+L('opendimeCheck')+'</p>';
+        h+='<p class="pdf-hw-notes">'+L('opendimeSpend')+'</p>';
         h+='<p class="pdf-tamper-note">'+opendimePhotoCredit()+'</p></div>';
         continue;
       }
@@ -4755,12 +5299,12 @@ function buildAndPrint(){
       if(m && m.antiPhish){ h+=eRow(L('pdfDeviceAntiPhishing')); }
       if(m && m.shield && dv.smartcards>0){
         h+='<div class="pdf-field-label" style="font-size:8.5pt;margin:8pt 0 2pt;">'+L('pdfSmartcardsOf')+'</div>';
-        h+='<img class="pdf-device-img" src="assets/products/smartcard.png" alt="Smartcard">';
+        h+='<img class="pdf-hw-smartcard-img" src="assets/products/smartcard.png" alt="Smartcard">';
         for(var scn=1;scn<=dv.smartcards;scn++){
           var scNm=(dv.smartcardNames||[])[scn-1];
           h+='<div class="pdf-smartcard-block"><div class="pdf-smartcard-title">'+Lf('pdfSmartcardTitle',scn,scNm)+'</div>';
           if(!scNm) h+=eRow(L('pdfSmartcardName'));
-          h+=eRow(L('pdfSmartcardSeedName'));
+          h+=fRow(L('pdfSmartcardSeedName'),smartcardSeedName(d,scn)||null);
           h+=eRow(L('pdfSmartcardAntiPhishing'));
           h+=secRow(L('pdfSmartcardPIN'));
           h+='</div>';
@@ -4795,6 +5339,10 @@ function buildAndPrint(){
       var sd=state.seeds[si];
       h+='<div class="pdf-wallet-block">';
       h+='<div class="pdf-wallet-block-title">'+Lf('pdfSeedSection',si+1)+(sd.name?" &ndash; "+esc(sd.name):"")+'</div>';
+      if(sd.bip85Derived){
+        var sourceIndex=/^\d+$/.test(String(sd.bip85Source))?Number(sd.bip85Source):-1;
+        h+=fRow(L('pdfBip85Label'),Lf('pdfBip85Val',sourceIndex>=0&&sourceIndex<state.seeds.length?seedName(sourceIndex):null,sd.bip85Index||null,sd.bip85Words||12));
+      }
       if(sd.devices.length>0){
         var dn=[]; for(var k=0;k<sd.devices.length;k++){
           var di=sd.devices[k]; if(state.devices[di] && !isOpendime(state.devices[di])){
@@ -4840,8 +5388,12 @@ function buildAndPrint(){
   }
 
   
-// 5. Software-Wallets if(state.sw.pc>0 || state.sw.phone>0){ h+='<h2 class="pdf-h2">'+L('pdfSw')+'</h2>'; h+='<p class="pdf-text">'+Lf('pdfSwDetail',state.bip85)+'</p>'; function swBlock(label, idx, kind, displayLabel){ var sw=getSwWallet(label); var meta=swMeta(kind,idx); var dl=displayLabel||label; var t='<div class="pdf-wallet-block">'; t+='<div class="pdf-wallet-block-title">'+Lf('pdfSwTitle',kind,idx,esc(dl))+'</div>'; if(sw){ if(sw.dualMode){ if(meta.mode==='custodial'){ t+='<div style="font-size:7.5pt;background:#f5f5f5;border-left:3px solid #999;padding:4pt 6pt;margin:4pt 0 5pt;color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(LANG==='de'?'Custodial:':'Custodial:')+'</strong> '+esc(recoveryText(sw))+'</div>'; t+=fRow(LANG==='de'?'Wiederhergestellt per:':'Recovered via:', meta.recoveryType ? (meta.recoveryType==='email' ? (LANG==='de'?'E-Mail':'Email') : (LANG==='de'?'Telefonnummer':'Phone number')) : null); t+=meta.recoveryValue ? fRow(LANG==='de'?'E-Mail-Adresse / Telefonnummer:':'Email address or phone number:', meta.recoveryValue) : eRow(LANG==='de'?'E-Mail-Adresse / Telefonnummer:':'Email address or phone number:'); } else if(meta.mode==='noncustodial'){ t+='<div style="font-size:7.5pt;background:#e8f4fd;border-left:3px solid #1F99E5;padding:4pt 6pt;margin:4pt 0 5pt;color:#0c3d6b;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(LANG==='de'?'Non-Custodial:':'Non-custodial:')+'</strong> '+esc(recoveryText(sw,'recoveryNC'))+'</div>'; if(meta.b85){ t+=fRow(L('pdfBip85Label'), Lf('pdfBip85Val', meta.seed, meta.idx, meta.words)); } } else if(sw.recovery){ t+='<div style="font-size:7.5pt;background:#f5f5f5;border-left:3px solid #999;padding:4pt 6pt;margin:4pt 0 5pt;color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfCustodialLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } } else if(sw.custodial){ t+='<div style="font-size:7.5pt;background:#f5f5f5;border-left:3px solid #999;padding:4pt 6pt;margin:4pt 0 5pt;color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfCustodialLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } else if(sw.noSeed){ t+='<div style="font-size:7.5pt;background:#fff3cd;border-left:3px solid #f5b41e;padding:4pt 6pt;margin:4pt 0 5pt;color:#5a4000;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfNoSeedLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } else { t+='<div style="font-size:7.5pt;background:#e8f4fd;border-left:3px solid #1F99E5;padding:4pt 6pt;margin:4pt 0 5pt;color:#0c3d6b;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfCustodialLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } } if(sw && sw.seed && !sw.dualMode && state.bip85){ t+=fRow(L('pdfBip85Label'), Lf('pdfBip85Val', (state.sw[kind+"Seed"]||[])[idx]||'', (state.sw[kind+"Idx"]||[])[idx]||'', (state.sw[kind+"Words"]||[])[idx]||'')); } else if(sw && sw.seed && sw.dualMode && meta.mode==='noncustodial' && !meta.b85 && state.bip85){ t+=fRow(L('pdfBip85Label'), Lf('pdfBip85Val', meta.seed, meta.idx, meta.words)); } t+='</div>'; return t; } for(var pi=0;pi<state.sw.pc;pi++){ h+=swBlock(state.sw.pcModels[pi]||'', pi, 'pc', swModelName('pc',pi)); } for(var si=0;si<state.sw.phone;si++){ h+=swBlock(state.sw.phoneModels[si]||'', si, 'phone', swModelName('phone',si)); } }
-// 6. Exchanges
+  // 5. Software wallets
+  if(state.sw.pc>0 || state.sw.phone>0){
+    h+='<h2 class="pdf-h2">'+L('pdfSw')+'</h2><p class="pdf-text">'+Lf('pdfSwDetail',state.bip85)+'</p>';
+    ['pc','phone'].forEach(function(kind){for(var i=0;i<state.sw[kind];i++)h+=softwareWalletPdfBlock(kind,i);});
+  }
+  // 6. Exchanges
   if(state.ex.count>0){
     h+='<h2 class="pdf-h2">'+L('pdfEx')+'</h2>';
     h+='<p class="pdf-text">'+L('pdfExDetail')+'</p>';
@@ -4849,17 +5401,20 @@ function buildAndPrint(){
       var nm=state.ex.names[ei]||""; var dnm=exDisplayName(ei)||""; var ex=null;
       for(var z=0;z<EXCHANGES.length;z++){ if(EXCHANGES[z].label===nm) ex=EXCHANGES[z]; }
       h+='<div class="pdf-wallet-block"><div class="pdf-wallet-block-title">'+Lf('pdfExTitle',ei,esc(dnm))+'</div>';
+      h+='<div class="pdf-ex-body">';
+      if(ex && ex.img)h+='<div class="pdf-ex-logo"><img class="pdf-ex-logo-img" src="'+ex.img+'" alt="'+esc(dnm)+'"></div>';
+      h+='<div class="pdf-ex-details">';
       if(ex){
-        if(ex.img) h+='<img class="pdf-device-img" src="'+ex.img+'" alt="'+esc(dnm)+'" style="max-height:36pt;">';
         h+=fRow('Website:', ex.url||null);
         h+=fRow(L('pdfKYC'), ex.kyc?(ex.kycFull?L('pdfKYCFull'):L('pdfKYCYes')):L('pdfKYCNo'));
-        if(ex.recovery){ h+='<div style="font-size:7.5pt;background:'+(ex.hasSeed?"#e8f4fd":"#f5f5f5")+';border-left:3px solid '+(ex.hasSeed?"#1F99E5":"#999")+';padding:4pt 6pt;margin:4pt 0 5pt;color:'+(ex.hasSeed?"#0c3d6b":"#444")+';-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(ex.hasSeed?"Recovery:":"&#8505; Custodial:")+'</strong> '+esc(recoveryText(ex))+'</div>'; }
+        if(ex.recovery){ h+='<div class="pdf-ex-recovery" style="background:'+(ex.hasSeed?"#e8f4fd":"#f5f5f5")+';border-left-color:'+(ex.hasSeed?"#1F99E5":"#999")+';color:'+(ex.hasSeed?"#0c3d6b":"#444")+';"><strong>'+(ex.hasSeed?"Recovery:":"&#8505; Custodial:")+'</strong> '+esc(recoveryText(ex))+'</div>'; }
       }
       h+=eRow(L('pdfLoginLabel')); h+=secRow(L('pdfPassword3'));
       h+=twofaChecks(ei);
       h+=eRow(L('pdfTwoFABackup'));
       if(ex && ex.hasSeed){ h+=eRow(L('pdfSeedWalletLocation')); }
-      h+='</div>';
+      if((state.ex.notes||[])[ei])h+=fRow(tr('Notiz:','Note:'),state.ex.notes[ei]);
+      h+='</div></div></div>';
     }
   }
 
@@ -4904,8 +5459,6 @@ function buildAndPrint(){
       for(var ci=0;ci<ms.cosigners.length;ci++){
         var cs=ms.cosigners[ci];
         h+=fRow(Lf('pdfCosignerLabel',ci), cs.name||null);
-        if(state.offline && cs.xpub){ h+=fRow(Lf('pdfCosignerXpub',ci), cleanForQr(cs.xpub)); h+=xpubQrBlock(cs.xpub); }
-        else h+=eRow(Lf('pdfCosignerXpub',ci));
       }
       h+='<div class="pdf-field-label" style="font-size:8.5pt;margin:8pt 0 2pt;">'+tr('Wallet-Descriptor – wo überall hinterlegt:','Wallet descriptor – where stored:')+'</div>';
       if(state.offline && state.multisigs.length>0){
@@ -4939,12 +5492,15 @@ function buildAndPrint(){
         h+=eRow(tr('Bei welchen Seed-Phrasen:','At which seed phrases:')); h+=eRow(tr('Auf welchen Geräten:','On which devices:')); h+=eRow(tr('In welchen Passwortmanagern:','In which password managers:')); h+=eRow(tr('Weitere Orte:','Other locations:'));
       }
       if(state.offline && ms.descriptor){
-        h+='<div style="font-size:9pt;font-weight:800;color:#0C1A27;margin:8pt 0 2pt;">'+L('pdfWalletDescriptorTitle')+'</div>';
-        h+='<div style="font-family:monospace;font-size:7.5pt;color:#1a1a1a;word-break:break-all;border:1px solid #c8d6e2;border-radius:4px;padding:6pt;background:#fff;">'+esc(cleanForQr(ms.descriptor))+'</div>';
-        h+=descriptorPlainQrBlock(ms.descriptor);
-        h+=descriptorQrBlock(ms.descriptor);
-        h+=descriptorSquiggleBlock(ms.descriptor);
+        var msFingerprintBlock=descriptorSquiggleBlock(ms.descriptor);
+        h+='<div class="pdf-descriptor-panel"><div class="pdf-descriptor-main">';
+        if(msFingerprintBlock)h+='<div class="pdf-descriptor-fingerprints">'+msFingerprintBlock+'</div>';
+        h+='<div class="pdf-descriptor-content"><div class="pdf-descriptor-title">'+L('pdfWalletDescriptorTitle')+'</div>';
+        h+='<div class="pdf-descriptor-content-row"><div class="pdf-descriptor-text">'+esc(formatDescriptorForPdf(ms.descriptor))+'</div>';
+        h+=descriptorSpecterQrBlock(ms.descriptor)+'</div></div></div>';
+        h+=extraDescriptorBranchesPdf(ms);
         h+='<p class="pdf-tamper-note">'+L('pdfDescriptorNote')+'</p>';
+        h+='</div>';
       }
       h+='</div>';
     }
@@ -4986,12 +5542,15 @@ function buildAndPrint(){
         h+=eRow(tr('Bei welchen Seed-Phrasen:','At which seed phrases:')); h+=eRow(tr('Auf welchen Geräten:','On which devices:')); h+=eRow(tr('In welchen Passwortmanagern:','In which password managers:')); h+=eRow(tr('Weitere Orte:','Other locations:'));
       }
       if(state.offline && lw.descriptor){
-        h+='<div style="font-size:9pt;font-weight:800;color:#0C1A27;margin:8pt 0 2pt;">Wallet Descriptor</div>';
-        h+='<div style="font-family:monospace;font-size:7.5pt;color:#1a1a1a;word-break:break-all;border:1px solid #c8d6e2;border-radius:4px;padding:6pt;background:#fff;">'+esc(cleanForQr(lw.descriptor))+'</div>';
-        h+=descriptorPlainQrBlock(lw.descriptor);
-        h+=descriptorQrBlock(lw.descriptor);
-        h+=descriptorSquiggleBlock(lw.descriptor);
+        var lwFingerprintBlock=descriptorSquiggleBlock(lw.descriptor);
+        h+='<div class="pdf-descriptor-panel"><div class="pdf-descriptor-main">';
+        if(lwFingerprintBlock)h+='<div class="pdf-descriptor-fingerprints">'+lwFingerprintBlock+'</div>';
+        h+='<div class="pdf-descriptor-content"><div class="pdf-descriptor-title">Wallet Descriptor</div>';
+        h+='<div class="pdf-descriptor-content-row"><div class="pdf-descriptor-text">'+esc(formatDescriptorForPdf(lw.descriptor))+'</div>';
+        h+=descriptorSpecterQrBlock(lw.descriptor)+'</div></div></div>';
+        h+=extraDescriptorBranchesPdf(lw);
         h+='<p class="pdf-tamper-note">'+tr('Mit diesem Descriptor lässt sich ein Watch-Only-Wallet einrichten – man sieht damit, wie viel Bitcoin vorhanden ist (Senden ist damit allein nicht möglich).','With this descriptor you can set up a watch-only wallet – it shows how much bitcoin is present (spending is not possible with it alone).')+'</p>';
+        h+='</div>';
       }
       h+='</div>';
     }
@@ -5222,16 +5781,15 @@ function savePlan(){
     return askUnencryptedSave().then(function(confirmed){ return confirmed ? "" : null; });
   }).then(function(pw){
     if(pw===null) return;
-    var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
-    var fname = "clavastack-inheritance-plan-"+d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+".json";
+    var fname = planFilenameForSave();
     if(pw===""){
-      triggerDownload(JSON.stringify(state, null, 2), fname);
+      triggerDownload(JSON.stringify(state, null, 2), fname);setCurrentPlanFilename(fname);
       showToast(LANG==='de' ? 'Plan unverschlüsselt gespeichert' : 'Plan saved unencrypted');
       return;
     }
     if(!cryptoOK()){ alert(L('cryptoMissingSave')); return; }
     return encryptState(pw).then(function(env){
-      triggerDownload(JSON.stringify(env, null, 2), fname);
+      triggerDownload(JSON.stringify(env, null, 2), fname);setCurrentPlanFilename(fname);
       showToast(LANG==='de' ? 'Plan verschlüsselt gespeichert' : 'Plan saved encrypted');
     });
   }).catch(function(e){ alert("Save failed: "+e.message); });
@@ -5284,7 +5842,7 @@ document.addEventListener('input', function(ev){
 // ---- Import: a loaded file is never trusted ----
 // Keeps only what the planner knows, forces every field to the type of its default and caps list sizes.
 // Unknown keys are dropped (also __proto__), wrong types fall back to the default value.
-var IMPORT_MAX_ITEMS = 200, MAX_STRING = 4000;
+var IMPORT_MAX_ITEMS = 200, MAX_STRING = 4000, MAX_PUBLIC_DESCRIPTOR = 131072;
 function conformTo(value, tpl, depth){
   if(Array.isArray(tpl)){
     return Array.isArray(value) ? value.slice(0, IMPORT_MAX_ITEMS) : tpl.slice();
@@ -5292,7 +5850,10 @@ function conformTo(value, tpl, depth){
   if(tpl && typeof tpl === "object"){
     var src = (value && typeof value === "object" && !Array.isArray(value)) ? value : {};
     var out = {};
-    Object.keys(tpl).forEach(function(k){ out[k] = depth > 0 ? conformTo(src[k], tpl[k], depth - 1) : (src[k] === undefined ? tpl[k] : src[k]); });
+    Object.keys(tpl).forEach(function(k){
+      out[k] = depth > 0 ? conformTo(src[k], tpl[k], depth - 1) : (src[k] === undefined ? tpl[k] : src[k]);
+      if(k==='descriptor' && typeof src[k]==='string')out[k]=src[k].slice(0,MAX_PUBLIC_DESCRIPTOR);
+    });
     // objects used as maps (acc, pur, deviceOpts ...) are not part of the template and are carried over as plain data
     Object.keys(src).forEach(function(k){ if(k !== "__proto__" && k !== "constructor" && k !== "prototype" && !(k in out)) out[k] = src[k]; });
     return out;
@@ -5315,21 +5876,49 @@ function conformList(list, factory, depth){
 function normalizeLoadedState(loaded){
   var base = defaultState(), src = (loaded && typeof loaded === "object" && !Array.isArray(loaded)) ? loaded : {};
   var out = conformTo(src, base, 2);
+  ['pc','phone'].forEach(function(kind){
+    out.sw[kind]=swCountLimit(out.sw[kind]);
+    out.sw[kind+'Notes']=swWalletNotes(src.sw||{},kind).slice(0,25).map(function(v){return typeof v==='string'?v.slice(0,MAX_STRING):'';});
+    delete out.sw[kind+'B85Note'];
+  });
+  out.ex.notes=(Array.isArray(out.ex.notes)?out.ex.notes:[]).slice(0,IMPORT_MAX_ITEMS).map(function(value){return typeof value==='string'?value.slice(0,MAX_STRING):'';});
   out.contacts = conformList(src.contacts, function(){ return {info:"", note:""}; }, 1);
   out.devices = conformList(src.devices, newDevice, 1);
   out.seeds = conformList(src.seeds, newSeed, 1).map(function(sd){
     sd.backups = conformList(sd.backups, newBackup, 1);
     var w = conformTo(sd.wallet, newWallet(), 1); sd.wallet = w;
     sd.pp = conformList(sd.pp, newWallet, 1);
+    sd.bip85Derived=!!sd.bip85Derived;
+    sd.bip85Source=typeof sd.bip85Source==='string'?sd.bip85Source.slice(0,20):typeof sd.bip85Source==='number'?String(sd.bip85Source):'';
+    sd.bip85Index=typeof sd.bip85Index==='string'?sd.bip85Index.slice(0,MAX_STRING):typeof sd.bip85Index==='number'?String(sd.bip85Index):'';
+    sd.bip85Words=[12,15,18,21,24].indexOf(Number(sd.bip85Words))>=0?Number(sd.bip85Words):12;
     return sd;
   });
+  out.seeds.forEach(function(seed,index){if(seed.bip85Source!==''&&(!/^\d+$/.test(seed.bip85Source)||Number(seed.bip85Source)>=out.seeds.length||Number(seed.bip85Source)===index))seed.bip85Source='';});
   out.multisigs = conformList(src.multisigs, newMultisig, 1);
   out.lianaWallets = conformList(src.lianaWallets, newLianaWallet, 1);
+  function normalizeBranches(wallet){
+    wallet.descriptorBranches=(Array.isArray(wallet.descriptorBranches)?wallet.descriptorBranches:[])
+      .filter(function(v){return typeof v==='string';}).slice(0,IMPORT_MAX_ITEMS).map(function(v){return v.slice(0,MAX_PUBLIC_DESCRIPTOR);});
+  }
+  function normalizeAccountKeys(wallet){
+    var raw=wallet.accountKeys,clean={};
+    if(raw && typeof raw==='object' && !Array.isArray(raw)){
+      Object.keys(raw).filter(function(k){return /^[0-3]:[0-7]$/.test(k);}).forEach(function(k){
+        clean[k]=conformTo(raw[k],{xpub:'',derivPath:''},1);
+      });
+    }
+    wallet.accountKeys=clean;migrateWalletAccountKeys(wallet);
+  }
+  out.seeds.forEach(function(seed){normalizeBranches(seed.wallet);normalizeAccountKeys(seed.wallet);seed.pp.forEach(function(w){normalizeBranches(w);normalizeAccountKeys(w);});});
+  out.multisigs.forEach(normalizeBranches);out.lianaWallets.forEach(normalizeBranches);
   out.devices.forEach(function(dv){ dv.companions = conformList(dv.companions, newCompanion, 1); });
   return out;
 }
-function applyLoadedState(loaded){
+function applyLoadedState(loaded,filename){
   state = normalizeLoadedState(loaded);
+  setCurrentPlanFilename(filename);
+  resetSwWalletUi();
   pos = screens().length - 1; render(); window.scrollTo(0,0);
   showToast(L('planLoaded'));
 }
@@ -5419,12 +6008,12 @@ function openLoadModal(){
       if(!pw){ errEl.textContent = L('enterPassword'); pwInput.focus(); return; }
       decryptState(pw, parsed).then(function(loaded){
         if(!loaded || typeof loaded !== "object") throw new Error("empty");
-        close(); applyLoadedState(loaded);
+        close(); applyLoadedState(loaded,selectedFile && selectedFile.name);
       }).catch(function(){
         errEl.textContent = L('wrongPassword'); pwInput.select(); pwInput.focus();
       });
     } else {
-      close(); applyLoadedState(parsed);
+      close(); applyLoadedState(parsed,selectedFile && selectedFile.name);
     }
   }
 
@@ -5459,7 +6048,7 @@ function loadPlan(input){
             if(pw===null) return;
             decryptState(pw, parsed).then(function(loaded){
               if(!loaded || typeof loaded !== "object") throw new Error("empty");
-              applyLoadedState(loaded);
+              applyLoadedState(loaded,file.name);
             }).catch(function(){
               showToast(L('wrongPassword'), "err");
               attempt();
@@ -5468,9 +6057,9 @@ function loadPlan(input){
       };
       attempt();
     } else if(parsed && typeof parsed.state === "object" && parsed.state){
-      applyLoadedState(parsed.state);
+      applyLoadedState(parsed.state,file.name);
     } else if(parsed && (Array.isArray(parsed.devices) || Array.isArray(parsed.seeds)) && typeof parsed === "object"){
-      applyLoadedState(parsed);   // state object saved without encryption
+      applyLoadedState(parsed,file.name);   // state object saved without encryption
     } else {
       alert(L('noValidPlan'));
     }
@@ -5500,7 +6089,7 @@ document.addEventListener("DOMContentLoaded", function(){
  registerOfflineSupport();
 });
 </script>
-<script src="diagram.js?v=20261216-38"></script>
+<script src="diagram.js?v=20261216-42"></script>
 <div style="text-align:center;padding:0 24px;">
   <button type="button" id="offline-status-badge" class="app-header-offline-badge is-checking" onclick="prepareOfflineNow()" aria-live="polite" title="Prepare offline cache"><span class="offline-status-dot" aria-hidden="true"></span><span id="offline-status-text">Offline available</span><span id="offline-status-check" class="offline-status-check" hidden>✓</span></button>
 </div>
