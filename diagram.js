@@ -65,7 +65,7 @@
         edge('seed-'+i,'backup-'+i+'-'+j,tr('Backup','Backup'));
       }
       for(j=0;j<(s.devices||[]).length;j++){
-        d=s.devices[j]; if(!state.devices[d]) continue;
+        d=s.devices[j]; if(!state.devices[d] || isOpendime(state.devices[d])) continue;
         var dv=state.devices[d],dl=[detail(tr('Gerät','Device'),pdfDeviceModelName(dv))];
         if(dv.smartcards) dl.push(detail('Smartcards',(dv.smartcardNames||[]).filter(Boolean).join(', ')||dv.smartcards));
         var apps=(dv.companions||[]).map(companionAppName).filter(Boolean);
@@ -83,7 +83,11 @@
       if(!ids['device-'+i]){
         d=state.devices[i];
         var standaloneCatalog=getModel(d.model);
-        add(node('device-'+i,'device',label(pdfDeviceModelName(d),tr('Gerät ','Device ')+(i+1)),[(d.smartcards?detail('Smartcards',(d.smartcardNames||[]).filter(Boolean).join(', ')||d.smartcards):'')].concat((d.companions||[]).map(function(c){return detail('App',companionAppName(c));})),1,standaloneCatalog&&standaloneCatalog.img));
+        var lines=isOpendime(d)
+          ? [tr('Eine Bitcoin-Adresse','One Bitcoin address')]
+          : [d.smartcards?detail('Smartcards',(d.smartcardNames||[]).filter(Boolean).join(', ')||d.smartcards):'']
+            .concat((d.companions||[]).map(function(c){return detail('App',companionAppName(c));}));
+        add(node('device-'+i,'device',label(pdfDeviceModelName(d),tr('Gerät ','Device ')+(i+1)),lines,1,standaloneCatalog&&standaloneCatalog.img));
       }
     }
     ['pc','phone'].forEach(function(kind){
@@ -174,8 +178,10 @@
     }
     if(state.book.use===true) add(node('book','storage',tr('Passwortbuch','Password book'),[],3));
     if(state.dig.use===true){
-      var digitalTitle=state.dig.enc?tr('Verschlüsseltes Digital-Backup','Encrypted digital backup'):tr('Digitales Backup','Digital backup');
-      add(node('digital','storage',digitalTitle,state.dig.enc?[]:[tr('Nicht verschlüsselt','Unencrypted')],3));
+      var digitalDetails=[];
+      if(state.dig.enc===true) digitalDetails.push(tr('Verschlüsselung geplant','Encryption planned'));
+      if(state.dig.enc===false) digitalDetails.push(tr('Ohne Verschlüsselung geplant','Planned without encryption'));
+      add(node('digital','storage',tr('Digitale Kopie geplant','Digital copy planned'),digitalDetails,3));
     }
     if(state.timelock.use){
       var tl=state.timelock,tlLines=[];
@@ -541,7 +547,9 @@
     document.body.classList.remove('diagram-print','dg-sheet-print');
     paint();
   }
-  window.addEventListener('beforeprint',window.prepareDiagramPrint);
+  window.addEventListener('beforeprint',function(){
+    if(document.body.classList.contains('diagram-open')) window.prepareDiagramPrint();
+  });
   window.addEventListener('afterprint',finishDiagramPrint);
   window.printDiagram=function(){
     if(diagramPrintPending) return;

@@ -6,8 +6,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
 
+    // Plans and dates live in UserDefaults (Library/Preferences) and may also use Application Support.
+    // Both directories are excluded from iCloud/iTunes backups and protected with the strongest
+    // data protection class. This is a best-effort stopgap until plan data moves into a dedicated
+    // file store with an explicit backup exclusion.
+    private func hardenLibraryDirectory(_ url: URL) {
+        var target = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? target.setResourceValues(values)
+        try? FileManager.default.setAttributes([.protectionKey: FileProtectionType.complete], ofItemAtPath: target.path)
+    }
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        if let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first {
+            hardenLibraryDirectory(library.appendingPathComponent("Preferences", isDirectory: true))
+            hardenLibraryDirectory(library.appendingPathComponent("Application Support", isDirectory: true))
+        }
         return true
     }
 
