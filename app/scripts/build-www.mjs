@@ -74,6 +74,6 @@ mustReplace(/(<script src="diagram\.js[^"]*"><\/script>)/, '$1\n<script src="pla
 // Every build gets a new version number in all file references so the WebView never uses stale files
 // from its cache (the app is often updated with the same file names).
 const stamp = Date.now().toString(36);
-html = html.replace(/(diagram|planner-extras|app-shell)\.(css|js)(\?v=[0-9a-zA-Z-]+)?"/g, (m, n, ext) => n + '.' + ext + '?v=' + stamp + '"');
+html = html.replace(/(diagram|compact-plan|planner-extras|app-shell)\.(css|js)(\?v=[0-9a-zA-Z-]+)?"/g, (m, n, ext) => n + '.' + ext + '?v=' + stamp + '"');
 writeFileSync(join(www, 'index.html'), html);
 console.log('www/ gebaut:', readdirSync(www).join(', '));

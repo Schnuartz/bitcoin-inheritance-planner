@@ -361,6 +361,7 @@ select.form-control option { background: var(--specter-dark-accent); }
 .sec-recs-consult-link:hover { background: var(--specter-primary); color: #fff; }
 </style>
 <link rel="stylesheet" href="diagram.css?v=20261216-39">
+<link rel="stylesheet" href="assets/compact-plan.css?v=1">
 </head>
 <body>
 <div id="app-ui">
@@ -404,6 +405,7 @@ select.form-control option { background: var(--specter-dark-accent); }
 <div id="diagram-view" hidden></div>
 
 <div id="pdf-document">
+<div id="compact-pages"></div>
   <div id="pdf-rh">
     <img src="assets/clavastack-logo.png" alt="ClavaStack Logo">
     <div id="pdf-rh-title">BITCOIN-NACHLASSPLAN</div>
@@ -1083,6 +1085,7 @@ var STRINGS = {
     offlinePreloadBtn:"Make available offline",
     offlinePreloadStart:"Preparing offline cache...",
     offlinePreloadDone:"This page is now cached for offline use.",
+    offlinePreloadFailed:"The offline cache could not be prepared. Please check your connection and try again.",
     offlineReadyToast:"The website is ready for offline use.",
     offlineHeaderAvailable:"Offline available",
     offlineHeaderReadyNow:"Ready for offline",
@@ -1117,8 +1120,8 @@ var STRINGS = {
     descriptorWarning:'<strong>Note:</strong> The wallet descriptor allows watch-only access – with this you can <strong>see how much Bitcoin</strong> is on the wallet (no spending). Printed in the PDF under "Wallet Descriptor".',
     noDescriptorNote:'The wallet descriptor (very important for recovery) can be filled in the PDF by hand – or activate offline mode above to type it in.',
     timelockQ:'Do you use Timelock Recovery?',
-    timelockHint:'Timelock Recovery can automatically transfer Bitcoin to a designated recovery wallet after a defined waiting period if you lose access to your original wallet.',
-    timelockNote1:'Timelock Recovery secures a wallet holding Bitcoin (source). You create a <strong>pre-signed transaction</strong>: if you lose access to this wallet (e.g. loss, fire, death), the pre-signed transaction can be triggered – after the timelock expires (e.g. 90 days) the Bitcoin automatically go to a new wallet (destination / secondary wallet). Until then the original owner can intervene at any time.',
+    timelockHint:'Timelock Recovery uses two pre-signed transactions (alert/initiation and recovery) so that Bitcoin can be moved to a designated recovery wallet after a waiting period if access to the original wallet is lost.',
+    timelockNote1:'Timelock Recovery secures a wallet holding Bitcoin (source). You create <strong>two pre-signed transactions</strong>: an alert/initiation transaction that sends the funds to the same wallet (consolidating UTXOs) and a recovery transaction that can be broadcast after the timelock (e.g. 90 days) to move the Bitcoin to a new destination wallet. The alert must be broadcast first; the recovery transaction is broadcast after the timelock expires. Until then the original owner can intervene at any time by moving the funds.',
     timelockWebsite:'Website:', timelockHeirs:"Heirs additionally need the separate recovery plan, which can be generated at timelockrecovery.com.",
     timelockFrom:'From which wallet does the pre-signed transaction send? (source – your secure wallet with the Bitcoin)',
     timelockFromNo:'No seed phrases/multisig wallets captured yet. Create these first, then they appear here for selection.',
@@ -1127,12 +1130,7 @@ var STRINGS = {
     timelockOtherPh:'e.g. new hardware wallet, receive address or exchange',
     ritrekApp:'RITREK App (PSBT coordination)',
     ritrekChk:'I use the RITREK App on my phone to coordinate the pre-signed transactions.',
-    ritrekWarning:'The RITREK App is used exclusively for PSBT coordination. Seed phrases and sensitive data remain exclusively on the hardware.',
-    timelockStoreLabel:'Where are the pre-signed transactions stored?',
-    timelockStoreNote:'Choose all locations where the pre-signed transactions are stored.',
-    timelockStorePwm:'Password Manager',
-    timelockStoreOther:'Other storage locations',
-    timelockStoreOtherPh:'e.g. SD card in safe, backup computer, USB stick with notary',
+    ritrekWarning:'The RITREK App is used to manage and initiate the pre-signed Timelock Recovery transactions. Seed phrases and sensitive data remain exclusively on the hardware.',
     digQ:'Would you like to keep a digital copy of your inheritance plan later, for example on an SD card or USB drive?',
     digEncrypted:'Would you like to encrypt the digital copy?',
     summary:'Summary', hwWallets:'Hardware Wallets', seedPhrases:'Seed Phrases',
@@ -1141,6 +1139,8 @@ var STRINGS = {
     passwordManager:'Password Manager', timelockRecovery:'Timelock / Wallet Recovery',
     timelockRitrek:'Yes (with RITREK App)',
     createPDF:'CREATE &amp; PRINT PDF',
+    compactPDF:'Compact PDF',
+    compactHint:'For experienced users. BIP85 diagram and space for handwritten notes.',
     postPdfBtn:'&#8505; Store inheritance plan',
     postPdfTitle:'Five ways to securely store the inheritance plan:',
     postPdfStep1Title:'Personal handover during your lifetime',
@@ -1156,7 +1156,7 @@ var STRINGS = {
     savePlanBtn:'Save plan encrypted',
     savePlanInfo:'Saves your current state as a <strong>.json</strong> file. Encrypted with a password, unencrypted without one.',
     encryptionLabel:'Encryption: <strong>AES-256-GCM</strong>',
-    keyDerivation:'Key derivation: <strong>PBKDF2-SHA256</strong> (210,000 iterations)',
+    keyDerivation:'Key derivation: <strong>PBKDF2-SHA256</strong> (600,000 iterations)',
     noRecovery:'<strong>Without the password there is no recovery</strong> – no reset, no support',
     storeOffline:'Store file securely/offline (not in the cloud)',
     saveNow:'Save now',
@@ -1249,7 +1249,7 @@ var STRINGS = {
     pdfBagNumber:'Bag number:',
     pdfHiddenWallet:function(n,name){ return 'Hidden Wallet '+(n+1)+' (Seed phrase “'+name+'” + Passphrase '+(n+1)+')'; },
     pdfSeedMultisigNote:'This seed phrase is part of a multisig wallet – see section "Multisig".',
-    pdfSwDetail:function(bip85){ return 'Apps on computer or smartphone. Self-custodial wallets can be recovered with a 12- or 24-word seed phrase'+(bip85?' derived via BIP85':'')+'. Custodial wallets run via account login.'; },
+    pdfSwDetail:function(bip85){ return 'Apps on computer or smartphone. Self-custodial wallets are recovered with their documented recovery method (usually a 12- or 24-word recovery phrase, depending on the wallet)'+(bip85?' or via a BIP85-derived child phrase where supported':'')+'. Custodial wallets run via account login.'; },
     pdfSwTitle:function(kind,n,label){ return (kind==='pc'?'Computer':'Smartphone')+' Wallet '+(n+1)+(label?' – '+label:''); },
     pdfCustodialLabel:'ℹ Custodial Wallet:', pdfNoSeedLabel:'⚠ No Standard BIP39 Seed:',
     pdfDevicePC:'Device / Computer:', pdfDevicePhone:'Smartphone:',
@@ -1262,7 +1262,8 @@ var STRINGS = {
     pdfAddrFormat:'Address format (bc1q… / bc1p… / 3… / 1…):',
     pdfWalletPass:'Wallet password / passphrase:',
     pdfSeedWalletLocation:'Seed phrase of app wallet stored where:',
-    pdfExDetail:'My accounts at trading and purchase services. Exchanges are usually custodial (no seed). Services like Relai, Coinfinity or Pocket additionally have a self-custodial wallet with seed phrase.',
+    pdfPersonalBackupLocation:'Personal backup location:',
+    pdfExDetail:'My accounts at trading and purchase services. Many exchanges are custodial (no seed). Services like Relai, Coinfinity or Pocket have their own self-custodial wallet with a seed phrase. Pure purchase/OTC services such as Bittr, BitAgent, Swan, Satoshi Connect or Bull Bitcoin deliver directly to your own wallet; that wallet\'s seed then secures the coins.',
     pdfExTitle:function(n,nm){ return 'Account '+(n+1)+(nm?' – '+nm:''); },
     pdfKYC:'Verification (KYC):',
     pdfKYCFull:'Yes – Full KYC (ID + selfie)', pdfKYCYes:'Yes (with ID)', pdfKYCNo:'No / minimal',
@@ -1297,14 +1298,14 @@ var STRINGS = {
     pdfSellDisclaimer:'Note: This document covers exclusively the <strong>technical recovery and access</strong>. It is not tax or legal advice. Clarify tax and inheritance questions with a professional.',
     pdfTimelockTitle:'Timelock / Wallet Recovery',
     pdfTimelockText:'I additionally use <strong>Timelock / Wallet Recovery</strong> (timelockrecovery.com) for the case of a catastrophic event.',
-    pdfTimelockDetail:'Timelock Recovery secures a wallet holding Bitcoin (source). If I lose access to this wallet (e.g. loss, fire, death), the pre-signed transaction is triggered – after the timelock expires (e.g. 90 days) the Bitcoin automatically go to the new wallet (destination / secondary wallet). Until then the original owner can intervene at any time.',
-    pdfPresignedFlow:'Presigned Transaction – money flow in an emergency:',
+    pdfTimelockDetail:'Timelock Recovery secures a wallet holding Bitcoin (source) with <strong>two pre-signed transactions</strong>: an alert/initiation transaction and a recovery transaction. If access to this wallet is lost (e.g. loss, fire, death), the alert transaction is broadcast first; after the timelock expires (e.g. 90 days) the recovery transaction moves the Bitcoin to the new destination/secondary wallet. Until then the original owner can intervene at any time.',
+    pdfPresignedFlow:'Presigned transactions – money flow in an emergency:',
     pdfFromWallet:'From wallet (source – secure wallet with Bitcoin):',
     pdfToWallet:'To wallet / exchange (destination – new / secondary wallet):',
     pdfPresignedStored:'Presigned transactions stored / deposited:',
     pdfTimelockHeirsNote:'Heirs additionally need the separate recovery plan, which can be generated at timelockrecovery.com.',
-    pdfRitrekText:'I coordinate the pre-signed transactions with the <strong>RITREK App</strong> on my phone. The app coordinates exclusively – it stores <strong>no seed phrases</strong>.',
-    pdfRitrekWarning:'The RITREK App is used exclusively for PSBT coordination. Seed phrases and sensitive data remain exclusively on the hardware.',
+    pdfRitrekText:'I manage the Timelock Recovery plans with the <strong>RITREK App</strong> on my phone (create, back up, monitor and initiate). The app stores <strong>no seed phrases</strong>.',
+    pdfRitrekWarning:'The RITREK App is used to manage and initiate the pre-signed transactions. Seed phrases and sensitive data remain exclusively on the hardware.',
     pdfBip85Empty:'Derivation via BIP85 (from which seed phrase?):',
     pdfBip85Label:'BIP85 derivation:',
     pdfBip85Val:function(nm,idx,words){ return 'BIP85 from '+(nm||'Seed ?')+(idx!=null&&idx!==''?' / Index '+idx:'')+(words?' / '+words+' words':''); },
@@ -1522,9 +1523,10 @@ var STRINGS = {
     offlinePreloadBtn:'Offline verfügbar machen',
     offlinePreloadStart:'Offline-Cache wird vorbereitet ...',
     offlinePreloadDone:'Diese Seite ist jetzt für Offline-Nutzung zwischengespeichert.',
-    offlineReadyToast:'Die Website ist bereit für offline usage.',
+    offlinePreloadFailed:'Der Offline-Cache konnte nicht vorbereitet werden. Bitte Verbindung prüfen und erneut versuchen.',
+    offlineReadyToast:'Die Website ist jetzt für die Offline-Nutzung bereit.',
     offlineHeaderAvailable:'Jetzt offline verfügbar',
-    offlineHeaderReadyNow:'Jetzt ready for offline',
+    offlineHeaderReadyNow:'Jetzt offline bereit',
     offlineHeaderReady:'Offline bereit',
     offlineHeaderNotCachedYet:'Klicken, um für Offline-Nutzung vorzubereiten',
     offlineHeaderCachedOnline:'Bereits zwischengespeichert – aktiv, sobald du offline bist',
@@ -1556,8 +1558,8 @@ var STRINGS = {
     descriptorWarning:'<strong>Achtung:</strong> Der Wallet-Descriptor erlaubt Watch-Only-Zugriff – damit ist <strong>sichtbar, wie viel Bitcoin</strong> auf der Wallet liegt (kein Senden). Wird im PDF groß unter &bdquo;Wallet Descriptor&ldquo; abgedruckt.',
     noDescriptorNote:'Den Wallet-Descriptor (sehr wichtig für die Wiederherstellung) trägst du im PDF handschriftlich ein – oder aktiviere oben den Offline-Modus, um ihn einzutippen.',
     timelockQ:'Verwendest du Timelock Recovery?',
-    timelockHint:'Timelock Recovery kann Bitcoin nach einer festgelegten Wartezeit automatisch an eine hinterlegte Recovery-Wallet übertragen, falls du den Zugriff auf deine ursprüngliche Wallet verlierst.',
-    timelockNote1:'Timelock Recovery sichert eine Wallet ab, auf der Bitcoin liegen (Quelle). Du erstellst eine <strong>voraus-signierte (presigned) Transaction</strong>: Verlierst du den Zugriff auf diese Wallet (z. B. Verlust, Brand, Tod), kannst du die presigned Transaction auslösen – nach Ablauf des Timelocks (z. B. 90 Tage) landen die Bitcoin automatisch auf einer neuen Wallet (Ziel / Secondary Wallet). Bis dahin kann der ursprüngliche Besitzer jederzeit eingreifen.',
+    timelockHint:'Timelock Recovery nutzt zwei vorab signierte Transaktionen (Alert/Initiierung und Recovery), damit Bitcoin nach einer Wartezeit an eine hinterlegte Recovery-Wallet übertragen werden können, falls der Zugriff auf die ursprüngliche Wallet verloren geht.',
+    timelockNote1:'Timelock Recovery sichert eine Wallet ab, auf der Bitcoin liegen (Quelle). Du erstellst <strong>zwei vorab signierte Transaktionen</strong>: eine Alert-/Initiierungs-Transaktion, die die Mittel an dieselbe Wallet sendet (UTXO-Konsolidierung), und eine Recovery-Transaktion, die nach Ablauf des Timelocks (z. B. 90 Tage) gesendet werden kann, um die Bitcoin auf eine neue Ziel-Wallet zu übertragen. Zuerst muss die Alert-Transaktion gesendet werden; die Recovery-Transaktion wird nach Ablauf des Timelocks gesendet. Bis dahin kann der ursprüngliche Besitzer jederzeit eingreifen, indem er die Mittel bewegt.',
     timelockWebsite:'Webseite:', timelockHeirs:'Erben benötigen zusätzlich den separaten Recovery-Plan, der auf timelockrecovery.com generiert werden kann.',
     timelockFrom:'Von welcher Wallet sendet die presigned Transaction? (Quelle – deine sichere Wallet mit den Bitcoin)',
     timelockFromNo:'Noch keine Seed-Phrasen/Multisig-Wallets erfasst. Lege diese zuerst an, dann erscheinen sie hier zur Auswahl.',
@@ -1566,12 +1568,7 @@ var STRINGS = {
     timelockOtherPh:'z. B. neue Hardware-Wallet, Empfangsadresse oder Börse',
     ritrekApp:'RITREK App (PSBT-Koordination)',
     ritrekChk:'Ich nutze die RITREK App auf meinem Handy, um die presigned Transactions zu koordinieren.',
-    ritrekWarning:'Die RITREK App dient ausschließlich der Koordination von PSBTs. Seed-Phrasen und sensible Daten bleiben ausschließlich auf der Hardware.',
-    timelockStoreLabel:'Wo werden die presigned Transactions gespeichert?',
-    timelockStoreNote:'Wähle alle Orte, an denen die voraus-signierten Transaktionen hinterlegt sind.',
-    timelockStorePwm:'Passwort-Manager',
-    timelockStoreOther:'Weitere Speicherorte',
-    timelockStoreOtherPh:'z. B. SD-Karte im Tresor, Backup-Rechner, USB-Stick beim Notar',
+    ritrekWarning:'Die RITREK App dient der Verwaltung und Initiierung der vorab signierten Timelock-Recovery-Transaktionen. Seed-Phrasen und sensible Daten bleiben ausschließlich auf der Hardware.',
     digQ:'Möchtest du später eine digitale Kopie deines Nachlassplans aufbewahren, zum Beispiel auf einer SD-Karte oder einem USB-Stick?',
     digEncrypted:'Möchtest du die digitale Kopie verschlüsseln?',
     summary:'Zusammenfassung', hwWallets:'Hardware-Wallets', seedPhrases:'Seed-Phrasen',
@@ -1580,6 +1577,8 @@ var STRINGS = {
     passwordManager:'Passwortmanager', timelockRecovery:'Timelock / Wallet Recovery',
     timelockRitrek:'Ja (mit RITREK App)',
     createPDF:'PDF ERSTELLEN &amp; DRUCKEN',
+    compactPDF:'Kompakt-PDF',
+    compactHint:'Für Fortgeschrittene. BIP85-Grafik und Platz für handschriftliche Notizen.',
     postPdfBtn:'&#8505; Vererbungsplan hinterlegen',
     postPdfTitle:'Fünf Möglichkeiten, den Vererbungsplan sicher zu hinterlegen:',
     postPdfStep1Title:'Persönliche Übergabe zu Lebzeiten',
@@ -1595,7 +1594,7 @@ var STRINGS = {
     savePlanBtn:'Plan verschlüsselt speichern',
     savePlanInfo:'Speichert deinen aktuellen Stand als <strong>.json</strong>-Datei. Mit Passwort verschlüsselt, ohne Passwort unverschlüsselt.',
     encryptionLabel:'Verschlüsselung: <strong>AES-256-GCM</strong>',
-    keyDerivation:'Schlüsselableitung: <strong>PBKDF2-SHA256</strong> (210.000 Iterationen)',
+    keyDerivation:'Schlüsselableitung: <strong>PBKDF2-SHA256</strong> (600.000 Iterationen)',
     noRecovery:'<strong>Ohne das Passwort gibt es keine Wiederherstellung</strong> – kein Reset, kein Support',
     storeOffline:'Datei sicher/offline aufbewahren (nicht in der Cloud)',
     saveNow:'Jetzt speichern',
@@ -1687,7 +1686,7 @@ var STRINGS = {
     pdfBagNumber:'Bag-Nummer:',
     pdfHiddenWallet:function(n,name){ return 'Verstecktes Wallet '+(n+1)+' (Seed-Phrase „'+name+'" + Passphrase '+(n+1)+')'; },
     pdfSeedMultisigNote:'Diese Seed-Phrase ist Teil eines Multisig-Wallets – siehe Abschnitt „Multisignatur".',
-    pdfSwDetail:function(bip85){ return 'Apps auf Computer oder Smartphone. Self-custodial Wallets können mit einer 12- oder 24-Wort-Seedphrase wiederhergestellt werden'+(bip85?' oder wurden per BIP85 abgeleitet':'')+'. Custodiale Wallets laufen über Account-Login.'; },
+    pdfSwDetail:function(bip85){ return 'Apps auf Computer oder Smartphone. Self-custodial Wallets werden mit ihrer dokumentierten Recovery-Methode wiederhergestellt (meist eine 12- oder 24-Wort-Recovery-Phrase – je nach Wallet)'+(bip85?' oder – wo unterstützt – über eine per BIP85 abgeleitete Seedphrase':'')+'. Custodiale Wallets laufen über Account-Login.'; },
     pdfSwTitle:function(kind,n,label){ return (kind==='pc'?'Computer':'Smartphone')+'-Wallet '+(n+1)+(label?' – '+label:''); },
     pdfCustodialLabel:'ℹ Custodial Wallet:', pdfNoSeedLabel:'⚠ Kein Standard-BIP39-Seed:',
     pdfDevicePC:'Gerät / Computer:', pdfDevicePhone:'Smartphone:',
@@ -1700,7 +1699,8 @@ var STRINGS = {
     pdfAddrFormat:'Adressformat (bc1q… / bc1p… / 3… / 1…):',
     pdfWalletPass:'Wallet-Passwort / Passphrase:',
     pdfSeedWalletLocation:'Seedphrase der App-Wallet hinterlegt wo:',
-    pdfExDetail:'Meine Accounts bei Handels- und Kaufdiensten. Exchanges sind meist custodial (kein Seed). Dienste wie Relai, Coinfinity oder Pocket haben zusätzlich eine self-custodial Wallet mit Seedphrase.',
+    pdfPersonalBackupLocation:'Ablageort des persönlichen Backups:',
+    pdfExDetail:'Meine Accounts bei Handels- und Kaufdiensten. Viele Exchanges sind custodial (kein Seed). Dienste wie Relai, Coinfinity oder Pocket haben eine eigene self-custodial Wallet mit Seedphrase. Reine Kauf-/OTC-Dienste wie Bittr, BitAgent, Swan, Satoshi Connect oder Bull Bitcoin liefern direkt an deine eigene Wallet; dann sichert deren Seed die Coins.',
     pdfExTitle:function(n,nm){ return 'Account '+(n+1)+(nm?' – '+nm:''); },
     pdfKYC:'Verifizierung (KYC):',
     pdfKYCFull:'Ja – Full KYC (Ausweis + Selfie)', pdfKYCYes:'Ja (mit Ausweis)', pdfKYCNo:'Nein / minimal',
@@ -1735,14 +1735,14 @@ var STRINGS = {
     pdfSellDisclaimer:'Hinweis: Dieses Dokument behandelt ausschliesslich die <strong>technische Wiederherstellung und den Zugriff</strong>. Es ist keine Steuer- oder Rechtsberatung. Klärt steuerliche und erbrechtliche Fragen mit einer Fachperson.',
     pdfTimelockTitle:'Timelock / Wallet Recovery',
     pdfTimelockText:'Ich nutze zusätzlich <strong>Timelock / Wallet Recovery</strong> (timelockrecovery.com) für den Fall eines katastrophalen Ereignisses.',
-    pdfTimelockDetail:'Timelock Recovery sichert eine Wallet mit Bitcoin (Quelle) ab. Verliere ich den Zugriff auf diese Wallet (z. B. Verlust, Brand, Tod), wird die voraus-signierte (presigned) Transaction ausgelöst – nach Ablauf des Timelocks (z. B. 90 Tage) landen die Bitcoin automatisch auf der neuen Wallet (Ziel / Secondary Wallet). Bis dahin kann der ursprüngliche Besitzer jederzeit eingreifen.',
-    pdfPresignedFlow:'Presigned Transaction – Geldfluss im Ernstfall:',
+    pdfTimelockDetail:'Timelock Recovery sichert eine Wallet mit Bitcoin (Quelle) mit <strong>zwei vorab signierten Transaktionen</strong>: einer Alert-/Initiierungs-Transaktion und einer Recovery-Transaktion. Verliere ich den Zugriff auf diese Wallet (z. B. Verlust, Brand, Tod), wird zuerst die Alert-Transaktion gesendet; nach Ablauf des Timelocks (z. B. 90 Tage) überträgt die Recovery-Transaktion die Bitcoin auf die neue Ziel-/Secondary-Wallet. Bis dahin kann der ursprüngliche Besitzer jederzeit eingreifen.',
+    pdfPresignedFlow:'Vorab signierte Transaktionen – Geldfluss im Ernstfall:',
     pdfFromWallet:'Von Wallet (Quelle – sichere Wallet mit den Bitcoin):',
     pdfToWallet:'An Wallet / Börse (Ziel – neue / Secondary Wallet):',
     pdfPresignedStored:'Presigned Transactions gespeichert / hinterlegt:',
     pdfTimelockHeirsNote:'Erben benötigen zusätzlich den separaten Recovery-Plan, der auf timelockrecovery.com generiert werden kann.',
-    pdfRitrekText:'Die presigned Transactions koordiniere ich mit der <strong>RITREK App</strong> auf meinem Handy. Die App koordiniert ausschliesslich – sie speichert <strong>keine Seed-Phrasen</strong>.',
-    pdfRitrekWarning:'Die RITREK App dient ausschliesslich der Koordination von PSBTs. Seed-Phrasen und sensible Daten bleiben ausschliesslich auf der Hardware.',
+    pdfRitrekText:'Die Timelock-Recovery-Pläne verwalte ich mit der <strong>RITREK App</strong> auf meinem Handy (erstellen, sichern, überwachen und starten). Die App speichert <strong>keine Seed-Phrasen</strong>.',
+    pdfRitrekWarning:'Die RITREK App dient der Verwaltung und Initiierung der vorab signierten Transaktionen. Seed-Phrasen und sensible Daten bleiben ausschließlich auf der Hardware.',
     pdfBip85Empty:'Ableitung via BIP85 (aus welcher Seed-Phrase?):',
     pdfBip85Label:'BIP85-Ableitung:',
     pdfBip85Val:function(nm,idx,words){ return 'BIP85 aus '+(nm||'Seed ?')+(idx!=null&&idx!==''?' / Index '+idx:'')+(words?' / '+words+' Wörter':''); },
@@ -1853,6 +1853,7 @@ function Lf(key){
   return typeof v==='function'?v.apply(null,args):(v||key);
 }
 function tr(de,en){ return LANG==='de'?de:en; }
+function i18n(de,en){ return LANG==='de'?de:en; }
 function toggleLang(){
   LANG=LANG==='de'?'en':'de';
   document.documentElement.lang=LANG;
@@ -1924,46 +1925,60 @@ var HW_MODELS = [
   {label:"Blockstream Jade Plus", url:"https://blockstream.com/jade", img:"assets/products/hw-jade-plus.webp", manual:"https://help.blockstream.com/blockstream-jade/use-jade-air-gapped/air-gapped-jade-plus-setup"},
   {label:"Keepkey",               url:"https://www.keepkey.com",   img:"assets/products/hw-keepkey.png", manual:"https://www.keepkey.com/get-started"},
   {label:"OpenDime",              url:"https://opendime.com/",     img:"assets/products/hw-opendime.webp", manual:"https://opendime.com/faq"},
-  {label:"Andere",                url:"",                          img:"assets/products/hw-generic.png", antiPhish:true}
+  {label:"Andere",                url:"",                          img:"assets/products/hw-generic.png"}
 ];
-// Von ClavaStack empfohlene Kauf-Stellen zuerst, danach die zuvor gelisteten Boersen. kyc:true = mit Verifizierung.
-// hasSeed:true = Dienst hat eigene self-custodial Wallet mit Seedphrase. custodial:true = kein Seed, nur Account-Recovery.
+// Von ClavaStack empfohlene Kauf-Stellen zuerst, danach die zuvor gelisteten Boersen.
+// kyc:true = mit Verifizierung. hasSeed:true = eigene self-custodial Wallet mit Seedphrase.
+// custodial:true = Verwahrung durch Anbieter, kein Seed. serviceOnly:true = reiner Kauf-/Verkaufs-/OTC-Dienst ohne eigene Verwahrung.
 var EXCHANGES = [
   {label:"21bitcoin App",  url:"https://21bitcoin.app",      kyc:true,  img:"assets/exchanges/21bitcoin.png",
-   custodial:true, recovery:"Custodial-Broker. Kein Seed. Recovery über E-Mail + Passwort + 2FA. BTC auf eigene Wallet auszahlen für echte Self-Custody.", recoveryEn:"Custodial broker. No seed. Recovery via email + password + 2FA. Withdraw BTC to your own wallet for true self-custody."},
+   custodial:true, recovery:"Custodial-Broker. Kein Seed. Recovery über E-Mail + Passwort + 2FA. Optional gibt es einen Non-Custodial-Modus bzw. Auto Wallet Transfer an die eigene Wallet; dann gilt deren Seed.", recoveryEn:"Custodial broker. No seed. Recovery via email + password + 2FA. An optional non-custodial mode / Auto Wallet Transfer sends BTC to your own wallet; then that wallet's seed applies."},
   {label:"Pocket Bitcoin", url:"https://pocketbitcoin.com",  kyc:false, img:"assets/exchanges/pocket-bitcoin.png",
-   hasSeed:true, recovery:"Pocket/Bitkipi-Wallet: non-custodial, 12/24-Wort-Seed. Wenn Pocket nur als Kaufdienst zu eigener externer Wallet genutzt wird, gilt deren Seed.", recoveryEn:"Pocket/Bitkipi wallet: non-custodial, 12/24-word seed. If Pocket is only used as a buying service to your own external wallet, that wallet's seed applies."},
+   hasSeed:true, recovery:"Pocket-App: non-custodial, 12-Wort-Backup (Seedphrase). Wenn Pocket nur als Kaufdienst zu deiner eigenen externen Wallet genutzt wird, gilt deren Seed.", recoveryEn:"Pocket app: non-custodial, 12-word backup (seed phrase). If Pocket is only used as a buying service to your own external wallet, that wallet's seed applies."},
   {label:"Relai",          url:"https://relai.app",          kyc:true,  kycFull:true, img:"assets/exchanges/relai.png",
-   hasSeed:true, recovery:"Self-Custody-Wallet: 12/24-Wort BIP39-Recovery-Phrase. Zusätzlich E-Mail/Login-Codes bzw. MFA für App-Zugang.", recoveryEn:"Self-custody wallet: 12/24-word BIP39 recovery phrase. Additionally email/login codes or MFA for app access."},
+   hasSeed:true, recovery:"Self-Custody-Wallet: 12-Wort-BIP39-Recovery-Phrase. Zusätzlich E-Mail/Login-Codes bzw. MFA für den App-Zugang.", recoveryEn:"Self-custody wallet: 12-word BIP39 recovery phrase. Additionally email/login codes or MFA for app access."},
   {label:"Coinfinity",     url:"https://coinfinity.co",      kyc:true,  kycFull:true, img:"assets/exchanges/coinfinity.png",
-   hasSeed:true, recovery:"Coinfinity-App-Wallet: non-custodial, 12 englische Recovery-Wörter. Coinfinity empfiehlt Derivation Path zu notieren. Kein Zugriff auf Private Keys durch Coinfinity.", recoveryEn:"Coinfinity app wallet: non-custodial, 12 English recovery words. Coinfinity recommends noting the derivation path. No access to private keys by Coinfinity."},
+   hasSeed:true, recovery:"Coinfinity-App-Wallet: non-custodial, 12 englische Recovery-Wörter. Coinfinity empfiehlt, den Derivation Path zu notieren. Kein Zugriff auf Private Keys durch Coinfinity.", recoveryEn:"Coinfinity app wallet: non-custodial, 12 English recovery words. Coinfinity recommends noting the derivation path. Coinfinity has no access to private keys."},
   {label:"Bittr",          url:"https://getbittr.com",       kyc:false, img:"assets/exchanges/bittr.png",
-   custodial:true, recovery:"Bittr hält keine eigene Wallet – BTC wird direkt an deine externe Wallet gesendet. Recovery = Seed der Ziel-Wallet, nicht Bittr.", recoveryEn:"Bittr does not hold its own wallet – BTC is sent directly to your external wallet. Recovery = seed of the destination wallet, not Bittr."},
-   {label:"BitAgent",       url:"https://bitagent.ch",        kyc:false, img:"assets/exchanges/bitagent.png",
-    custodial:true, recovery:"Kaufdienst zu eigener Wallet. Recovery hängt von der Ziel-Wallet ab. Falls BitAgent-eigene Wallet: Seed in App prüfen.", recoveryEn:"Buying service to your own wallet. Recovery depends on the destination wallet. If BitAgent has its own wallet: check the seed in the app."},
-   {label:"Coinbase",       url:"https://www.coinbase.com",   kyc:true,  img:"assets/exchanges/coinbase.png",
-   custodial:true, recovery:"Exchange: kein Seed, nur Account-Recovery (E-Mail, Passwort, 2FA). Coinbase Wallet (separate App) ist non-custodial mit 12/24-Wort-Seed.", recoveryEn:"Exchange: no seed, only account recovery (email, password, 2FA). Coinbase Wallet (separate app) is non-custodial with a 12/24-word seed."},
-   {label:"Bitstamp",       url:"https://www.bitstamp.net",   kyc:true,  img:"assets/exchanges/bitstamp.png",
-    custodial:true, recovery:"Börsenkonto. Kein Seed. Recovery über Passwort-Reset, 2FA-Backup-Key, ggf. Support.", recoveryEn:"Exchange account. No seed. Recovery via password reset, 2FA backup key, support if needed."},
-   {label:"Bitfinex",       url:"https://www.bitfinex.com",   kyc:true,  img:"assets/exchanges/bitfinex.png",
+   serviceOnly:true, serviceNote:"Nicht verwahrender Bitcoin-Kaufdienst. Banküberweisung wird direkt in Bitcoin auf deine eigene Wallet getauscht; deren Seed/Recovery sichert die Coins.", serviceNoteEn:"Non-custodial Bitcoin purchase service. A bank transfer is exchanged directly into bitcoin sent to your own wallet; that wallet's seed/recovery secures the coins.",
+   recovery:"Nicht verwahrender Kaufdienst: Bittr verwahrt keine Bitcoin. Die Coins liegen in deiner Ziel-Wallet; deren Seed bzw. Recovery-Verfahren sichert sie.", recoveryEn:"Non-custodial purchase service: Bittr does not hold bitcoin. The coins sit in your destination wallet; that wallet's seed/recovery method secures them."},
+  {label:"BitAgent",       url:"https://bitagent.ch",        kyc:false, img:"assets/exchanges/bitagent.png",
+   serviceOnly:true, serviceNote:"Nicht verwahrender Kauf-/Verkaufsdienst. Bitcoin gehen direkt von deinem Bankkonto an deine eigene Wallet bzw. von dort zurück; für die Coins gilt der Seed deiner Wallet.", serviceNoteEn:"Non-custodial buy/sell service. Bitcoin goes directly from your bank account to your own wallet, or back again; your wallet's seed secures the coins.",
+   recovery:"Nicht verwahrender Kauf-/Verkaufsdienst. Bitcoin werden direkt an deine eigene Wallet geliefert. Für die Coins ist der Seed bzw. das Recovery-Verfahren deiner Wallet entscheidend.", recoveryEn:"Non-custodial buy/sell service. Bitcoin is delivered directly to your own wallet. Your wallet's seed/recovery method secures the coins."},
+  {label:"Coinbase",       url:"https://www.coinbase.com",   kyc:true,  img:"assets/exchanges/coinbase.png",
+   custodial:true, recovery:"Exchange: kein Seed, nur Account-Recovery (E-Mail, Passwort, 2FA). Coinbase Wallet (separate App) ist non-custodial mit 12-Wort-Recovery-Phrase (plus optionalem iCloud-/Google-Drive-Backup).", recoveryEn:"Exchange: no seed, only account recovery (email, password, 2FA). Coinbase Wallet (separate app) is non-custodial with a 12-word recovery phrase (plus optional iCloud/Google Drive backup)."},
+  {label:"Bitstamp",       url:"https://www.bitstamp.net",   kyc:true,  img:"assets/exchanges/bitstamp.png",
+   custodial:true, recovery:"Börsenkonto. Kein Seed. Recovery über Passwort-Reset, 2FA-Backup-Key, ggf. Support.", recoveryEn:"Exchange account. No seed. Recovery via password reset, 2FA backup key, support if needed."},
+  {label:"Bitfinex",       url:"https://www.bitfinex.com",   kyc:true,  img:"assets/exchanges/bitfinex.png",
    custodial:true, recovery:"Börsenkonto. Kein Seed. Recovery über Login, E-Mail, 2FA-Reset-Link bzw. Support.", recoveryEn:"Exchange account. No seed. Recovery via login, email, 2FA reset link or support."},
-   {label:"Kraken",         url:"https://www.kraken.com",     kyc:true,  img:"assets/exchanges/kraken.png",
-   custodial:true, recovery:"Exchange: kein Seed, Account-Recovery via Master Key oder Support. Kraken Wallet (separate App): 12-Wort Secret Recovery Phrase.", recoveryEn:"Exchange: no seed, account recovery via master key or support. Kraken Wallet (separate app): 12-word Secret Recovery Phrase."},
-   {label:"Binance",        url:"https://www.binance.com",    kyc:true,  img:"assets/exchanges/binance.png",
-   custodial:true, recovery:"Exchange: kein Seed, Account-Recovery/2FA-Reset. Binance Web3 Wallet: MPC-Modell (kein klassischer Seed) – Recovery Password + Cloud/Geräte-Backup nötig.", recoveryEn:"Exchange: no seed, account recovery/2FA reset. Binance Web3 Wallet: MPC model (no classic seed) – recovery password + cloud/device backup required."},
-   {label:"Poloniex",       url:"https://poloniex.com",       kyc:true,  img:"assets/exchanges/poloniex.png",
+  {label:"Kraken",         url:"https://www.kraken.com",     kyc:true,  img:"assets/exchanges/kraken.png",
+   custodial:true, recovery:"Exchange: kein Seed, Account-Recovery via Master Key oder Support. Kraken Wallet (separate App): 12-Wort Secret Recovery Phrase (Import von 12/18/24 Wörtern möglich).", recoveryEn:"Exchange: no seed, account recovery via master key or support. Kraken Wallet (separate app): 12-word secret recovery phrase (12/18/24-word import supported)."},
+  {label:"Binance",        url:"https://www.binance.com",    kyc:true,  img:"assets/exchanges/binance.png",
+   custodial:true, recovery:"Exchange: kein Seed, Account-Recovery/2FA-Reset. Binance Web3 Wallet: MPC-Modell (kein klassischer Seed) – Recovery Password + Cloud-/Geräte-Backup nötig.", recoveryEn:"Exchange: no seed, account recovery/2FA reset. Binance Web3 Wallet: MPC model (no classic seed) – recovery password + cloud/device backup required."},
+  {label:"Poloniex",       url:"https://poloniex.com",       kyc:true,  img:"assets/exchanges/poloniex.png",
    custodial:true, recovery:"Börsenkonto. Kein Seed. Recovery über E-Mail, Passwort, 2FA-Backup-Code bzw. Support.", recoveryEn:"Exchange account. No seed. Recovery via email, password, 2FA backup code or support."},
-   {label:"HitBTC",         url:"https://hitbtc.com",         kyc:true,  img:"assets/exchanges/hitbtc.png",
+  {label:"HitBTC",         url:"https://hitbtc.com",         kyc:true,  img:"assets/exchanges/hitbtc.png",
    custodial:true, recovery:"Börsenkonto. Kein Seed. Bei verlorenem 2FA: Backup-Code nutzen oder Support (Identitätsnachweis nötig).", recoveryEn:"Exchange account. No seed. If 2FA is lost: use backup code or support (identity proof required)."},
-   {label:"Bittrex",        url:"https://bittrex.com",        kyc:true,  img:"assets/exchanges/bittrex.png",
-   custodial:true, recovery:"Börsenkonto (Shutdown/Liquidation). Kein Seed. Recovery = Login + Auszahlung/Claim über Liquidator-Prozess, Fristen beachten.", recoveryEn:"Exchange account (shutdown/liquidation). No seed. Recovery = login + payout/claim via liquidator process; observe deadlines."},
-   {label:"Huobi",          url:"https://www.huobi.com",      kyc:true,  img:"assets/exchanges/huobi.png",
-    custodial:true, recovery:"Börsenkonto (HTX). Kein Seed. Recovery über Login, E-Mail/Telefon, 2FA und Kundensupport.", recoveryEn:"Exchange account (HTX). No seed. Recovery via login, email/phone, 2FA and customer support."},
-   {label:"Swan Bitcoin",   url:"https://swanbitcoin.com",    kyc:true,  img:"assets/exchanges/swan-bitcoin.webp",
-    hasSeed:true, recovery:"Self-Custody-Wallet: 12/24-Wort-Seedphrase. Bitcoin-Kauf mit automatischer Weiterleitung auf eigene Wallet.", recoveryEn:"Self-custody wallet: 12/24-word seed phrase. Bitcoin purchase with automatic forwarding to your own wallet."},
-   {label:"Bity",           url:"https://www.bity.com",       kyc:true,  img:"assets/exchanges/bity.png",
-    custodial:true, recovery:"Custodial Exchange. Kein Seed. Recovery über E-Mail + Passwort + 2FA. BTC auf eigene Wallet auszahlen für echte Self-Custody.", recoveryEn:"Custodial exchange. No seed. Recovery via email + password + 2FA. Withdraw BTC to your own wallet for true self-custody."},
-   {label:"Andere",         url:"",                           kyc:false}
+  {label:"Bittrex (geschlossen)", aliases:["Bittrex"], url:"https://bittrexglobal.com/", kyc:true, img:"assets/exchanges/bittrex.png",
+   custodial:true, recovery:"Börsenkonto geschlossen/liquidiert. Kein Seed. Recovery = Login (falls noch verfügbar) bzw. Auszahlung/Claim über den Liquidator; Fristen und offizielle Hinweise auf bittrexglobal.com beachten.", recoveryEn:"Exchange account closed/in liquidation. No seed. Recovery = login (if still available) or withdrawal/claim via the liquidator; watch deadlines and official notices on bittrexglobal.com."},
+  {label:"HTX (ehemals Huobi)", aliases:["Huobi"], url:"https://www.htx.com", kyc:true, img:"assets/exchanges/huobi.png",
+   custodial:true, recovery:"Börsenkonto (HTX, früher Huobi). Kein Seed. Recovery über Login, E-Mail/Telefon, 2FA und Kundensupport.", recoveryEn:"Exchange account (HTX, formerly Huobi). No seed. Recovery via login, email/phone, 2FA and customer support."},
+  {label:"Swan Bitcoin",   url:"https://swanbitcoin.com",    kyc:true,  img:"assets/exchanges/swan-bitcoin.webp",
+   serviceOnly:true, serviceNote:"Bitcoin-Kauf-/Sparplan-Dienst. Auszahlungen gehen an deine eigene Wallet; Swan Vault ist eine 2-von-3-Multisig-Lösung (zwei eigene Jade-Seeds + über Swan Vault verwalteter Cloud-Key + Recovery Kit), kein einfacher Single-Seed.", serviceNoteEn:"Bitcoin purchase/savings-plan service. Payouts go to your own wallet; Swan Vault is a 2-of-3 multisig solution (two own Jade seeds + cloud key managed through Swan Vault + recovery kit), not a simple single seed.",
+   recovery:"Nicht verwahrender Kauf-/Sparplan-Dienst bzw. Swan Vault. Bei Auszahlung an deine Wallet gilt deren Seed. Swan Vault benötigt beide eigenen Seed-Phrasen (Jade), den über Swan Vault verwalteten Cloud-Key und das Vault-Recovery-Kit; Swan-Konto-Zugang separat sichern.", recoveryEn:"Non-custodial purchase/savings-plan service or Swan Vault. Payouts to your wallet are secured by that wallet's seed. Swan Vault requires both of your own seed phrases (Jade), the cloud key managed through Swan Vault and the Vault recovery kit; secure Swan account access separately."},
+  {label:"Bity",           url:"https://www.bity.com",       kyc:true,  img:"assets/exchanges/bity.png",
+   custodial:true, recovery:"Custodial Broker/Custody (Bity Group). Kein Seed. Recovery über Account/Support; BTC auf eigene Wallet auszahlen für echte Self-Custody.", recoveryEn:"Custodial broker/custody (Bity Group). No seed. Recovery via account/support; withdraw BTC to your own wallet for true self-custody."},
+  {label:"Bitvavo",        url:"https://bitvavo.com",        kyc:true,  img:"assets/exchanges/bitvavo.png",
+   custodial:true, recovery:"Verwahrtes Börsenkonto. Kein Seed. Account-Recovery über E-Mail, Passwort, verpflichtende 2FA bzw. erneute Identitätsprüfung. BTC auf die eigene Wallet auszahlen für Self-Custody.", recoveryEn:"Custodial exchange account. No seed. Account recovery via email, password, mandatory 2FA, or repeated identity verification. Withdraw BTC to your own wallet for self-custody."},
+  {label:"Satoshi Connect SA", url:"https://www.satoshi-connect.ch/", kyc:true, img:"assets/exchanges/satoshi-connect.svg",
+   serviceOnly:true, serviceNote:"Regulierter Schweizer Broker-/OTC-/Konvertierungsdienst. Die Coins werden an deine angegebene Ziel-Wallet geliefert; deren Seed/Recovery ist entscheidend. Verwahrung/AGB im Einzelfall prüfen.", serviceNoteEn:"Regulated Swiss broker/OTC/conversion service. Coins are delivered to the destination wallet you specify; that wallet's seed/recovery is decisive. Check custody/terms for the individual case.",
+   recovery:"Regulierter Schweizer Broker-/OTC-Dienst. Auslieferung an deine Ziel-Wallet; für die Coins gilt deren Seed/Recovery-Verfahren. Dienstzugang und Kaufbelege separat dokumentieren.", recoveryEn:"Regulated Swiss broker/OTC service. Delivery to your destination wallet; that wallet's seed/recovery method secures the coins. Document service access and purchase records separately."},
+  {label:"Strike",         url:"https://strike.me",          kyc:true,  img:"assets/exchanges/strike.png",
+   custodial:true, recovery:"Custodial Bitcoin-Account, kein eigener Seed. Account-Zugang über E-Mail/Telefon, Passwort und Support wiederherstellen. Bitcoin für Self-Custody auf die eigene Wallet auszahlen.", recoveryEn:"Custodial bitcoin account, no own seed. Recover account access via email/phone, password and support. Withdraw bitcoin to your own wallet for self-custody."},
+  {label:"Bull Bitcoin",   url:"https://www.bullbitcoin.com", kyc:true, img:"assets/exchanges/bull-bitcoin.png",
+   serviceOnly:true, serviceNote:"Nicht verwahrender Bitcoin-Kauf-/Verkaufsdienst. Coins werden an deine eigene Wallet geliefert; deren Seed sichert die Bitcoin. Kaufbelege und Dienstzugang separat dokumentieren.", serviceNoteEn:"Non-custodial Bitcoin purchase/sell service. Coins are delivered to your own wallet; that wallet's seed secures the bitcoin. Document purchase records and service access separately.",
+   recovery:"Nicht verwahrender Bitcoin-Kauf-/Verkaufsdienst. Bitcoin werden an eine eigene Ziel-Wallet gesendet. Für die Coins ist deren Seed entscheidend; Kaufbelege und Dienstzugang separat sichern.", recoveryEn:"Non-custodial Bitcoin purchase/sell service. Bitcoin is sent to your own destination wallet. That wallet's seed secures the coins; secure purchase records and service access separately."},
+  {label:"Andere",         url:"",                           kyc:false}
 ];
 // 2FA-Methoden pro Exchange-Account, digital in state.ex.twofa[i] erfasst (Array von Keys).
 var TWOFA_TYPES = [
@@ -1992,59 +2007,77 @@ var COMPANION_APPS = [
   {label:"Andere",          url:"",                            img:""}
 ];
 function getCompanion(label){ for(var i=0;i<COMPANION_APPS.length;i++){ if(COMPANION_APPS[i].label===label) return COMPANION_APPS[i]; } return null; }
-// seed:true     = standard BIP39, kann mit Seed-Wörtern wiederhergestellt werden (auch via BIP85)
+// seed:true     = eigener Seed, mit dem die Wallet wiederhergestellt wird (BIP85 nur wenn nicht bip85:false)
+// words         = vom Hersteller unterstützte Wortanzahl (steuert die BIP85-Auswahl; Standard 12/24)
 // noSeed:true   = self-custodial, aber kein Standard-BIP39-Seed (z.B. Muun: Recovery Code / Emergency Kit)
 // custodial:true= kein eigener Schlüssel; Recovery über Account-Login (E-Mail/Telefon + Passwort + 2FA)
+// dualMode:true = Wallet kann custodial oder non-custodial genutzt werden; recovery + recoveryNC beschreiben beide Modi.
+// federated:true= Community-/Federated-Custody mit eigenem (nicht BIP39-)Backup, z.B. Fedi.
 var SOFTWARE_WALLETS = [
-  // ── Self-custodial mit Standard-BIP39-Seed ────────────────────────────────
-  {label:"Aqua Wallet",       url:"https://aquawallet.io",         img:"assets/apps/aqua.webp",
-   seed:true, recovery:"12/24-Wort-Recovery-Phrase (BIP84 für BTC, BIP49 für Liquid). Kein Passphrase-Support. AQUA speichert die Phrase nicht.", recoveryEn:"12/24-word recovery phrase (BIP84 for BTC, BIP49 for Liquid). No passphrase support. AQUA does not store the phrase."},
-   {label:"Electrum",          url:"https://electrum.org",          img:"assets/apps/electrum.png",
-    seed:true, recovery:"Electrum-eigener Seed (kein Standard-BIP39). Bei Electrum-2FA: 2-of-3-Modell mit TrustedCoin – beim Restore 'Wallet with two-factor authentication' wählen.", recoveryEn:"Electrum's own seed (not standard BIP39). With Electrum 2FA: 2-of-3 model with TrustedCoin – choose 'Wallet with two-factor authentication' when restoring."},
-   {label:"Sparrow Wallet",    url:"https://sparrowwallet.com",     img:"assets/apps/sparrow.png",
-    seed:true, recovery:"Software-Wallet: 12/24-Wort-BIP39-Seed + ggf. Passphrase + Script-Typ/Derivation. Multisig/HW-Wallet: alle nötigen Seeds + Descriptor/xpubs.", recoveryEn:"Software wallet: 12/24-word BIP39 seed + optional passphrase + script type/derivation. Multisig/hardware wallet: all required seeds + descriptor/xpubs."},
-   {label:"BlueWallet",        url:"https://bluewallet.io",         img:"assets/apps/bluewallet.webp",
-    seed:true, recovery:"On-chain: 12/24-Wort-BIP39 (BIP44/49/84). Jede Wallet hat eigenes Backup. Lightning/LNDHub: account-basiert – kein Seed-Restore. Multisig Vault: zusätzlich Vault-Backup-File nötig.", recoveryEn:"On-chain: 12/24-word BIP39 (BIP44/49/84). Each wallet has its own backup. Lightning/LNDHub: account-based – no seed restore. Multisig Vault: additionally requires the vault backup file."},
-   {label:"Wasabi Wallet",     url:"https://wasabiwallet.io",       img:"assets/apps/wasabi.png",
-    seed:true, recovery:"12 Recovery Words + Wasabi-Passphrase/Password – beides zwingend. Falsche Passphrase ergibt andere Wallet. Wallet-Datei-Backup sichert Labels, ist aber kein Spend-Backup.", recoveryEn:"12 recovery words + Wasabi passphrase/password – both mandatory. A wrong passphrase yields a different wallet. Wallet file backup preserves labels but is not a spend backup."},
-   {label:"Phoenix",           url:"https://phoenix.acinq.co",      img:"assets/apps/phoenix.png",
-    seed:true, recovery:"12/24-Wort-Seed + verschlüsseltes Channel-Backup beim ACINQ-Peer. Nach Neuinstallation mit gleichem Seed wiederherstellbar. Am besten mit Phoenix selbst restoren (nicht generische BIP39-Wallet).", recoveryEn:"12/24-word seed + encrypted channel backup with the ACINQ peer. Restorable after reinstall with the same seed. Best restored with Phoenix itself (not a generic BIP39 wallet)."},
-   {label:"Blockstream Green", url:"https://blockstream.com/green", img:"assets/apps/blockstream-green.jpg",
-    seed:true, recovery:"Singlesig: BIP39 12/24-Wort-Phrase (auch in anderen BIP39-Wallets nutzbar). 2FA-Modus: Blockstream-Multisig mit Server-Key – Timelock/CSV oder 2-of-3-Backup-Key nötig; Green-Recovery-Tool verwenden.", recoveryEn:"Singlesig: BIP39 12/24-word phrase (also usable in other BIP39 wallets). 2FA mode: Blockstream multisig with server key – timelock/CSV or 2-of-3 backup key required; use the Green recovery tool."},
-   {label:"Nunchuk",           url:"https://nunchuk.io",            img:"assets/apps/nunchuk.png",
-    seed:true, recovery:"Personal Wallet: Seedphrase(n) + Wallet-Konfigurationsdatei (BSMS/Descriptor). Singlesig: 1 Seed. Multisig 2-of-3: min. 2 Seeds + Konfiguration + ggf. Key-Passphrase.", recoveryEn:"Personal wallet: seed phrase(s) + wallet configuration file (BSMS/descriptor). Singlesig: 1 seed. Multisig 2-of-3: at least 2 seeds + configuration + optional key passphrase."},
-   {label:"Liana",             url:"https://wizardsardine.com/liana", img:"assets/apps/liana-wallet.jpg",
-    seed:true, recovery:"Miniscript-Wallet (Primärpfad + Recovery-Pfad(e) mit Timelock). Benötigt: Seed-Phrase(n) je nach Pfad + den vollständigen Wallet-Descriptor (ohne ihn keine Wiederherstellung, auch nicht mit allen Seeds). Details im eigenen Abschnitt „Liana Wallet“ dieses Dokuments, falls dort konfiguriert.", recoveryEn:"Miniscript wallet (primary path + recovery path(s) with timelock). Requires: seed phrase(s) depending on path + the full wallet descriptor (without it, no recovery, even with all seeds). Details in the 'Liana Wallet' section of this document if configured there."},
+  // Self-custodial mit eigenem Seed
+  {label:"Aqua Wallet",       url:"https://aqua.net",              img:"assets/apps/aqua.webp",
+   seed:true, words:12, recovery:"12-Wort-BIP39-Recovery-Phrase (BIP84 für BTC, BIP49 für Liquid). Kein Passphrase-Support. AQUA speichert die Phrase nicht.", recoveryEn:"12-word BIP39 recovery phrase (BIP84 for BTC, BIP49 for Liquid). No passphrase support. AQUA does not store the phrase."},
+  {label:"Electrum",          url:"https://electrum.org",          img:"assets/apps/electrum.png",
+   seed:true, bip85:false, recovery:"Electrum-eigener Seed (kein Standard-BIP39; BIP39-Import in Electrum über Option 'BIP39 Seed' möglich). Bei Electrum-2FA: 2-of-3-Modell mit TrustedCoin – beim Restore 'Wallet with two-factor authentication' wählen.", recoveryEn:"Electrum's own seed (not standard BIP39; BIP39 import in Electrum is possible via the 'BIP39 Seed' option). With Electrum 2FA: 2-of-3 model with TrustedCoin – choose 'Wallet with two-factor authentication' when restoring."},
+  {label:"Sparrow Wallet",    url:"https://sparrowwallet.com",     img:"assets/apps/sparrow.png",
+   seed:true, recovery:"Software-Wallet: 12/24-Wort-BIP39-Seed + ggf. Passphrase + Script-Typ/Derivation. Multisig/HW-Wallet: alle nötigen Seeds + Descriptor/xpubs.", recoveryEn:"Software wallet: 12/24-word BIP39 seed + optional passphrase + script type/derivation. Multisig/hardware wallet: all required seeds + descriptor/xpubs."},
+  {label:"BlueWallet",        url:"https://bluewallet.io",         img:"assets/apps/bluewallet.webp",
+   seed:true, recovery:"On-chain: 12/24-Wort-BIP39 (BIP44/49/84). Jede Wallet hat eigenes Backup. Lightning/LNDHub: account-basiert – kein Seed-Restore. Multisig Vault: zusätzlich Vault-Backup-File nötig.", recoveryEn:"On-chain: 12/24-word BIP39 (BIP44/49/84). Each wallet has its own backup. Lightning/LNDHub: account-based – no seed restore. Multisig Vault: additionally requires the vault backup file."},
+  {label:"Wasabi Wallet",     url:"https://wasabiwallet.io",       img:"assets/apps/wasabi.png",
+   seed:true, words:12, recovery:"12 Recovery Words + Wasabi-Passphrase/Password – beides zwingend. Falsche Passphrase ergibt eine andere Wallet. Wallet-Datei-Backup sichert Labels, ist aber kein Spend-Backup.", recoveryEn:"12 recovery words + Wasabi passphrase/password – both are mandatory. A wrong passphrase yields a different wallet. A wallet-file backup preserves labels but is not a spending backup."},
+  {label:"Phoenix",           url:"https://phoenix.acinq.co",      img:"assets/apps/phoenix.png",
+   seed:true, words:12, recovery:"12-Wort-BIP39-Seed + verschlüsseltes Channel-Backup beim ACINQ-Peer. Nach Neuinstallation mit gleichem Seed wiederherstellbar. Am besten mit Phoenix selbst restoren (nicht als generische On-Chain-BIP39-Wallet).", recoveryEn:"12-word BIP39 seed + encrypted channel backup with the ACINQ peer. Restorable after reinstall with the same seed. Best restored with Phoenix itself (not as a generic on-chain BIP39 wallet)."},
+  {label:"Blockstream Green", url:"https://blockstream.com/green", img:"assets/apps/blockstream-green.jpg",
+   seed:true, recovery:"Singlesig: BIP39 12/24-Wort-Phrase (auch in anderen BIP39-Wallets nutzbar). 2FA-Modus: Blockstream-Multisig mit Server-Key – Timelock/CSV oder 2-of-3-Backup-Key nötig; Green-Recovery-Tool verwenden.", recoveryEn:"Singlesig: BIP39 12/24-word phrase (usable in other BIP39 wallets). 2FA mode: Blockstream multisig with server key – timelock/CSV or 2-of-3 backup key required; use the Green recovery tool."},
+  {label:"Nunchuk",           url:"https://nunchuk.io",            img:"assets/apps/nunchuk.png",
+   seed:true, recovery:"Personal Wallet: Seedphrase(n) + Wallet-Konfigurationsdatei (BSMS/Descriptor). Singlesig: 1 Seed. Multisig 2-of-3: min. 2 Seeds + Konfiguration + ggf. Key-Passphrase.", recoveryEn:"Personal wallet: seed phrase(s) + wallet configuration file (BSMS/descriptor). Singlesig: 1 seed. Multisig 2-of-3: at least 2 seeds + configuration + optional key passphrase."},
+  {label:"Liana",             url:"https://wizardsardine.com/liana", img:"assets/apps/liana-wallet.jpg",
+   seed:true, recovery:"Miniscript-Wallet (Primärpfad + Recovery-Pfad(e) mit Timelock). Benötigt: Seed-Phrase(n) je nach Pfad + den vollständigen Wallet-Descriptor (ohne ihn keine Wiederherstellung, auch nicht mit allen Seeds). Details im eigenen Abschnitt „Liana Wallet“ dieses Dokuments, falls dort konfiguriert.", recoveryEn:"Miniscript wallet (primary path + recovery path(s) with timelock). Requires: seed phrase(s) per path + the complete wallet descriptor (without it, recovery is impossible even with all seeds). See the dedicated 'Liana Wallet' section of this document if configured."},
   {label:"BlitzWallet",       url:"https://blitzwalletapp.com",    img:"assets/apps/blitzwallet.png",
-   seed:true, recovery:"Self-custodial (Spark/Lightning). 12-Wort-BIP39-Seed. Spark-Recovery-Tool: Seed eingeben → Funds in neue Wallet senden. Ältere eCash-Proofs: Migration beachten.", recoveryEn:"Self-custodial (Spark/Lightning). 12-word BIP39 seed. Spark recovery tool: enter seed → send funds to a new wallet. Older eCash proofs: note migration."},
-   {label:"Exodus",            url:"https://www.exodus.com",        img:"assets/apps/exodus.png",
-    seed:true, recovery:"12-Wort Secret Recovery Phrase / Secret Key. Restore auf anderem Gerät möglich. Manuell importierte Private Keys müssen separat gesichert werden.", recoveryEn:"12-word Secret Recovery Phrase / Secret Key. Restore on another device possible. Manually imported private keys must be backed up separately."},
-   {label:"Trust Wallet",      url:"https://trustwallet.com",       img:"assets/apps/trustwallet.png",
-    seed:true, recovery:"12/24-Wort-Recovery-Phrase (Master Key für alle abgeleiteten Accounts). Einzeln importierte Accounts/Private Keys separat sichern.", recoveryEn:"12/24-word recovery phrase (master key for all derived accounts). Back up individually imported accounts/private keys separately."},
-   {label:"MetaMask",          url:"https://metamask.io",           img:"assets/apps/metamask.png",
-    seed:true, recovery:"12-Wort Secret Recovery Phrase. Stellt abgeleitete Accounts wieder her. Manuell importierte Accounts/Private Keys werden nicht durch SRP gesichert – separat sichern.", recoveryEn:"12-word Secret Recovery Phrase. Restores derived accounts. Manually imported accounts/private keys are not covered by the SRP – back them up separately."},
-  // ── Self-custodial mit Sonder-Recovery (kein Standard-BIP39) ─────────────
-   {label:"Muun",              url:"https://muun.com",              img:"assets/apps/muun.png",
-    noSeed:true, recovery:"Kein BIP39-Seed. Recovery via Cold Recovery Code ODER E-Mail + Passwort + Recovery Code. Emergency Kit (PDF mit Keys/Output Descriptors) sichern – ermöglicht unabhängigen Sweep ohne Muun-Dienst.", recoveryEn:"No BIP39 seed. Recovery via Cold Recovery Code OR email + password + recovery code. Back up the Emergency Kit (PDF with keys/output descriptors) – enables an independent sweep without the Muun service."},
-  // ── Custodial / Account-basiert ───────────────────────────────────────────
-  {label:"Blink",             url:"https://www.blink.sv",          img:"assets/apps/blink.png", dualMode:true,
-   custodial:true, recovery:"Custodial. KEIN Seed. Recovery über Telefonnummer + OTP per SMS/WhatsApp, optional 2FA via Authenticator-App. Trial-Accounts ohne Telefonnummer können bei Geräteverlust laut Blink NICHT wiederhergestellt werden.", recoveryEn:"Custodial. NO seed. Recovery via phone number + OTP by SMS/WhatsApp, optional 2FA via authenticator app. Trial accounts without a phone number cannot be restored after device loss according to Blink.", recoveryNC:"Non-custodial. Recovery über die Seedphrase; wenn du BIP85 nutzt, notiere zusätzlich die Quell-Seedphrase und den Index.", recoveryNCEn:"Non-custodial. Recovery via the seed phrase; if you use BIP85, also note the source seed phrase and index."},
-  {label:"Wallet of Satoshi", url:"https://walletofsatoshi.com",   img:"assets/apps/wallet-of-satoshi.svg",
-   custodial:true, recovery:"Classic/Custodial: WoS hält die Keys – Recovery über E-Mail-Login (kein Seed). Self-Custody-Modus: 12/24-Wort-Seedphrase ODER Google-Drive-Backup + Backup-Passwort. Ohne Backup/Seed/Passwort kein Restore möglich.", recoveryEn:"Classic/custodial: WoS holds the keys – recovery via email login (no seed). Self-custody mode: 12/24-word seed phrase OR Google Drive backup + backup password. Without backup/seed/password no restore is possible."},
-  {label:"Fedi",              url:"https://www.fedi.xyz",          img:"assets/apps/fedi.png",
-   custodial:true, recovery:"Fedimint-basiert (federiertes Custodial). Recovery hängt von der Federation ab. Kein klassischer BIP39-Seed. Federation-Zugangsdaten und ggf. Recovery-Keys sichern.", recoveryEn:"Fedimint-based (federated custodial). Recovery depends on the federation. No classic BIP39 seed. Back up federation credentials and any recovery keys."},
+   seed:true, words:12, bip85:false, recovery:"Self-custodial (Spark/Lightning). 12-Wort-Recovery-Phrase im Spark-Format (nicht generisch BIP39/BIP85). Spark-Recovery-Tool: Seed eingeben und Funds in eine neue Wallet senden. Ältere eCash-Proofs: Migration beachten.", recoveryEn:"Self-custodial (Spark/Lightning). 12-word Spark recovery phrase (not generic BIP39/BIP85). Spark recovery tool: enter the seed and send funds to a new wallet. For older eCash proofs: follow the migration notes."},
+  {label:"Exodus",            url:"https://www.exodus.com",        img:"assets/apps/exodus.png",
+   seed:true, words:12, recovery:"12-Wort Secret Recovery Phrase / Secret Key. Restore auf anderem Gerät möglich. Manuell importierte Private Keys müssen separat gesichert werden.", recoveryEn:"12-word secret recovery phrase / secret key. Restore on another device is possible. Manually imported private keys must be backed up separately."},
+  {label:"Trust Wallet",      url:"https://trustwallet.com",       img:"assets/apps/trustwallet.png",
+   seed:true, words:12, recovery:"12-Wort-Recovery-Phrase (Master Key für alle abgeleiteten Accounts). Einzeln importierte Accounts/Private Keys separat sichern.", recoveryEn:"12-word recovery phrase (master key for all derived accounts). Back up individually imported accounts/private keys separately."},
+  {label:"MetaMask",          url:"https://metamask.io",           img:"assets/apps/metamask.png",
+   seed:true, words:12, recovery:"12-Wort Secret Recovery Phrase. Stellt abgeleitete Accounts wieder her. Manuell importierte Accounts/Private Keys werden nicht durch die SRP gesichert – separat sichern.", recoveryEn:"12-word secret recovery phrase. Restores derived accounts. Manually imported accounts/private keys are not covered by the SRP – back them up separately."},
+  {label:"Bull Bitcoin Wallet (BULL)", url:"https://wallet.bullbitcoin.com/en", img:"assets/apps/bull-bitcoin.webp",
+   seed:true, recovery:"Self-Custody-Wallet (BULL Wallet). Wiederherstellung mit der Seed-Phrase oder dem eingerichteten RecoverBull-Backup. Bei RecoverBull die Backup-Datei, das Passwort und die nötigen Recovery-Angaben separat sichern.", recoveryEn:"Self-custody wallet (BULL Wallet). Restore with the seed phrase or the configured RecoverBull backup. For RecoverBull, separately secure the backup file, password and required recovery information."},
+  // Self-custodial mit Sonder-Recovery (kein Standard-BIP39)
+  {label:"Muun",              url:"https://muun.com",              img:"assets/apps/muun.png",
+   noSeed:true, recovery:"Kein BIP39-Seed. Recovery via Cold Recovery Code ODER E-Mail + Passwort + Recovery Code. Emergency Kit (PDF mit Keys/Output Descriptors) sichern – ermöglicht unabhängigen Sweep ohne Muun-Dienst.", recoveryEn:"No BIP39 seed. Recovery via cold recovery code OR email + password + recovery code. Back up the Emergency Kit (PDF with keys/output descriptors) – it allows an independent sweep without the Muun service."},
+  // Custodial / Dual-Mode / Federated
+  {label:"Blink",             url:"https://www.blink.sv",          img:"assets/apps/blink.png", dualMode:true, words:12, recoveryTypes:["email","phone"],
+   custodial:true, recovery:"Custodial: kein Seed. Recovery über Telefonnummer/E-Mail + OTP bzw. Login, optional 2FA per Authenticator-App. Trial-Accounts ohne Telefonnummer können bei Geräteverlust laut Blink NICHT wiederhergestellt werden.", recoveryEn:"Custodial: no seed. Recovery via phone/email + OTP or login, optional 2FA via authenticator app. Trial accounts without a phone number cannot be recovered after device loss, according to Blink.",
+   recoveryNC:"Non-custodial (Spark): Backup kann mehr als eine 12-Wort-Recovery-Phrase enthalten; Spark-Wallets hängen auch vom Wallet-State ab. Keine generische BIP39-/BIP85-Wallet – die Backup-Anleitung der App befolgen.", recoveryNCEn:"Non-custodial (Spark): backup may include more than a 12-word recovery phrase; Spark wallets also depend on wallet state. Not a generic BIP39/BIP85 wallet – follow the app's backup instructions."},
+  {label:"Wallet of Satoshi", url:"https://walletofsatoshi.com",   img:"assets/apps/wallet-of-satoshi.svg", dualMode:true, words:12, recoveryTypes:["email"],
+   custodial:true, recovery:"Classic/Custodial (nur in einigen Regionen): WoS hält die Keys – Recovery über E-Mail-Login, kein Seed.", recoveryEn:"Classic/Custodial (select regions only): WoS holds the keys – recovery via email login, no seed.",
+   recoveryNC:"Self-Custody (Spark): 12-Wort-Spark-Recovery-Phrase. Spark-spezifisch, nicht in eine generische Bitcoin-/BIP39-Wallet importierbar; keine BIP85-Wallet. Backup gemäß App sichern – ohne Backup/Phrase kein Restore.", recoveryNCEn:"Self-custody (Spark): 12-word Spark recovery phrase. Spark-specific, cannot be imported into a generic Bitcoin/BIP39 wallet; not a BIP85 wallet. Back up according to the app – no restore without backup/phrase."},
+  {label:"Fedi",              url:"https://www.fedi.xyz",          img:"assets/apps/fedi.png", federated:true,
+   custodial:false, recovery:"Fedimint-basiert (Community-/federated Custody). Persönliches 12-Wörter-Backup (nur von Fedi erzeugt, kein BIP39/BIP85); zusätzlich Federation-Einladungen/Zugangsdaten und ggf. Recovery-Keys sichern.", recoveryEn:"Fedimint-based (community/federated custody). Personal 12-word backup (Fedi-generated only, not BIP39/BIP85); also back up federation invites/credentials and any recovery keys."},
   {label:"Primal",            url:"https://primal.net",            img:"assets/apps/primal.png",
-   custodial:true, recovery:"Nostr-Client mit custodialem Lightning-Wallet. Recovery über Nostr-Schlüssel (nsec) + Account-Login. Primal-Wallet-Guthaben nicht unabhängig wiederherstellbar.", recoveryEn:"Nostr client with custodial Lightning wallet. Recovery via Nostr key (nsec) + account login. Primal wallet balance cannot be recovered independently."},
-   {label:"Coinsnap POS",      url:"https://coinsnap.io",           img:"assets/apps/coinsnap.png",
-    seed:true, recovery:"Self-custodial. Wallet per 12/24-Wort-Recovery-Phrase wiederherstellbar. Coinsnap hält keine Funds. Web-POS/Plugins: Recovery läuft über die konfigurierte Ziel-Wallet.", recoveryEn:"Self-custodial. Wallet restorable with 12/24-word recovery phrase. Coinsnap does not hold funds. Web POS/plugins: recovery via the configured destination wallet."},
-   {label:"Andere",            url:""}
+   seed:true, words:12, bip85:false, recovery:"Self-custodial Spark-Wallet (früheres custodiales Wallet eingestellt). 12-Wort-Spark-Recovery-Phrase (nicht generisch BIP39/BIP85); für Nostr zusätzlich den nsec sichern.", recoveryEn:"Self-custodial Spark wallet (former custodial wallet discontinued). 12-word Spark recovery phrase (not generic BIP39/BIP85); also back up the Nostr nsec."},
+  {label:"Coinsnap POS",      url:"https://coinsnap.io",           img:"assets/apps/coinsnap.png",
+   seed:true, words:12, bip85:false, recovery:"Self-custodial. Wallet per 12-Wort-Recovery-Phrase (plus optionalem Cloud-Backup) wiederherstellbar; Spark-Unterstützung, Recovery nicht generisch BIP39/BIP85. Coinsnap hält keine Funds. Web-POS/Plugins: Recovery läuft über die konfigurierte Ziel-Wallet.", recoveryEn:"Self-custodial. Wallet restorable with a 12-word recovery phrase (plus optional cloud backup); Spark support, recovery not generic BIP39/BIP85. Coinsnap holds no funds. Web POS/plugins: recovery uses the configured destination wallet."},
+  {label:"Andere",            url:""}
 ];
 function recoveryText(o, key){
   if(!o) return '';
   var k=key||'recovery';
   return LANG==='de' ? (o[k]||'') : (o[k+'En']||o[k]||'');
 }
+function findExchange(label){ for(var i=0;i<EXCHANGES.length;i++){ var ex=EXCHANGES[i]; if(ex.label===label || (ex.aliases||[]).indexOf(label)>=0) return ex; } return null; }
 function getSwWallet(label){ for(var i=0;i<SOFTWARE_WALLETS.length;i++){ if(SOFTWARE_WALLETS[i].label===label) return SOFTWARE_WALLETS[i]; } return null; }
+function swRecovery(sw){ return (sw && LANG==='en' && sw.recoveryEn) ? sw.recoveryEn : (sw && sw.recovery) || ''; }
+function swRecoveryNC(sw){ return (sw && LANG==='en' && sw.recoveryNCEn) ? sw.recoveryNCEn : (sw && sw.recoveryNC) || ''; }
+function exRecovery(ex){ return (ex && LANG==='en' && ex.recoveryEn) ? ex.recoveryEn : (ex && ex.recovery) || ''; }
+function exServiceNote(ex){ return (ex && LANG==='en' && ex.serviceNoteEn) ? ex.serviceNoteEn : (ex && ex.serviceNote) || ''; }
+function optLabel(v){
+  if(v==='Andere') return i18n('Andere','Other');
+  if(v==='Bittrex' || v==='Bittrex (geschlossen)') return i18n('Bittrex (geschlossen)','Bittrex (closed)');
+  if(v==='Huobi' || v==='HTX (ehemals Huobi)') return i18n('HTX (ehemals Huobi)','HTX (formerly Huobi)');
+  return v;
+}
 var PASSWORD_MANAGERS = [
   {label:"1Password",   url:"https://1password.com"},
   {label:"Bitwarden",   url:"https://bitwarden.com", img:"assets/apps/bitwarden.png"},
@@ -2068,7 +2101,7 @@ var ADDR_TYPES = ["Native SegWit (bc1q…)","Taproot (bc1p…)","Nested SegWit (
 var ADDR_DEFAULT = "Native SegWit (bc1q…)";
 
 // RITREK App (PSBT-Koordination).
-var RITREK_WEBSITE  = "https://ritrek.app";            // [RITREK_WEBSITE]
+var RITREK_WEBSITE  = "https://ritrek.com";            // [RITREK_WEBSITE]
 var RITREK_LOGO_URL = "assets/apps/ritrek.webp";       // [RITREK_LOGO_URL]
 // Timelock Recovery.
 var TIMELOCK_WEBSITE  = "https://timelockrecovery.com/";
@@ -2157,6 +2190,7 @@ function ensureArrayLen(arr, len, fill) {
  return arr;
 }
 function isValidFingerprint(v){ return /^[0-9A-Fa-f]{8}$/.test((v || '').trim()); }
+function validFingerprint(v){ return isValidFingerprint(v) ? String(v).trim().toUpperCase() : ''; }
 function syncSwKind(kind, len) {
  state.sw[kind + 'Models'] = ensureArrayLen(state.sw[kind + 'Models'], len, '');
  state.sw[kind + 'ModelsCustom'] = ensureArrayLen(state.sw[kind + 'ModelsCustom'], len, '');
@@ -2174,8 +2208,8 @@ function swMeta(kind, i) {
  recoveryType: (state.sw[kind + 'RecoveryType'] || [])[i] || '',
  recoveryValue: (state.sw[kind + 'RecoveryValue'] || [])[i] || '',
  b85: !!((state.sw[kind + 'B85'] || [])[i]),
- seed: (state.sw[kind + 'Seed'] || [])[i] || '',
- idx: (state.sw[kind + 'Idx'] || [])[i] || '',
+ seed: (state.sw[kind + 'Seed'] || [])[i] ?? '',
+ idx: (state.sw[kind + 'Idx'] || [])[i] ?? '',
  words: (state.sw[kind + 'Words'] || [])[i] || 12
  };
 }
@@ -2235,7 +2269,7 @@ function softwareWalletLabels(){ var o=[]; var h=hotWalletList(); for(var i=0;i<
 function deviceLabels(){ var o=[]; for(var d=0;d<state.devices.length;d++) o.push(deviceLabel(d)); return o; }
 function exchangeLabels(){ var o=[]; for(var i=0;i<state.ex.count;i++){ o.push(Lf('pdfExLabel',exDisplayName(i),i)); } return o; }
 function ogOpts(label,arr,sel){ if(!arr.length) return ""; var h='<optgroup label="'+esc(label)+'">'; for(var i=0;i<arr.length;i++){ h+='<option value="'+esc(arr[i])+'"'+(arr[i]===sel?" selected":"")+'>'+esc(arr[i])+'</option>'; } return h+'</optgroup>'; }
-function timelockSourceOpts(sel){ return ogOpts(L('pdfTlGroupSeeds'), seedStructures(), sel) + ogOpts(L('pdfTlGroupMultisig'), multisigLabels(), sel); }
+function timelockSourceOpts(sel){ return ogOpts(L('pdfTlGroupSeeds'), seedStructures(), sel) + ogOpts(L('pdfTlGroupSW'), softwareWalletLabels(), sel) + ogOpts(L('pdfTlGroupMultisig'), multisigLabels(), sel); }
 function timelockDestOpts(sel){ return ogOpts(L('pdfTlGroupSeeds'), seedStructures(), sel) + ogOpts(L('pdfTlGroupSW'), softwareWalletLabels(), sel) + ogOpts(L('pdfTlGroupHW'), deviceLabels(), sel) + ogOpts(L('pdfTlGroupMultisig'), multisigLabels(), sel) + ogOpts(L('pdfTlGroupEx'), exchangeLabels(), sel); }
 // Escapes text for HTML. Existing HTML entities (e.g. &szlig; &uuml; &#8211;) are kept so that texts from
 // the language tables are not escaped twice and shown as "Rei&szlig;festes". A lone & (e.g. "AT&T") is still escaped.
@@ -2264,7 +2298,7 @@ function usedScExcept(seedIdx){ var u={}; for(var i=0;i<state.seeds.length;i++){
 function scOptionsFor(seedIdx,curVal,deviceOnly){ var used=usedScExcept(seedIdx),pairs=allScPairs(),h=""; for(var i=0;i<pairs.length;i++){ var p=pairs[i]; if(deviceOnly!=null && parseInt(p.v.split("-")[0])!==deviceOnly) continue; if(used[p.v] && p.v!==curVal) continue; h+='<option value="'+p.v+'"'+(p.v===curVal?" selected":"")+'>'+esc(p.l)+'</option>'; } return h; }
 
 
-var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v41';
+var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v47';
 var OFFLINE_FONT_CSS_URL = 'fonts/fonts.css';
 function collectOfflineAssetUrls(){
  var seen = {};
@@ -2278,6 +2312,8 @@ function collectOfflineAssetUrls(){
  add('./index.html');
  add('./diagram.js');
  add('./diagram.css');
+ add('./assets/compact-plan.js');
+ add('./assets/compact-plan.css');
  add('./sw.js');
  add('./site.webmanifest');
  add('assets/clavastack-logo.png');
@@ -2384,7 +2420,7 @@ function refreshOfflineHeaderStatus(){
   }).catch(function(){ return setAvailable(); });
 }
 function registerOfflineSupport(){ if(window.IS_NATIVE) return; if(!('serviceWorker' in navigator)){ refreshOfflineHeaderStatus(); return; } window.addEventListener('online', refreshOfflineHeaderStatus); window.addEventListener('offline', refreshOfflineHeaderStatus); window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').then(function(){ return primeOfflineCache(); }).then(function(){ showToast(L('offlineReadyToast')); }).catch(function(){}); refreshOfflineHeaderStatus(); }); }
-function prepareOfflineNow(){ if(!('serviceWorker' in navigator) || !('caches' in window)){ showToast(L('offlinePreloadUnsupported'), 'err'); return; } showToast(L('offlinePreloadStart')); primeOfflineCache().then(function(){ refreshOfflineHeaderStatus(); showToast(L('offlinePreloadDone')); }).catch(function(){ refreshOfflineHeaderStatus(); showToast(L('offlinePreloadDone')); }); }
+function prepareOfflineNow(){ if(!('serviceWorker' in navigator) || !('caches' in window)){ showToast(L('offlinePreloadUnsupported'), 'err'); return; } showToast(L('offlinePreloadStart')); primeOfflineCache().then(function(){ refreshOfflineHeaderStatus(); showToast(L('offlinePreloadDone')); }).catch(function(){ refreshOfflineHeaderStatus(); showToast(L('offlinePreloadFailed'), 'err'); }); }
 function waitForPdfImages(root){
   var imgs = root.querySelectorAll('img');
   var pending = [];
@@ -2909,34 +2945,71 @@ function toggleDevSd(i,d){ var op=devOpt(state.seeds[i],d); op.sdCard=!op.sdCard
 function setDevSc(i,d,v){ devOpt(state.seeds[i],d).sc=v; }
 function setSeedPassphrases(i,n){ var s=state.seeds[i]; s.passphrases=n; while(s.pp.length<n){ s.pp.push(newWallet()); } s.pp.length=n; render(); }
 
-function bip85Block(kind,i,skipWords){
-  var b85 = state.sw[kind+"B85"]||[]; var seedA=state.sw[kind+"Seed"]||[]; var idxA=state.sw[kind+"Idx"]||[]; var wordsA=state.sw[kind+"Words"]||[];
+function swWords(catalog){
+  if(catalog && Array.isArray(catalog.words) && catalog.words.length) return catalog.words;
+  if(catalog && typeof catalog.words === 'number') return [catalog.words];
+  return [12,24];
+}
+function swCanBip85(catalog){ return !!(catalog && catalog.seed && catalog.bip85 !== false); }
+function swWordsChips(kind,i,catalog,style){
+  var allowed=swWords(catalog), cur=Number(swMeta(kind,i).words)||12, h='';
+  if(allowed.length<=1) return '<p class="mini-note" style="'+(style||'')+'">'+esc(Lf('swWordsCount',allowed[0]||12))+'</p>';
+  h+='<div class="form-group" style="'+(style||'')+'"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
+  for(var n=0;n<allowed.length;n++){ var w=allowed[n]; h+='<span class="chip '+(cur===w?"selected":"")+'" onclick="setSwWords(\''+kind+'\','+i+','+w+')">'+w+'</span>'; }
+  return h+'</div></div>';
+}
+function bip85Block(kind,i,skipWords,catalog){
+  var b85 = state.sw[kind+"B85"]||[]; var seedA=state.sw[kind+"Seed"]||[]; var idxA=state.sw[kind+"Idx"]||[];
   var on = !!b85[i];
   var h='<label class="chk-row" style="margin-left:4px;"><input type="checkbox" '+(on?"checked":"")+' onchange="toggleSwB85(\''+kind+'\','+i+')"> '+L('bip85Derived')+'</label>';
   if(on){
     h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('bip85FromSeed')+'</label>'
       +'<select class="form-control" onchange="setSwB85Seed(\''+kind+'\','+i+',this.value)"><option value="">'+L('pleaseSelectSmall')+'</option>'+seedOpts(seedA[i])+'</select></div>';
     h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('bip85Index')+'</label>'
-      +'<input class="form-control" type="text" value="'+esc(idxA[i]||"")+'" placeholder="e.g. 0" oninput="setSwB85Idx(\''+kind+'\','+i+',this.value)"></div>';
-    if(!skipWords){
-      h+='<div class="form-group" style="margin-left:28px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('swWordsQ')+'</label><div class="chip-group">'
-        +'<span class="chip '+(Number(wordsA[i])===12?"selected":"")+'" onclick="setSwWords(\''+kind+'\','+i+',12)">12</span>'
-        +'<span class="chip '+(Number(wordsA[i])===24?"selected":"")+'" onclick="setSwWords(\''+kind+'\','+i+',24)">24</span>'
-        +'</div></div>';
+      +'<input class="form-control" type="text" value="'+esc(idxA[i]??"")+'" placeholder="e.g. 0" oninput="setSwB85Idx(\''+kind+'\','+i+',this.value)"></div>';
+    if(!skipWords) h+=swWordsChips(kind,i,catalog,'margin-left:28px;');
+  }
+  return h;
+}
+function swEntry(kind,i,catalog,meta){
+  var h='', name=catalog?catalog.label:'';
+  if(catalog && catalog.dualMode){
+    var modes=(catalog.recoveryTypes&&catalog.recoveryTypes.length)?catalog.recoveryTypes:['email','phone'];
+    h+='<div class="sub-block">';
+    h+='<label class="form-label">'+esc(name)+' '+(LANG==='de'?'Modus':'mode')+'</label>';
+    h+='<div class="chip-group">';
+    h+='<span class="chip '+(meta.mode==="custodial"?"selected":"")+'" onclick="setSwMode(\''+kind+'\','+i+',\'custodial\')">Custodial</span>';
+    h+='<span class="chip '+(meta.mode==="noncustodial"?"selected":"")+'" onclick="setSwMode(\''+kind+'\','+i+',\'noncustodial\')">Non-Custodial</span>';
+    h+='</div>';
+    if(meta.mode==="custodial"){
+      h+='<p class="mini-note">'+(LANG==='de' ? 'Im Custodial-Modus kannst du hier die Recovery-E-Mail-Adresse bzw. Telefonnummer hinterlegen.' : 'In custodial mode, enter the recovery email address or phone number here.')+'</p>';
+      h+='<div class="chip-group" style="margin-top:8px;">';
+      for(var m=0;m<modes.length;m++){
+        var rt=modes[m], rl=rt==='phone'?(LANG==='de'?'Telefonnummer':'Phone number'):(LANG==='de'?'E-Mail':'Email');
+        h+='<span class="chip '+(meta.recoveryType===rt?"selected":"")+'" onclick="setSwRecoveryType(\''+kind+'\','+i+',\''+rt+'\')">'+rl+'</span>';
+      }
+      h+='</div>';
+      h+='<div class="form-group" style="margin-top:8px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+(LANG==='de'?'E-Mail-Adresse oder Telefonnummer':'Email address or phone number')+'</label>'
+        +'<input class="form-control" type="text" value="'+esc(meta.recoveryValue||"")+'" placeholder="'+(LANG==='de' ? 'z. B. name@domain.de oder +49...' : 'e.g. name@domain.com or +49...')+'" oninput="setSwRecoveryValue(\''+kind+'\','+i+',this.value)"></div>';
+    } else if(meta.mode==="noncustodial"){
+      h+='<p class="mini-note">'+esc(swRecoveryNC(catalog) || (LANG==='de' ? 'Non-Custodial: Wiederherstellung über die Recovery-Phrase.' : 'Non-custodial: recover via the recovery phrase.'))+'</p>';
+      if(swCanBip85(catalog)) h+=bip85Block(kind,i,true,catalog);
+      h+=swWordsChips(kind,i,catalog,'margin-top:8px;');
+    } else {
+      h+='<p class="mini-note">'+(LANG==='de' ? 'Bitte Custodial oder Non-Custodial wählen.' : 'Please choose custodial or non-custodial.')+'</p>';
     }
+    h+='</div>';
+  } else {
+    if(catalog && catalog.federated) h+='<p class="mini-note">'+esc(swRecovery(catalog))+'</p>';
+    else if(catalog && catalog.custodial) h+='<p class="mini-note">'+L('custodialNote')+'</p>';
+    else if(catalog && catalog.noSeed) h+='<p class="mini-note" style="color:#f5b41e;">'+L('noSeedNote')+esc(swRecovery(catalog))+'</p>';
+    if(state.bip85 && swCanBip85(catalog)) h+=bip85Block(kind,i,false,catalog);
   }
   return h;
 }
 
 function renderSw(){
   var h='<div class="section-card"><div class="section-card-body">';
-  var blinkModeLabel = LANG==='de' ? 'Blink-Modus' : 'Blink mode';
-  var custodialMode = LANG==='de' ? 'Custodial' : 'Custodial';
-  var nonCustodialMode = LANG==='de' ? 'Non-Custodial' : 'Non-Custodial';
-  var chooseModeNote = LANG==='de' ? 'Bitte Custodial oder Non-Custodial wählen.' : 'Please choose custodial or non-custodial.';
-  var emailLabel = LANG==='de' ? 'E-Mail' : 'Email';
-  var phoneLabel = LANG==='de' ? 'Telefonnummer' : 'Phone number';
-  var recoveryValueLabel = LANG==='de' ? 'E-Mail-Adresse oder Telefonnummer' : 'Email address or phone number';
   h+='<div class="wizard-question">'+L('swQ')+'</div>';
   h+='<p class="wizard-hint">'+L('swHint')+(state.bip85?L('swBip85Hint'):'')+'</p>';
   h+='<label class="form-label">'+L('swPcCount')+'</label>'+pills(state.sw.pc,0,5,"setSwPc(");
@@ -2950,35 +3023,7 @@ function renderSw(){
         +'<input class="form-control" type="text" value="'+esc(state.sw.pcModelsCustom[i]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setSwPcModelCustom('+i+',this.value)"></div>';
     }
     if(_swpc && _swpc.img){ h+='<div class="wizard-device-preview"><img src="'+_swpc.img+'" alt="'+esc(_swpc.label)+'" style="height:48px;"></div>'; }
-    if(_swpc && _swpc.dualMode){
-      h+='<div class="sub-block">';
-      h+='<label class="form-label">'+blinkModeLabel+'</label>';
-      h+='<div class="chip-group">';
-      h+='<span class="chip '+(meta.mode==="custodial"?"selected":"")+'" onclick="setSwMode(\'pc\','+i+',\'custodial\')">'+custodialMode+'</span>';
-      h+='<span class="chip '+(meta.mode==="noncustodial"?"selected":"")+'" onclick="setSwMode(\'pc\','+i+',\'noncustodial\')">'+nonCustodialMode+'</span>';
-      h+='</div>';
-      if(meta.mode==="custodial"){
-        h+='<p class="mini-note">'+(LANG==='de' ? 'Bei Blink im Custodial-Modus kannst du hier die Recovery-E-Mail-Adresse oder Telefonnummer hinterlegen.' : 'For Blink in custodial mode, enter the recovery email address or phone number here.')+'</p>';
-        h+='<div class="chip-group" style="margin-top:8px;">';
-        h+='<span class="chip '+(meta.recoveryType==="email"?"selected":"")+'" onclick="setSwRecoveryType(\'pc\','+i+',\'email\')">'+emailLabel+'</span>';
-        h+='<span class="chip '+(meta.recoveryType==="phone"?"selected":"")+'" onclick="setSwRecoveryType(\'pc\','+i+',\'phone\')">'+phoneLabel+'</span>';
-        h+='</div>';
-        h+='<div class="form-group" style="margin-top:8px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+recoveryValueLabel+'</label>'
-          +'<input class="form-control" type="text" value="'+esc(meta.recoveryValue||"")+'" placeholder="'+(LANG==='de' ? 'z. B. name@domain.de oder +49...' : 'e.g. name@domain.com or +49...')+'" oninput="setSwRecoveryValue(\'pc\','+i+',this.value)"></div>';
-      } else if(meta.mode==="noncustodial"){
-        h+='<p class="mini-note">'+esc(recoveryText(_swpc,"recoveryNC") || (LANG==='de' ? 'Non-Custodial: Wiederherstellung über Seedphrase. Falls per BIP85 abgeleitet, hier Quell-Seedphrase und Index notieren.' : 'Non-custodial: recover via seed phrase. If derived with BIP85, note the source seed phrase and index here.'))+'</p>';
-        h+=bip85Block('pc',i,true);
-        h+='<div class="form-group" style="margin-top:8px;"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
-        h+='<span class="chip '+(Number(meta.words)===12?"selected":"")+'" onclick="setSwWords(\'pc\','+i+',12)">12</span>';
-        h+='<span class="chip '+(Number(meta.words)===24?"selected":"")+'" onclick="setSwWords(\'pc\','+i+',24)">24</span>';
-        h+='</div></div>';
-      } else {
-        h+='<p class="mini-note">'+chooseModeNote+'</p>';
-      }
-    } else {
-      if(_swpc && _swpc.custodial) h+='<p class="mini-note">'+L('custodialNote')+'</p>'; else if(_swpc && _swpc.noSeed) h+='<p class="mini-note" style="color:#f5b41e;">'+L('noSeedNote')+esc(recoveryText(_swpc))+'</p>';
-      if(state.bip85 && _swpc && _swpc.seed) h+=bip85Block('pc',i);
-    }
+    h+=swEntry('pc',i,_swpc,meta);
   }
   h+='<label class="form-label" style="margin-top:14px;">'+L('swPhoneCount')+'</label>'+pills(state.sw.phone,0,5,"setSwPhone(");
   for(var j=0;j<state.sw.phone;j++){
@@ -2991,53 +3036,42 @@ function renderSw(){
         +'<input class="form-control" type="text" value="'+esc(state.sw.phoneModelsCustom[j]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setSwPhoneModelCustom('+j+',this.value)"></div>';
     }
     if(_swph && _swph.img){ h+='<div class="wizard-device-preview"><img src="'+_swph.img+'" alt="'+esc(_swph.label)+'" style="height:48px;"></div>'; }
-    if(_swph && _swph.dualMode){
-      h+='<div class="sub-block">';
-      h+='<label class="form-label">'+blinkModeLabel+'</label>';
-      h+='<div class="chip-group">';
-      h+='<span class="chip '+(meta2.mode==="custodial"?"selected":"")+'" onclick="setSwMode(\'phone\','+j+',\'custodial\')">'+custodialMode+'</span>';
-      h+='<span class="chip '+(meta2.mode==="noncustodial"?"selected":"")+'" onclick="setSwMode(\'phone\','+j+',\'noncustodial\')">'+nonCustodialMode+'</span>';
-      h+='</div>';
-      if(meta2.mode==="custodial"){
-        h+='<p class="mini-note">'+(LANG==='de' ? 'Bei Blink im Custodial-Modus kannst du hier die Recovery-E-Mail-Adresse oder Telefonnummer hinterlegen.' : 'For Blink in custodial mode, enter the recovery email address or phone number here.')+'</p>';
-        h+='<div class="chip-group" style="margin-top:8px;">';
-        h+='<span class="chip '+(meta2.recoveryType==="email"?"selected":"")+'" onclick="setSwRecoveryType(\'phone\','+j+',\'email\')">'+emailLabel+'</span>';
-        h+='<span class="chip '+(meta2.recoveryType==="phone"?"selected":"")+'" onclick="setSwRecoveryType(\'phone\','+j+',\'phone\')">'+phoneLabel+'</span>';
-        h+='</div>';
-        h+='<div class="form-group" style="margin-top:8px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+recoveryValueLabel+'</label>'
-          +'<input class="form-control" type="text" value="'+esc(meta2.recoveryValue||"")+'" placeholder="'+(LANG==='de' ? 'z. B. name@domain.de oder +49...' : 'e.g. name@domain.com or +49...')+'" oninput="setSwRecoveryValue(\'phone\','+j+',this.value)"></div>';
-      } else if(meta2.mode==="noncustodial"){
-        h+='<p class="mini-note">'+esc(recoveryText(_swph,"recoveryNC") || (LANG==='de' ? 'Non-Custodial: Wiederherstellung über Seedphrase. Falls per BIP85 abgeleitet, hier Quell-Seedphrase und Index notieren.' : 'Non-custodial: recover via seed phrase. If derived with BIP85, note the source seed phrase and index here.'))+'</p>';
-        h+=bip85Block('phone',j,true);
-        h+='<div class="form-group" style="margin-top:8px;"><label class="form-label">'+L('swWordsQ')+'</label><div class="chip-group">';
-        h+='<span class="chip '+(Number(meta2.words)===12?"selected":"")+'" onclick="setSwWords(\'phone\','+j+',12)">12</span>';
-        h+='<span class="chip '+(Number(meta2.words)===24?"selected":"")+'" onclick="setSwWords(\'phone\','+j+',24)">24</span>';
-        h+='</div></div>';
-      } else {
-        h+='<p class="mini-note">'+chooseModeNote+'</p>';
-      }
-    } else {
-      if(_swph && _swph.custodial) h+='<p class="mini-note">'+L('custodialNote')+'</p>'; else if(_swph && _swph.noSeed) h+='<p class="mini-note" style="color:#f5b41e;">'+L('noSeedNote')+esc(recoveryText(_swph))+'</p>';
-      if(state.bip85 && _swph && _swph.seed) h+=bip85Block('phone',j);
-    }
+    h+=swEntry('phone',j,_swph,meta2);
   }
   h+=nav();
   h+='</div></div>';
   return h;
 }
+function swCount(k){ return k==="pc"?state.sw.pc:state.sw.phone; }
+function resetSwEntry(k,i){
+  syncSwKind(k,swCount(k));
+  state.sw[k+"Mode"][i]=""; state.sw[k+"RecoveryType"][i]=""; state.sw[k+"RecoveryValue"][i]="";
+  state.sw[k+"B85"][i]=false; state.sw[k+"Seed"][i]=""; state.sw[k+"Idx"][i]=""; state.sw[k+"Words"][i]=12;
+}
 function setSwPc(n){ state.sw.pc=n; syncSwKind("pc",n); render(); }
 function setSwPhone(n){ state.sw.phone=n; syncSwKind("phone",n); render(); }
-function setSwPcModel(i,v){ state.sw.pcModels[i]=v; render(); }
+function setSwPcModel(i,v){ if(state.sw.pcModels[i]!==v) resetSwEntry("pc",i); state.sw.pcModels[i]=v; render(); }
 function setSwPcModelCustom(i,v){ state.sw.pcModelsCustom[i]=v; }
-function setSwPhoneModel(i,v){ state.sw.phoneModels[i]=v; render(); }
+function setSwPhoneModel(i,v){ if(state.sw.phoneModels[i]!==v) resetSwEntry("phone",i); state.sw.phoneModels[i]=v; render(); }
 function setSwPhoneModelCustom(i,v){ state.sw.phoneModelsCustom[i]=v; }
-function setSwMode(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"Mode"][i]=v; render(); }
-function setSwWords(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"Words"][i]=parseInt(v,10)||12; render(); }
-function setSwRecoveryType(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"RecoveryType"][i]=v; render(); }
-function setSwRecoveryValue(k,i,v){ syncSwKind(k,k==="pc"?state.sw.pc:state.sw.phone); state.sw[k+"RecoveryValue"][i]=v; }
-function toggleSwB85(k,i){ var a=state.sw[k+"B85"]; a[i]=!a[i]; render(); }
-function setSwB85Seed(k,i,v){ state.sw[k+"Seed"][i]=v; }
-function setSwB85Idx(k,i,v){ state.sw[k+"Idx"][i]=v; }
+function setSwMode(k,i,v){
+  syncSwKind(k,swCount(k));
+  if(state.sw[k+"Mode"][i]!==v){
+    resetSwEntry(k,i);
+    state.sw[k+"Mode"][i]=v;
+    if(v==="custodial"){
+      var cat=getSwWallet((state.sw[k+"Models"]||[])[i]||"");
+      state.sw[k+"RecoveryType"][i]=(cat && cat.recoveryTypes && cat.recoveryTypes.length) ? cat.recoveryTypes[0] : "email";
+    }
+  }
+  render();
+}
+function setSwWords(k,i,v){ syncSwKind(k,swCount(k)); state.sw[k+"Words"][i]=parseInt(v,10)||12; render(); }
+function setSwRecoveryType(k,i,v){ syncSwKind(k,swCount(k)); state.sw[k+"RecoveryType"][i]=v; render(); }
+function setSwRecoveryValue(k,i,v){ syncSwKind(k,swCount(k)); state.sw[k+"RecoveryValue"][i]=v; }
+function toggleSwB85(k,i){ syncSwKind(k,swCount(k)); var a=state.sw[k+"B85"]; a[i]=!a[i]; render(); }
+function setSwB85Seed(k,i,v){ syncSwKind(k,swCount(k)); state.sw[k+"Seed"][i]=v; }
+function setSwB85Idx(k,i,v){ syncSwKind(k,swCount(k)); state.sw[k+"Idx"][i]=v; }
 function renderEx(){
   var h='<div class="section-card"><div class="section-card-body">';
   h+='<div class="wizard-question">'+L('exQ')+'</div>';
@@ -3046,16 +3080,20 @@ function renderEx(){
   for(var i=0;i<state.ex.count;i++){
     h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+Lf('exService',i+1)+'</label>'
       +'<select class="form-control" onchange="setExName('+i+',this.value)"><option value="">'+L('pleaseSelectSmall')+'</option>';
-    for(var e=0;e<EXCHANGES.length;e++){ var l=EXCHANGES[e].label; h+='<option value="'+esc(l)+'"'+(l===(state.ex.names[i]||"")?" selected":"")+'>'+esc(l)+'</option>'; }
+    for(var e=0;e<EXCHANGES.length;e++){
+      var l=EXCHANGES[e].label, curName=state.ex.names[i]||"";
+      var isSel=l===curName || (EXCHANGES[e].aliases||[]).indexOf(curName)>=0;
+      h+='<option value="'+esc(l)+'"'+(isSel?" selected":"")+'>'+esc(optLabel(l))+'</option>';
+    }
     h+='</select></div>';
     if((state.ex.names[i]||"")==="Andere"){
       h+='<div class="form-group"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('customNameLabel')+'</label>'
         +'<input class="form-control" type="text" value="'+esc((state.ex.namesCustom||[])[i]||"")+'" placeholder="'+L('customNamePh')+'" oninput="setExNameCustom('+i+',this.value)"></div>';
     }
-    var exo=null; for(var z=0;z<EXCHANGES.length;z++){ if(EXCHANGES[z].label===(state.ex.names[i]||"")) exo=EXCHANGES[z]; }
+    var exo=findExchange(state.ex.names[i]||"");
     if(exo){
-      if(exo.img){ h+='<div class="wizard-device-preview"><img src="'+exo.img+'" alt="'+esc(exo.label)+'" style="height:48px;"></div>'; }
-      if(exo.custodial) h+='<p class="mini-note">'+L('exCustodialNote')+'</p>'; else if(exo.hasSeed) h+='<p class="mini-note">'+L('exSelfCustodyNote')+'</p>';
+      if(exo.img){ h+='<div class="wizard-device-preview"><img src="'+exo.img+'" alt="'+esc(optLabel(exo.label))+'" style="height:48px;"></div>'; }
+      if(exo.custodial) h+='<p class="mini-note">'+L('exCustodialNote')+'</p>'; else if(exo.hasSeed) h+='<p class="mini-note">'+L('exSelfCustodyNote')+'</p>'; else if(exo.serviceNote) h+='<p class="mini-note">'+esc(exServiceNote(exo))+'</p>';
     }
     if(state.ex.names[i]){
       h+='<div class="form-group" style="margin-top:10px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('twofaMethodsLabel')+'</label>';
@@ -3088,7 +3126,7 @@ function renderEx(){
 function setExCount(n){ state.ex.count=n; state.ex.names.length=n; state.ex.namesCustom=ensureArrayLen(state.ex.namesCustom,n,''); if(state.ex.twofa)state.ex.twofa.length=n; if(state.ex.twofaHwModel)state.ex.twofaHwModel.length=n; if(state.ex.twofaSmsNumber)state.ex.twofaSmsNumber.length=n; if(state.ex.twofaEmailAddr)state.ex.twofaEmailAddr.length=n; render(); }
 function setExName(i,v){ state.ex.names[i]=v; render(); }
 function setExNameCustom(i,v){ if(!state.ex.namesCustom)state.ex.namesCustom=[]; state.ex.namesCustom[i]=v; }
-function exDisplayName(i){ var nm=state.ex.names[i]; var custom=(state.ex.namesCustom||[])[i]; return (nm==="Andere" && custom) ? custom : nm; }
+function exDisplayName(i){ var nm=state.ex.names[i]; var custom=(state.ex.namesCustom||[])[i]; return (nm==="Andere" && custom) ? custom : optLabel(nm); }
 function toggleExTwofa(i,key){
   if(!state.ex.twofa)state.ex.twofa=[];
   if(!state.ex.twofa[i])state.ex.twofa[i]=[];
@@ -3281,7 +3319,6 @@ function renderMs(i){
   h+='</div>';
   var own=ms.seeds.length+ms.hot.length;
   var maxC=Math.max(0, ms.n-own);
-  if(ms.cosigners.length>maxC){ ms.cosigners.length=maxC; }
   h+='<div class="sub-block"><label class="form-label">'+L('cosigners')+'</label>';
   h+='<p class="mini-note">'+Lf('cosignerNote',ms.m,ms.n,own,maxC)+'</p>';
   h+='<div class="count-pills">';
@@ -3322,11 +3359,11 @@ function numOpts(a,b,sel){ var h=""; for(var v=a;v<=b;v++){ h+='<option value="'
 function setMsCount(n){ while(state.multisigs.length<n)state.multisigs.push(newMultisig()); while(state.multisigs.length>n)state.multisigs.pop(); render(); }
 function addMs(){ if(state.multisigs.length<3){ state.multisigs.push(newMultisig()); render(); } }
 function setMsName(i,v){ state.multisigs[i].name=v; }
-function setMsM(i,v){ state.multisigs[i].m=parseInt(v)||1; render(); }
-function setMsN(i,v){ state.multisigs[i].n=parseInt(v)||1; render(); }
-function toggleMsSeed(i,s){ var a=state.multisigs[i].seeds; var k=a.indexOf(s); if(k>=0)a.splice(k,1); else a.push(s); render(); }
+function setMsM(i,v){ var ms=state.multisigs[i]; ms.m=Math.max(1,Math.min(parseInt(v)||1, ms.n||1)); render(); }
+function setMsN(i,v){ var ms=state.multisigs[i]; ms.n=Math.max(1,parseInt(v)||1); if(ms.m>ms.n) ms.m=ms.n; render(); }
+function toggleMsSeed(i,s){ var ms=state.multisigs[i]; var a=ms.seeds; var k=a.indexOf(s); if(k>=0) a.splice(k,1); else if(a.length+ms.hot.length < ms.n) a.push(s); render(); }
 function toggleMsExp(i){ state.multisigs[i].exp=!state.multisigs[i].exp; render(); }
-function toggleMsHot(i,id){ var a=state.multisigs[i].hot; var k=a.indexOf(id); if(k>=0)a.splice(k,1); else a.push(id); render(); }
+function toggleMsHot(i,id){ var ms=state.multisigs[i]; var a=ms.hot; var k=a.indexOf(id); if(k>=0) a.splice(k,1); else if(ms.seeds.length+a.length < ms.n) a.push(id); render(); }
 function setMsCustom(i,v){ state.multisigs[i].custom=v; }
 function setMsCosignerCount(i,n){ var a=state.multisigs[i].cosigners; while(a.length<n)a.push({name:"",xpub:"",descriptorStored:false,descriptorLocation:"",lastChecked:""}); while(a.length>n)a.pop(); render(); }
 function setMsCosignerName(i,ci,v){ state.multisigs[i].cosigners[ci].name=v; }
@@ -3702,28 +3739,16 @@ function renderTimelock(){
       h+='<div class="warning-banner warning-yellow" style="margin-top:12px;"><div class="warning-banner-icon">&#128274;</div><div class="warning-banner-text">'+L('ritrekWarning')+'</div></div>';
     }
     h+='</div>';
-    h+='<div class="sub-block"><label class="form-label">'+L('timelockStoreLabel')+'</label>';
-    h+='<p class="mini-note">'+L('timelockStoreNote')+'</p>';
-    if(state.timelock.ritrek){
-      h+='<label class="chk-row"><input type="checkbox" '+(state.timelock.store.ritrek?"checked":"")+' onchange="toggleTimelockStoreRitrek()"> RITREK App</label>';
-    }
-    h+='<label class="chk-row"><input type="checkbox" '+(state.timelock.store.pwm?"checked":"")+' onchange="toggleTimelockStorePwm()"> '+L('timelockStorePwm')+((state.pwm.use===true&&state.pwm.app)?' ('+esc(pwmDisplayName())+')':'')+'</label>';
-    h+='<div class="form-group" style="margin-top:8px;"><label class="form-label" style="text-transform:none;font-size:0.72rem;">'+L('timelockStoreOther')+'</label>'
-      +'<input class="form-control" type="text" value="'+esc(state.timelock.store.other)+'" placeholder="'+L('timelockStoreOtherPh')+'" oninput="setTimelockStoreOther(this.value)"></div>';
-    h+='</div>';
   }
   h+=nav();
   h+='</div></div>';
   return h;
 }
-function setTimelock(v){ state.timelock.use=v; if(!v){ state.timelock.ritrek=false; state.timelock.store.ritrek=false; } render(); }
-function toggleTimelockRitrek(){ state.timelock.ritrek=!state.timelock.ritrek; if(!state.timelock.ritrek){ state.timelock.store.ritrek=false; } render(); }
+function setTimelock(v){ state.timelock.use=v; if(!v){ state.timelock.ritrek=false; } render(); }
+function toggleTimelockRitrek(){ state.timelock.ritrek=!state.timelock.ritrek; render(); }
 function setTimelockFrom(v){ state.timelock.fromW=v; render(); }
 function setTimelockTo(v){ state.timelock.toW=v; render(); }
 function setTimelockToCustom(v){ state.timelock.toCustom=v; }
-function toggleTimelockStoreRitrek(){ state.timelock.store.ritrek=!state.timelock.store.ritrek; render(); }
-function toggleTimelockStorePwm(){ state.timelock.store.pwm=!state.timelock.store.pwm; render(); }
-function setTimelockStoreOther(v){ state.timelock.store.other=v; }
 
 function renderDig(){
   var h='<div class="section-card"><div class="section-card-body">';
@@ -3773,12 +3798,22 @@ function buildIncompleteItems(){
   }
 
   for(var i=0;i<state.sw.pc;i++){
+    var swcPc=getSwWallet(state.sw.pcModels[i]||'');
     if(!state.sw.pcModels[i]){ add(Lf('incSwNoApp',i+1), 'sw'); }
     else if(state.sw.pcModels[i]==='Andere' && !state.sw.pcModelsCustom[i]){ add(Lf('incSwNoAppCustom',i+1), 'sw'); }
+    else {
+      if(swcPc && swcPc.dualMode && !swMeta('pc',i).mode) add(tr('Computer-Wallet '+(i+1)+': Custodial oder Non-Custodial wählen','Computer wallet '+(i+1)+': choose custodial or non-custodial'), 'sw');
+      if(state.bip85 && swCanBip85(swcPc) && swMeta('pc',i).b85 && (String(swMeta('pc',i).seed)==='' || String(swMeta('pc',i).idx)==='')) add(tr('Computer-Wallet '+(i+1)+': BIP85-Quell-Seed und Index wählen','Computer wallet '+(i+1)+': choose BIP85 source seed and index'), 'sw');
+    }
   }
   for(var j=0;j<state.sw.phone;j++){
+    var swcPh=getSwWallet(state.sw.phoneModels[j]||'');
     if(!state.sw.phoneModels[j]){ add(Lf('incSwPhoneNoApp',j+1), 'sw'); }
     else if(state.sw.phoneModels[j]==='Andere' && !state.sw.phoneModelsCustom[j]){ add(Lf('incSwPhoneNoAppCustom',j+1), 'sw'); }
+    else {
+      if(swcPh && swcPh.dualMode && !swMeta('phone',j).mode) add(tr('Smartphone-Wallet '+(j+1)+': Custodial oder Non-Custodial wählen','Smartphone wallet '+(j+1)+': choose custodial or non-custodial'), 'sw');
+      if(state.bip85 && swCanBip85(swcPh) && swMeta('phone',j).b85 && (String(swMeta('phone',j).seed)==='' || String(swMeta('phone',j).idx)==='')) add(tr('Smartphone-Wallet '+(j+1)+': BIP85-Quell-Seed und Index wählen','Smartphone wallet '+(j+1)+': choose BIP85 source seed and index'), 'sw');
+    }
   }
 
   for(var e=0;e<state.ex.count;e++){
@@ -3794,7 +3829,10 @@ function buildIncompleteItems(){
   for(var mi=0; mi<state.multisigs.length; mi++){
     var ms=state.multisigs[mi]; var msnm=esc(ms.name||('Multisig '+(mi+1)));
     var own=ms.seeds.length+ms.hot.length;
+    if(ms.m > ms.n) add(tr('Multisig '+msnm+': M darf nicht größer als N sein','Multisig '+msnm+': M cannot be greater than N'), 'multisig');
+    if(own > ms.n) add(tr('Multisig '+msnm+': zu viele eigene Schlüssel für N='+ms.n,'Multisig '+msnm+': too many own keys for N='+ms.n), 'multisig');
     if(own+ms.cosigners.length < ms.n){ add(Lf('incMsKeys',msnm,own+ms.cosigners.length,ms.n), 'multisig'); }
+    else if(own+ms.cosigners.length > ms.n){ add(tr('Multisig '+msnm+': zu viele Schlüssel ('+(own+ms.cosigners.length)+') für N='+ms.n,'Multisig '+msnm+': too many keys ('+(own+ms.cosigners.length)+') for N='+ms.n), 'multisig'); }
     for(var cci=0; cci<ms.cosigners.length; cci++){
       if(!ms.cosigners[cci].name){ add(Lf('incMsCosignerNoName',msnm,cci+1), 'multisig'); }
     }
@@ -3804,6 +3842,9 @@ function buildIncompleteItems(){
     if(!state.timelock.fromW){ add(L('incTimelockNoFrom'), 'timelock'); }
     if(!state.timelock.toW){ add(L('incTimelockNoTo'), 'timelock'); }
     else if(state.timelock.toW==='__custom__' && !state.timelock.toCustom){ add(L('incTimelockNoCustom'), 'timelock'); }
+  }
+  if(state.dig.use===true && state.dig.enc===null){
+    add(tr('Digitale Kopie: verschlüsselt oder unverschlüsselt wählen','Digital copy: choose encrypted or unencrypted'), 'dig');
   }
 
   return items;
@@ -3836,7 +3877,7 @@ function renderSummary(){
   h+='<li><span>Liana Wallets</span><span>'+(anyLianaCompanion()?(state.lianaWallets.length+(state.lianaMode?" ("+(state.lianaMode==="multi"?"Multi-Sig":"Single-Sig")+")":"")):L('no'))+'</span></li>';
   h+='</ul>';
   h+=renderIncompleteBlock();
-  h+='<button class="btn btn-pdf" onclick="buildAndPrint()" style="margin-top:28px;">'+L('createPDF')+'</button>';
+  h+='<div class="pdf-actions"><button class="btn btn-pdf" onclick="buildAndPrint()">'+L('createPDF')+'</button>'+compactPdfButton()+'</div>';
   h+='<div class="diagram-entry"><button class="btn btn-subtle" type="button" onclick="openDiagram(\'overview\')">'+(LANG==='de'?'Als Grafik anzeigen':'Show as graphic')+'</button></div>';
   h+=(window.PX?PX.summaryExtras():"");   // app extension point, inactive on the website
   h+=renderPostPdfStorageBlock();
@@ -4203,44 +4244,6 @@ function buildRecommendations() {
 
   // ── Erweiterte Tipps ──────────────────────────────────────────────────
 
-  // A1. Specter DIY Snapcase mit Seed-Speicherung → Upgrade auf Specter Shield Lite (Secure Element)
-  var showsShieldLiteRec = false;
-  for (var i = 0; i < state.devices.length; i++) {
-    if (state.devices[i].model === 'Specter DIY Snapcase') {
-      var dv = state.devices[i];
-      var sd = dv.model && dv.model.indexOf('Specter DIY') >= 0;
-      // Zeige Empfehlung wenn: Seed auf diesem Gerät mit SD-Karte verschlüsselt ODER als Smartcard gespeichert
-      if (dv.companions && dv.companions.length) {
-        showsShieldLiteRec = true;
-        break;
-      }
-      // ODER: Wenn irgendwo im Seed-Speicher dieses Gerät mit SD-Karte oder Smartcard verknüpft ist
-      for (var si = 0; si < state.seeds.length; si++) {
-        var sd2 = state.seeds[si];
-        if (sd2 && sd2.devices && sd2.devices.indexOf(i) >= 0) {
-          var opts = sd2.deviceOpts && sd2.deviceOpts[i];
-          if (opts && (opts.sdCard || opts.withSc)) {
-            showsShieldLiteRec = true;
-            break;
-          }
-        }
-      }
-    }
-    if (showsShieldLiteRec) break;
-  }
-  if (showsShieldLiteRec) {
-    tips.push({
-      title: tr('Upgrade auf Specter Shield Lite: austauschbares Secure Element','Upgrade to Specter Shield Lite: replaceable secure element'),
-      body: tr('Du nutzt einen Specter DIY Snapcase. Ohne Shield speichert das Gerät die Seed-Phrase im internen Flash-Speicher – ohne PIN-Schutz auf Hardware-Ebene. Mit dem Upgrade Kit rüstest du einen Secure Element per Smartcard nach: Die Seed-Phrase wird dann PIN-geschützt auf der Karte gespeichert und ist deutlich sicherer gegen physischen Zugriff.','You use a Specter DIY Snapcase. Without a Shield, the device stores the seed phrase in internal flash memory – without hardware-level PIN protection. With the Upgrade Kit you add a secure element via smartcard: the seed phrase is then stored PIN-protected on the card and is significantly safer against physical access.'),
-      links: [
-        {text: tr('Specter Shield Lite Upgrade Kit','Specter Shield Lite Upgrade Kit'), url: shopUrl('products/specter-shield-lite-upgrade-kit')},
-        {text: tr('Specter Shield Lite','Specter Shield Lite'), url: shopUrl('products/specter-shield-lite')},
-        {text: tr('Specter Shield','Specter Shield'), url: shopUrl('products/specter-shield')}
-      ],
-      advanced: true
-    });
-  }
-
   if (anyBackupType('sd')) {
     tips.push({ title:L('secTitle12'), body:L('secBody12'), links:[
       {text:'Specter Shield Lite', url:shopUrl('products/specter-shield-lite')},
@@ -4391,7 +4394,7 @@ function setMsCompanion(i,v){ ensureMsDb(state.multisigs[i]).companion=v; render
 function toggleMsCompanionPc(i){ var ms=ensureMsDb(state.multisigs[i]); ms.companionPc=!ms.companionPc; render(); }
 function toggleMsDescriptorInPwmDirect(i){ var ms=ensureMsDb(state.multisigs[i]); ms.descriptorInPasswordManager=!ms.descriptorInPasswordManager; render(); }
 function toggleMsDescriptorOnHwDirect(i,deviceId){ var ms=ensureMsDb(state.multisigs[i]); var map=ms.descriptorLoadedOnHardwareWallets; if(!map) map=ms.descriptorLoadedOnHardwareWallets={}; if(map[deviceId]) delete map[deviceId]; else map[String(deviceId)]=true; var a=ms.dbDevices; if(map[deviceId]){ var idx=a.indexOf(deviceId); if(idx<0)a.push(deviceId); } else { var idx2=a.indexOf(deviceId); if(idx2>=0)a.splice(idx2,1); } render(); }
-function handleHwDescriptorClick(i,deviceId,checked){ if(!checked){ var ms=ensureMsDb(state.multisigs[i]); var a=ms.dbDevices; var k=a.indexOf(deviceId); if(k>=0)a.splice(k,1); } render(); }
+function handleHwDescriptorClick(i,deviceId,checked){ var ms=ensureMsDb(state.multisigs[i]); var a=ms.dbDevices; var k=a.indexOf(deviceId); if(checked){ if(k<0) a.push(deviceId); ms.descriptorLoadedOnHardwareWallets[deviceId]=true; } else { if(k>=0) a.splice(k,1); delete ms.descriptorLoadedOnHardwareWallets[deviceId]; } render(); }
 
 // Descriptor-Backup Sektion (UI)
 function descriptorBackupSection(i){
@@ -4557,9 +4560,10 @@ function walletAccountsBlock(title, w, isPp){
     h+='<div style="font-size:8pt;font-weight:700;color:#0C1A27;margin:3pt 0 1pt;">'+L('pdfPpNoted')+'</div>';
     h+=storageChecks();
   }
-  if(w && w.fp){
-    h+='<div class="pdf-field-row" style="align-items:center;"><span class="pdf-field-label">'+L('pdfFingerprintFull')+'</span>&nbsp;<span style="font-size:8.5pt;color:#0C1A27;font-weight:600;">'+esc(w.fp)+'</span>'
-      +fingerprintSquiggleFigure(w.fp,'pdf-bitsquiggle-inline')+'</div>';
+  var fp=validFingerprint(w&&w.fp);
+  if(fp){
+    h+='<div class="pdf-field-row" style="align-items:center;"><span class="pdf-field-label">'+L('pdfFingerprintFull')+'</span>&nbsp;<span style="font-size:8.5pt;color:#0C1A27;font-weight:600;">'+esc(fp)+'</span>'
+      +fingerprintSquiggleFigure(fp,'pdf-bitsquiggle-inline')+'</div>';
   } else {
     h+=eRow(L('pdfFingerprintEmpty'));
   }
@@ -4605,7 +4609,7 @@ function pdfLwPathRows(p){
 // somewhere else in this PDF - otherwise heirs are handed definitions for things
 // (e.g. Multisig) that were never used. These helpers mirror the exact conditions
 // under which each concept is printed elsewhere in buildAndPrint().
-function exchangeAt(i){ var nm=state.ex.names[i]; for(var z=0;z<EXCHANGES.length;z++){ if(EXCHANGES[z].label===nm) return EXCHANGES[z]; } return null; }
+function exchangeAt(i){ return findExchange(state.ex.names[i]); }
 function hasKycFull(){ for(var i=0;i<state.ex.count;i++){ var ex=exchangeAt(i); if(ex && ex.kyc && ex.kycFull) return true; } return false; }
 function hasKycLite(){ for(var i=0;i<state.ex.count;i++){ var ex=exchangeAt(i); if(ex && ex.kyc && !ex.kycFull) return true; } return false; }
 function hasNoKyc(){ for(var i=0;i<state.ex.count;i++){ var ex=exchangeAt(i); if(ex && !ex.kyc) return true; } return false; }
@@ -4630,13 +4634,37 @@ function hasLockIconUsed(){ return state.devices.length>0 || state.ex.count>0 ||
 // scrolled it. The flag is released once the print dialog has actually opened
 // (afterprint) or, as a fallback, after a timeout in case afterprint never fires.
 var pdfBuildInProgress = false;
-function buildAndPrint(){
+function compactPdfButton(){
+  return '<button class="btn btn-ghost compact-action" type="button" onclick="buildAndPrint(\'compact\')">'+L('compactPDF')+'<small>'+L('compactHint')+'</small></button>';
+}
+function buildAndPrint(variant){
   if(stateHasSecret()){ showSecretWarning(); return; }
   if(pdfBuildInProgress) return;
   pdfBuildInProgress = true;
   var releaseGuard = function(){ pdfBuildInProgress = false; };
   window.addEventListener("afterprint", releaseGuard, {once:true});
   setTimeout(releaseGuard, 15000);
+  var compact = variant === 'compact';
+  var pages = document.getElementById('compact-pages');
+  var body = document.getElementById('pdf-body');
+  try {
+    document.getElementById('pdf-document').classList.toggle('compact-print', compact);
+    if(pages) pages.replaceChildren();
+    if(body) body.replaceChildren();
+    if(compact){
+      if(!window.CompactPlan) throw new Error('CompactPlan missing');
+      window.CompactPlan.build(pages);
+    } else {
+      if(body) body.innerHTML = standardPdfHtml();
+    }
+    printPlan(compact ? pages : body, compact);
+  } catch(err) {
+    releaseGuard();
+    if(typeof showToast === 'function') showToast(tr('PDF konnte nicht erstellt werden.','Could not create the PDF.'), 'err');
+    throw err;
+  }
+}
+function standardPdfHtml(){
   var h='';
   // 1. General
   h+='<h1 class="pdf-h1">'+L('pdfTitle')+'</h1>';
@@ -4681,11 +4709,11 @@ function buildAndPrint(){
     h+='<dt>Wallet</dt><dd>Software oder Ger&auml;t, das die privaten Schl&uuml;ssel zu euren Bitcoin verwaltet und damit Transaktionen erm&ouml;glicht. Sie speichert kein Bitcoin selbst, sondern nur den Zugriffsschl&uuml;ssel darauf.</dd>';
     if(gHw) h+='<dt>Hardware-Wallet</dt><dd>Physisches Ger&auml;t (z.&thinsp;B. Specter Shield, Coldcard, Ledger), das die Seed-Phrase offline speichert und Transaktionen signiert, ohne die Schl&uuml;ssel jemals mit einem Computer oder Smartphone zu teilen. Gilt als besonders sicher (&bdquo;Cold Storage&ldquo;). Seed-Phrase und Passphrase werden ausschlie&szlig;lich direkt am Ger&auml;t eingegeben, niemals am PC oder Smartphone, da sie sonst kompromittiert werden k&ouml;nnten.</dd>';
     if(gSw) h+='<dt>Software-Wallet</dt><dd>App auf PC oder Smartphone (z.&thinsp;B. Sparrow, BlueWallet), &uuml;ber die ihr Bitcoin verwaltet. Da der Schl&uuml;ssel auf einem internetf&auml;higen Ger&auml;t liegt, gilt sie als &bdquo;Hot Wallet&ldquo;, also weniger sicher als eine Hardware-Wallet, aber praktisch f&uuml;r kleinere Betr&auml;ge oder als zus&auml;tzlicher Schl&uuml;ssel in einem Multisig.</dd>';
-    if(gEx) h+='<dt>Exchange (B&ouml;rse)</dt><dd>Online-Dienst zum Kaufen, Verkaufen oder Tauschen von Bitcoin (z.&thinsp;B. Kraken, Coinbase, Relai). Die meisten Exchanges sind custodial, sie verwahren die Bitcoin f&uuml;r euch, es gibt also keine Seed-Phrase, sondern nur Zugangsdaten (E-Mail, Passwort, 2FA). Wer diese Zugangsdaten kennt und Zugriff auf die Konto-Wiederherstellung hat, kommt an das Guthaben.</dd>';
+    if(gEx) h+='<dt>Exchange (B&ouml;rse) / Kaufdienst</dt><dd>Online-Dienst zum Kaufen, Verkaufen oder Tauschen von Bitcoin (z.&thinsp;B. Kraken, Coinbase, Bitstamp). Viele Exchanges sind custodial: Sie verwahren die Bitcoin für euch, es gibt also keine Seed-Phrase, sondern nur Zugangsdaten (E-Mail, Passwort, 2FA). Dienste wie Relai, Coinfinity oder Pocket haben eine eigene self-custodial Wallet mit Seedphrase; reine Kauf-/OTC-Dienste liefern direkt an eure eigene Wallet – dann sichert deren Seed die Coins.</dd>';
     if(gKycFull) h+='<dt>KYC-Bitcoin</dt><dd>Bitcoin, die bei einem Dienst mit vollst&auml;ndiger Identit&auml;tspr&uuml;fung gekauft wurden (Ausweis und Selfie, sogenanntes &bdquo;Full KYC&ldquo;). Der Kauf ist eindeutig auf den Namen der Person registriert.</dd>';
     if(gKycLite) h+='<dt>KYC-Bitcoin Lite</dt><dd>Bitcoin, die bei einem Dienst mit reduzierter Identit&auml;tspr&uuml;fung gekauft wurden, zum Beispiel nur mit Ausweis, ohne Selfie oder weitere Pr&uuml;fung. Es findet eine teilweise Identifizierung statt, jedoch nicht so umfassend wie bei Full KYC.</dd>';
     if(gNoKyc) h+='<dt>No-KYC-Bitcoin</dt><dd>Bitcoin, die ohne Identit&auml;tspr&uuml;fung erworben wurden, zum Beispiel &uuml;ber Bitcoin-Automaten ohne Ausweispflicht oder Peer-to-Peer-K&auml;ufe. Sie sind anonym und nicht auf den Namen der Person registriert. Der Verkauf sollte daher strategisch &uuml;berlegt werden, bevorzugt durch erneutes &Uuml;berdenken der Nutzung oder durch Peer-to-Peer-Verkauf an eine Privatperson statt &uuml;ber eine B&ouml;rse.</dd>';
-    if(gSeed) h+='<dt>Seed-Phrase</dt><dd>Folge von 12 oder 24 W&ouml;rtern, das Master-Backup eines Wallets. Wer sie kennt, hat vollen Zugriff. Steht daher nie in diesem Dokument. Die Seed-Phrase wird ausschlie&szlig;lich direkt am Hardware-Wallet eingegeben, niemals an einem Computer, Smartphone oder in einer Website beziehungsweise App.</dd>';
+    if(gSeed) h+='<dt>Seed-Phrase</dt><dd>Folge von 12 bis 24 Wörtern (je nach Wallet/Standard), das Master-Backup eines Wallets. Wer sie kennt, hat vollen Zugriff. Steht daher nie in diesem Dokument. Die Seed-Phrase wird ausschließlich direkt am Hardware-Wallet bzw. in der offiziellen Wallet-App eingegeben, niemals an einem Computer, Smartphone oder in einer Website beziehungsweise App.</dd>';
     if(gBag) h+='<dt>Tamper-Evident-Bag</dt><dd>Manipulationssichere Sicherheitst&uuml;te mit aufgedruckter, eindeutiger Nummer. Wird sie ge&ouml;ffnet, ist das dauerhaft sichtbar &ndash; so erkennt ihr, ob jemand vorher Zugriff hatte. In diesem Dokument steht nur die Bag-Nummer bzw. der Aufbewahrungsort, niemals der Inhalt.</dd>';
     if(gSmartcard) h+='<dt>Smartcard</dt><dd>Chipkarte f&uuml;r Specter-Ger&auml;te (Shield / Shield Lite) mit einer gespeicherten Seed-Phrase, eigenem PIN und eigenen Anti-Phishing-W&ouml;rtern.</dd>';
     if(gAntiPhish) h+='<dt>Anti-Phishing-W&ouml;rter</dt><dd>Pers&ouml;nliche W&ouml;rter, die das Ger&auml;t bzw. die Smartcard beim Entsperren anzeigt, damit ihr ein echtes Ger&auml;t von einer F&auml;lschung unterscheiden k&ouml;nnt. Sie sind <strong>immer einzigartig &ndash; je Ger&auml;t und je Smartcard eigene W&ouml;rter</strong>. Stimmen sie nicht, ist Vorsicht geboten.</dd>';
@@ -4701,11 +4729,11 @@ function buildAndPrint(){
     h+='<dt>Wallet</dt><dd>Software or a device that manages the private keys to your bitcoin and enables transactions with them. It does not store bitcoin itself, only the key that grants access to it.</dd>';
     if(gHw) h+='<dt>Hardware Wallet</dt><dd>A physical device (e.g. Specter Shield, Coldcard, Ledger) that stores the seed phrase offline and signs transactions without ever sharing the keys with a computer or smartphone. Considered especially secure ("cold storage"). Seed phrase and passphrase are entered only directly on the device, never on a PC or smartphone, since they could otherwise be compromised.</dd>';
     if(gSw) h+='<dt>Software Wallet</dt><dd>An app on a PC or smartphone (e.g. Sparrow, BlueWallet) used to manage bitcoin. Since the key resides on an internet-connected device, it is considered a "hot wallet", so less secure than a hardware wallet, but convenient for smaller amounts or as an extra key in a multisig setup.</dd>';
-    if(gEx) h+='<dt>Exchange</dt><dd>An online service for buying, selling or trading bitcoin (e.g. Kraken, Coinbase, Relai). Most exchanges are custodial, meaning they hold the bitcoin for you, so there is no seed phrase, only login credentials (email, password, 2FA). Whoever knows those credentials and has access to the account recovery can access the funds.</dd>';
+    if(gEx) h+='<dt>Exchange / purchase service</dt><dd>An online service for buying, selling or trading bitcoin (e.g. Kraken, Coinbase, Bitstamp). Many exchanges are custodial: they hold the bitcoin for you, so there is no seed phrase, only login credentials (email, password, 2FA). Services like Relai, Coinfinity or Pocket have their own self-custodial wallet with a seed phrase; non-custodial purchase/OTC services instead deliver directly to your own wallet – that wallet\'s seed then secures the coins.</dd>';
     if(gKycFull) h+='<dt>KYC Bitcoin</dt><dd>Bitcoin purchased through a service with full identity verification (ID and selfie, so called "full KYC"). The purchase is clearly registered under the person\'s name.</dd>';
     if(gKycLite) h+='<dt>KYC Bitcoin Lite</dt><dd>Bitcoin purchased through a service with reduced identity verification, for example only an ID, without a selfie or further checks. Some identification takes place, but not as extensive as with full KYC.</dd>';
     if(gNoKyc) h+='<dt>No-KYC Bitcoin</dt><dd>Bitcoin acquired without identity verification, for example via Bitcoin ATMs that do not require an ID, or peer-to-peer purchases. It is anonymous and not registered under the person\'s name. Selling it should therefore be considered strategically first, preferably by reconsidering its intended use or by selling it peer to peer to a private individual instead of through an exchange.</dd>';
-    if(gSeed) h+='<dt>Seed Phrase</dt><dd>A sequence of 12 or 24 words, the master backup of a wallet. Anyone who knows it has full access. Therefore never written in this document. The seed phrase is entered only directly on the hardware wallet, never on a computer, smartphone, or in any website or app.</dd>';
+    if(gSeed) h+='<dt>Seed Phrase</dt><dd>A sequence of 12 to 24 words (depending on the wallet/standard), the master backup of a wallet. Anyone who knows it has full access. Therefore never written in this document. The seed phrase is entered only directly on the hardware wallet or in the official wallet app, never on a computer, smartphone, or in any website or app.</dd>';
     if(gBag) h+='<dt>Tamper-Evident Bag</dt><dd>A tamper-proof security bag with a printed unique number. If opened, this is permanently visible – so you can tell if someone had access before. This document only contains the bag number or storage location, never the contents.</dd>';
     if(gSmartcard) h+='<dt>Smartcard</dt><dd>A chip card for Specter devices (Shield / Shield Lite) storing one seed phrase, its own PIN and anti-phishing words.</dd>';
     if(gAntiPhish) h+='<dt>Anti-Phishing Words</dt><dd>Personal words displayed by the device or smartcard when unlocking, so you can distinguish a genuine device from a fake. They are <strong>always unique – separate words for each device and each smartcard</strong>. If they don\'t match, be cautious.</dd>';
@@ -4758,7 +4786,7 @@ function buildAndPrint(){
         h+='<img class="pdf-device-img" src="assets/products/smartcard.png" alt="Smartcard">';
         for(var scn=1;scn<=dv.smartcards;scn++){
           var scNm=(dv.smartcardNames||[])[scn-1];
-          h+='<div class="pdf-smartcard-block"><div class="pdf-smartcard-title">'+Lf('pdfSmartcardTitle',scn,scNm)+'</div>';
+          h+='<div class="pdf-smartcard-block"><div class="pdf-smartcard-title">'+Lf('pdfSmartcardTitle',scn,esc(scNm))+'</div>';
           if(!scNm) h+=eRow(L('pdfSmartcardName'));
           h+=eRow(L('pdfSmartcardSeedName'));
           h+=eRow(L('pdfSmartcardAntiPhishing'));
@@ -4774,7 +4802,7 @@ function buildAndPrint(){
         for(var cc=0;cc<dv.companions.length;cc++){
           var cp=dv.companions[cc]; var ca=getCompanion(cp.app); var cpName=companionAppName(cp);
           h+='<div class="pdf-smartcard-block">';
-          h+='<div class="pdf-smartcard-title">'+Lf('pdfCompanionTitle',esc(cpName),cc,cp.platform,cp.model)+'</div>';
+          h+='<div class="pdf-smartcard-title">'+Lf('pdfCompanionTitle',esc(cpName),cc,esc(cp.platform),esc(cp.model))+'</div>';
           if(ca && ca.img) h+='<img class="pdf-device-img" src="'+ca.img+'" alt="'+esc(cpName)+'" style="max-height:40pt;">';
           if(ca && ca.url) h+=fRow('Website:', ca.url);
           h+=secRow(L('pdfAppPIN'));
@@ -4832,32 +4860,32 @@ function buildAndPrint(){
       }
       h+=walletAccountsBlock(L('standardWallet'), sd.wallet, false);
       for(var pp=0;pp<sd.passphrases;pp++){
-        h+=walletAccountsBlock(Lf('pdfHiddenWallet',pp,sd.name||("#"+(si+1))), sd.pp[pp], true);
+        h+=walletAccountsBlock(Lf('pdfHiddenWallet',pp,esc(sd.name||("#"+(si+1)))), sd.pp[pp], true);
       }
       if(seedInMultisig(si)){ h+='<div class="pdf-info-hint">'+L('pdfSeedMultisigNote')+'</div>'; }
       h+='</div>';
     }
   }
-
-  
-// 5. Software-Wallets if(state.sw.pc>0 || state.sw.phone>0){ h+='<h2 class="pdf-h2">'+L('pdfSw')+'</h2>'; h+='<p class="pdf-text">'+Lf('pdfSwDetail',state.bip85)+'</p>'; function swBlock(label, idx, kind, displayLabel){ var sw=getSwWallet(label); var meta=swMeta(kind,idx); var dl=displayLabel||label; var t='<div class="pdf-wallet-block">'; t+='<div class="pdf-wallet-block-title">'+Lf('pdfSwTitle',kind,idx,esc(dl))+'</div>'; if(sw){ if(sw.dualMode){ if(meta.mode==='custodial'){ t+='<div style="font-size:7.5pt;background:#f5f5f5;border-left:3px solid #999;padding:4pt 6pt;margin:4pt 0 5pt;color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(LANG==='de'?'Custodial:':'Custodial:')+'</strong> '+esc(recoveryText(sw))+'</div>'; t+=fRow(LANG==='de'?'Wiederhergestellt per:':'Recovered via:', meta.recoveryType ? (meta.recoveryType==='email' ? (LANG==='de'?'E-Mail':'Email') : (LANG==='de'?'Telefonnummer':'Phone number')) : null); t+=meta.recoveryValue ? fRow(LANG==='de'?'E-Mail-Adresse / Telefonnummer:':'Email address or phone number:', meta.recoveryValue) : eRow(LANG==='de'?'E-Mail-Adresse / Telefonnummer:':'Email address or phone number:'); } else if(meta.mode==='noncustodial'){ t+='<div style="font-size:7.5pt;background:#e8f4fd;border-left:3px solid #1F99E5;padding:4pt 6pt;margin:4pt 0 5pt;color:#0c3d6b;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(LANG==='de'?'Non-Custodial:':'Non-custodial:')+'</strong> '+esc(recoveryText(sw,'recoveryNC'))+'</div>'; if(meta.b85){ t+=fRow(L('pdfBip85Label'), Lf('pdfBip85Val', meta.seed, meta.idx, meta.words)); } } else if(sw.recovery){ t+='<div style="font-size:7.5pt;background:#f5f5f5;border-left:3px solid #999;padding:4pt 6pt;margin:4pt 0 5pt;color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfCustodialLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } } else if(sw.custodial){ t+='<div style="font-size:7.5pt;background:#f5f5f5;border-left:3px solid #999;padding:4pt 6pt;margin:4pt 0 5pt;color:#444;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfCustodialLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } else if(sw.noSeed){ t+='<div style="font-size:7.5pt;background:#fff3cd;border-left:3px solid #f5b41e;padding:4pt 6pt;margin:4pt 0 5pt;color:#5a4000;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfNoSeedLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } else { t+='<div style="font-size:7.5pt;background:#e8f4fd;border-left:3px solid #1F99E5;padding:4pt 6pt;margin:4pt 0 5pt;color:#0c3d6b;-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+L('pdfCustodialLabel')+'</strong> '+esc(recoveryText(sw))+'</div>'; } } if(sw && sw.seed && !sw.dualMode && state.bip85){ t+=fRow(L('pdfBip85Label'), Lf('pdfBip85Val', (state.sw[kind+"Seed"]||[])[idx]||'', (state.sw[kind+"Idx"]||[])[idx]||'', (state.sw[kind+"Words"]||[])[idx]||'')); } else if(sw && sw.seed && sw.dualMode && meta.mode==='noncustodial' && !meta.b85 && state.bip85){ t+=fRow(L('pdfBip85Label'), Lf('pdfBip85Val', meta.seed, meta.idx, meta.words)); } t+='</div>'; return t; } for(var pi=0;pi<state.sw.pc;pi++){ h+=swBlock(state.sw.pcModels[pi]||'', pi, 'pc', swModelName('pc',pi)); } for(var si=0;si<state.sw.phone;si++){ h+=swBlock(state.sw.phoneModels[si]||'', si, 'phone', swModelName('phone',si)); } }
+  // 5. Software wallets
+  h+=standardSoftwareHtml();
 // 6. Exchanges
   if(state.ex.count>0){
     h+='<h2 class="pdf-h2">'+L('pdfEx')+'</h2>';
     h+='<p class="pdf-text">'+L('pdfExDetail')+'</p>';
     for(var ei=0;ei<state.ex.count;ei++){
-      var nm=state.ex.names[ei]||""; var dnm=exDisplayName(ei)||""; var ex=null;
-      for(var z=0;z<EXCHANGES.length;z++){ if(EXCHANGES[z].label===nm) ex=EXCHANGES[z]; }
+      var dnm=exDisplayName(ei)||""; var ex=exchangeAt(ei);
       h+='<div class="pdf-wallet-block"><div class="pdf-wallet-block-title">'+Lf('pdfExTitle',ei,esc(dnm))+'</div>';
       if(ex){
         if(ex.img) h+='<img class="pdf-device-img" src="'+ex.img+'" alt="'+esc(dnm)+'" style="max-height:36pt;">';
         h+=fRow('Website:', ex.url||null);
         h+=fRow(L('pdfKYC'), ex.kyc?(ex.kycFull?L('pdfKYCFull'):L('pdfKYCYes')):L('pdfKYCNo'));
-        if(ex.recovery){ h+='<div style="font-size:7.5pt;background:'+(ex.hasSeed?"#e8f4fd":"#f5f5f5")+';border-left:3px solid '+(ex.hasSeed?"#1F99E5":"#999")+';padding:4pt 6pt;margin:4pt 0 5pt;color:'+(ex.hasSeed?"#0c3d6b":"#444")+';-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(ex.hasSeed?"Recovery:":"&#8505; Custodial:")+'</strong> '+esc(recoveryText(ex))+'</div>'; }
+        var exRec=exRecovery(ex);
+        if(exRec){ var recService=!!ex.serviceOnly; h+='<div style="font-size:7.5pt;background:'+(ex.hasSeed?"#e8f4fd":(recService?"#fff3cd":"#f5f5f5"))+';border-left:3px solid '+(ex.hasSeed?"#1F99E5":(recService?"#f5b41e":"#999"))+';padding:4pt 6pt;margin:4pt 0 5pt;color:'+(ex.hasSeed?"#0c3d6b":(recService?"#5a4000":"#444"))+';-webkit-print-color-adjust:exact;print-color-adjust:exact;"><strong>'+(ex.hasSeed?"Recovery:":(recService?i18n("Service-/Wallet-Hinweis:","Service / wallet note:"):"&#8505; Custodial:"))+'</strong> '+esc(exRec)+'</div>'; }
       }
       h+=eRow(L('pdfLoginLabel')); h+=secRow(L('pdfPassword3'));
       h+=twofaChecks(ei);
       h+=eRow(L('pdfTwoFABackup'));
+      if(ex && ex.serviceOnly){ h+=eRow(i18n('Ziel-Wallet (Seed/Recovery):','Destination wallet (seed/recovery):')); }
       if(ex && ex.hasSeed){ h+=eRow(L('pdfSeedWalletLocation')); }
       h+='</div>';
     }
@@ -4882,7 +4910,8 @@ function buildAndPrint(){
     h+='<section class="pdf-digital-block"><h2 class="pdf-h2">'+L('pdfDigTitle')+'</h2>';
     h+='<p class="pdf-text">'+Lf('pdfDigDetail',state.dig.enc)+'</p>';
     h+=eRow(L('pdfDigLocation'));
-    if(state.dig.enc){ h+=secRow(L('pdfDigPassword')); }
+    if(state.dig.enc===true){ h+=secRow(L('pdfDigPassword')); }
+    else if(state.dig.enc===null || state.dig.enc===undefined){ h+=eRow(tr('Verschlüsselt? (Ja/Nein):','Encrypted? (yes/no):')); }
     h+='</section>';
   }
 
@@ -4893,7 +4922,7 @@ function buildAndPrint(){
     for(var mi=0;mi<state.multisigs.length;mi++){
       var ms=state.multisigs[mi];
       h+='<div class="pdf-wallet-block">';
-      h+='<div class="pdf-wallet-block-title">'+Lf('pdfMultisigTitle',mi,ms.name,ms.m,ms.n)+'</div>';
+      h+='<div class="pdf-wallet-block-title">'+Lf('pdfMultisigTitle',mi,esc(ms.name),ms.m,ms.n)+'</div>';
       var own=[]; for(var k=0;k<ms.seeds.length;k++){ var sidx=ms.seeds[k]; var sfp=(state.seeds[sidx]&&state.seeds[sidx].wallet&&state.seeds[sidx].wallet.fp)||""; own.push(seedName(sidx)+(sfp?" (FP: "+esc(sfp)+")":"")); }
       var ohot=[]; for(var kh=0;kh<(ms.hot||[]).length;kh++){ ohot.push(hotLabelById(ms.hot[kh])); }
       h+=fRow(L('pdfMySeedPhrases'), own.length?own.join(', '):null);
@@ -5021,11 +5050,6 @@ function buildAndPrint(){
     h+= state.timelock.fromW ? fRow(L('pdfFromWallet'), state.timelock.fromW) : eRow(L('pdfFromWallet'));
     var tlDest = state.timelock.toW==="__custom__" ? state.timelock.toCustom : state.timelock.toW;
     h+= tlDest ? fRow(L('pdfToWallet'), tlDest) : eRow(L('pdfToWallet'));
-    var tlStore=[];
-    if(state.timelock.store.ritrek) tlStore.push("RITREK App");
-    if(state.timelock.store.pwm) tlStore.push(L('timelockStorePwm')+((state.pwm.use===true&&state.pwm.app)?" ("+pwmDisplayName()+")":""));
-    if((state.timelock.store.other||"").trim()) tlStore.push(state.timelock.store.other.trim());
-    h+= tlStore.length ? fRow(L('pdfPresignedStored'), tlStore.join(', ')) : eRow(L('pdfPresignedStored'));
     h+='<div class="pdf-info-hint">'+L('pdfTimelockHeirsNote')+'</div>';
     if(state.timelock.ritrek){
       h+='<div class="pdf-ritrek-head" style="margin-top:8pt;"><a href="'+esc(RITREK_WEBSITE)+'"><img class="pdf-ritrek-logo" src="'+esc(RITREK_LOGO_URL)+'" alt="RITREK" onerror="this.style.display=\'none\'"></a>';
@@ -5043,23 +5067,80 @@ function buildAndPrint(){
   h+='<p class="pdf-text">'+L('pdfNotesText')+'</p>';
   h+='<div aria-hidden="true">'+'<div class="pdf-notes-line"></div>'.repeat(34)+'</div>';
 
-  var pdfBody=document.getElementById("pdf-body");
 
-pdfBody.innerHTML=h;
-
-  // Render the info card BEFORE window.print() (not just on "afterprint") - window.print() blocks
-  // the main thread on many browsers, so waiting for afterprint alone left the card invisible until
-  // the print dialog closed with no visible feedback in between. Rendering it first, then letting the
-  // requestAnimationFrame below flush the paint, means it's already there when the dialog appears.
+  return h;
+}
+// Both PDF variants use the active wallet mode and the selected seed index.
+// Old selections can remain in the wizard after a change of app or custody mode.
+function pdfSoftwareWallets(){
+  const wallets=[];
+  for(const kind of ['pc','phone']){
+    for(let i=0;i<state.sw[kind];i++){
+      const model=(state.sw[kind+'Models']||[])[i];
+      const catalog=getSwWallet(model)||{};
+      const known=!!catalog.label && catalog.label!=='Andere';
+      const meta=swMeta(kind,i);
+      const isAccount=catalog.dualMode ? meta.mode==='custodial' : (known && !!catalog.custodial);
+      const modeMissing=!!(catalog.dualMode && meta.mode!=='custodial' && meta.mode!=='noncustodial');
+      const canDerive=state.bip85 && swCanBip85(catalog) && (!catalog.dualMode || meta.mode==='noncustodial');
+      const allowedWords=swWords(catalog), requestedWords=Number(meta.words)||12;
+      meta.words=allowedWords.indexOf(requestedWords)>=0 ? requestedWords : allowedWords[0];
+      const source=String(meta.seed).trim();
+      const seed=/^\d+$/.test(source) && state.seeds[Number(source)] ? Number(source) : null;
+      wallets.push({kind,i,catalog,meta,known,isAccount,modeMissing,name:swModelName(kind,i),seed,
+        derived:!!(canDerive && meta.b85),index:String(meta.idx).trim()});
+    }
+  }
+  return wallets;
+}
+function standardSoftwareHtml(){
+  const wallets=pdfSoftwareWallets();
+  if(!wallets.length) return '';
+  let h='<h2 class="pdf-h2">'+L('pdfSw')+'</h2><p class="pdf-text">'+Lf('pdfSwDetail',state.bip85)+'</p>';
+  for(const w of wallets){
+    const c=w.catalog, m=w.meta;
+    h+='<div class="pdf-wallet-block"><div class="pdf-wallet-block-title">'+Lf('pdfSwTitle',w.kind,w.i,esc(w.name))+'</div>';
+    const recovery=c.dualMode ? (w.isAccount ? swRecovery(c) : m.mode==='noncustodial' ? swRecoveryNC(c) : '') : swRecovery(c);
+    if(w.modeMissing){
+      h+='<p class="pdf-tamper-note"><strong>'+tr('Modus nicht angegeben:','Mode not specified:')+'</strong> Custodial: '+esc(swRecovery(c))+' | Non-Custodial: '+esc(swRecoveryNC(c))+'</p>';
+      h+=fRow(L('pdfLoginEmail'),null)+secRow(L('pdfPassword2'))+eRow(L('pdfTwoFABackup'))+eRow(L('pdfSeedWalletLocation'));
+    } else {
+      if(recovery) h+='<p class="pdf-tamper-note">'+esc(recovery)+'</p>';
+      if(w.derived){
+        const name=w.seed===null?'_____':seedName(w.seed);
+        h+=fRow(L('pdfBip85Label'),Lf('pdfBip85Val',name,w.index||'_____',m.words));
+      }
+      if(w.isAccount){
+        const contact=m.recoveryType==='phone'?tr('Telefon','Phone'):m.recoveryType==='email'?tr('E-Mail','Email'):(c.dualMode?tr('E-Mail oder Telefon','Email or phone'):L('pdfLoginEmail'));
+        h+=fRow(contact,c.dualMode?m.recoveryValue:null);
+        h+=secRow(L('pdfPassword2'))+eRow(L('pdfTwoFABackup'));
+      } else if(c.noSeed){
+        h+=fRow(L('pdfLoginEmail'),null)+secRow(L('pdfPassword2'))+eRow(L('pdfRecoveryCode'))+eRow(L('pdfEmergencyKit'));
+      } else if(c.federated){
+        h+=eRow(L('pdfPersonalBackupLocation'))+secRow(L('pdfWalletPass'));
+      } else {
+        if(!w.derived) h+=eRow(L('pdfSeedWalletLocation'));
+        h+=secRow(L('pdfWalletPass'));
+      }
+    }
+    h+='</div>';
+  }
+  return h;
+}
+function printPlan(pdfBody,compact){
+  // Render the info card BEFORE window.print() so it is already visible when the dialog opens.
   state.postPdfStorageVisible = true;
   render();
   window.addEventListener("afterprint", function(){ if(!state.postPdfStorageVisible){ state.postPdfStorageVisible = true; render(); } }, {once:true});
   Promise.all([(document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(), waitForPdfImages(pdfBody)]).then(function(){
-    // A single requestAnimationFrame only guarantees a frame was *scheduled* - for a
-    // long, image-heavy document the browser can still be mid-layout when it fires.
-    // Nesting two rAFs waits for a full layout+paint cycle to actually finish first,
-    // so print pagination runs against the final layout instead of a half-finished one.
+    if(compact){
+      if(!pdfBody.firstElementChild){ pdfBuildInProgress=false; return; }
+      window.CompactPlan.paginate(pdfBody);
+    }
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ window.print(); }); });
+  }).catch(function(){
+    pdfBuildInProgress=false;
+    if(typeof showToast==='function') showToast(tr('PDF konnte nicht erstellt werden.','Could not create the PDF.'),'err');
   });
 }
 
@@ -5284,52 +5365,215 @@ document.addEventListener('input', function(ev){
 // ---- Import: a loaded file is never trusted ----
 // Keeps only what the planner knows, forces every field to the type of its default and caps list sizes.
 // Unknown keys are dropped (also __proto__), wrong types fall back to the default value.
-var IMPORT_MAX_ITEMS = 200, MAX_STRING = 4000;
-function conformTo(value, tpl, depth){
-  if(Array.isArray(tpl)){
-    return Array.isArray(value) ? value.slice(0, IMPORT_MAX_ITEMS) : tpl.slice();
-  }
-  if(tpl && typeof tpl === "object"){
-    var src = (value && typeof value === "object" && !Array.isArray(value)) ? value : {};
-    var out = {};
-    Object.keys(tpl).forEach(function(k){ out[k] = depth > 0 ? conformTo(src[k], tpl[k], depth - 1) : (src[k] === undefined ? tpl[k] : src[k]); });
-    // objects used as maps (acc, pur, deviceOpts ...) are not part of the template and are carried over as plain data
-    Object.keys(src).forEach(function(k){ if(k !== "__proto__" && k !== "constructor" && k !== "prototype" && !(k in out)) out[k] = src[k]; });
-    return out;
-  }
-  if(tpl === null){
-    return (value === null || ["string","number","boolean"].indexOf(typeof value) >= 0) ? value : null;
-  }
-  if(typeof tpl === "number" && typeof value === "string" && value.trim() !== "" && isFinite(Number(value))) return Number(value);
-  if(typeof tpl === "string"){
-    var s = (typeof value === "string") ? value : (typeof value === "number" && isFinite(value) ? String(value) : tpl);
-    return s.slice(0, MAX_STRING);
-  }
-  return typeof value === typeof tpl ? value : tpl;
+var IMPORT_MAX_ITEMS = 200;
+function normObj(v){ return (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; }
+function normStr(v, max){
+  if(typeof v === "number" && isFinite(v)) v = String(v);
+  if(typeof v !== "string") return "";
+  return max ? v.slice(0, max) : v;
 }
-function conformList(list, factory, depth){
-  if(!Array.isArray(list)) return [];
-  return list.slice(0, IMPORT_MAX_ITEMS).filter(function(it){ return it && typeof it === "object" && !Array.isArray(it); })
-    .map(function(it){ return conformTo(it, factory(), depth); });
+function normBool(v, def){ return typeof v === "boolean" ? v : !!def; }
+function normTri(v){ return v === true ? true : (v === false ? false : null); }
+function normInt(v, def, min, max){
+  var n = typeof v === "number" ? v : (typeof v === "string" && v.trim() !== "" ? Number(v) : NaN);
+  if(!isFinite(n)) n = def;
+  n = Math.floor(n);
+  return Math.min(max, Math.max(min, n));
+}
+function normList(v, factory, max){
+  if(!Array.isArray(v)) return [];
+  return v.slice(0, max || IMPORT_MAX_ITEMS).filter(function(it){ return it && typeof it === "object" && !Array.isArray(it); }).map(factory);
+}
+function normStrList(v, maxItems, maxLen){
+  if(!Array.isArray(v)) return [];
+  return v.slice(0, maxItems || IMPORT_MAX_ITEMS).map(function(x){ return normStr(x, maxLen); });
+}
+function normIndexList(v, limit, maxItems){
+  if(!Array.isArray(v)) return [];
+  var out = [];
+  v.slice(0, maxItems || IMPORT_MAX_ITEMS).forEach(function(x){
+    var n = Number(x);
+    if(Number.isInteger(n) && n >= 0 && n < limit && out.indexOf(n) < 0) out.push(n);
+  });
+  return out;
+}
+function normBoolMap(v, limit){
+  var src = normObj(v), out = {};
+  Object.keys(src).slice(0, IMPORT_MAX_ITEMS).forEach(function(k){
+    var n = Number(k);
+    if(Number.isInteger(n) && n >= 0 && (limit == null || n < limit) && src[k] === true) out[k] = true;
+  });
+  return out;
+}
+function normWallet(v){
+  var src = normObj(v), w = {fp:normStr(src.fp,64), fmts:[], acc:{}, pur:{}, derivPath:normStr(src.derivPath,500), xpub:normStr(src.xpub,500)};
+  var fmts = Array.isArray(src.fmts) ? src.fmts : [];
+  fmts.slice(0, ADDR_TYPES.length).forEach(function(f){
+    var n = Number(f);
+    if(Number.isInteger(n) && n >= 0 && n < ADDR_TYPES.length && w.fmts.indexOf(n) < 0) w.fmts.push(n);
+  });
+  if(!w.fmts.length) w.fmts = [0];
+  var acc = normObj(src.acc), pur = normObj(src.pur);
+  w.fmts.forEach(function(f){
+    w.acc[f] = normInt(acc[f], 1, 1, 8);
+    var p = Array.isArray(pur[f]) ? pur[f] : [];
+    w.pur[f] = [];
+    for(var a = 0; a < w.acc[f]; a++) w.pur[f].push(normStr(p[a], 200));
+  });
+  return w;
+}
+function normBackup(v){
+  var src = normObj(v), type = normStr(src.type, 30);
+  if(["smartcard","metal","sd","paper","paper_rip"].indexOf(type) < 0) type = "paper";
+  return {type:type, brand:normStr(src.brand,100), brandCustom:normStr(src.brandCustom,100), smartcard:normStr(src.smartcard,40),
+    bagDigital:normBool(src.bagDigital,true), bagNo:normStr(src.bagNo,200), descriptorWithBackup:normBool(src.descriptorWithBackup,false)};
+}
+function normCompanion(v){
+  var src = normObj(v);
+  return {app:normStr(src.app,100), appCustom:normStr(src.appCustom,100), platform:normStr(src.platform,20), model:normStr(src.model,100)};
+}
+function normDevice(v){
+  var src = normObj(v), cards = normInt(src.smartcards,0,0,20), names = normStrList(src.smartcardNames,20,100);
+  while(names.length < cards) names.push("");
+  names.length = cards;
+  return {model:normStr(src.model,100), modelCustom:normStr(src.modelCustom,100), manualCustom:normStr(src.manualCustom,500),
+    smartcards:cards, smartcardNames:names, companions:normList(src.companions, normCompanion, 20)};
+}
+function normDeviceOpts(v){
+  var src = normObj(v), out = {};
+  Object.keys(src).slice(0, IMPORT_MAX_ITEMS).forEach(function(k){
+    if(!/^\d+$/.test(k)) return;
+    var o = normObj(src[k]);
+    out[k] = {pin:normBool(o.pin,false), withSc:normBool(o.withSc,false), sc:normStr(o.sc,40), sdCard:normBool(o.sdCard,false)};
+  });
+  return out;
+}
+function normSeed(v, deviceCount){
+  var src = normObj(v), pass = normInt(src.passphrases,0,0,20), pp = [];
+  var rawPp = Array.isArray(src.pp) ? src.pp : [];
+  for(var p = 0; p < pass; p++) pp.push(normWallet(rawPp[p]));
+  return {name:normStr(src.name,200), backups:normList(src.backups, normBackup, 50),
+    devices:normIndexList(src.devices, deviceCount, IMPORT_MAX_ITEMS), deviceOpts:normDeviceOpts(src.deviceOpts),
+    wallet:normWallet(src.wallet), passphrases:pass, pp:pp};
+}
+function normCosigner(v){
+  var src = normObj(v);
+  return {name:normStr(src.name,200), hwModel:normStr(src.hwModel,100), xpub:normStr(src.xpub,500),
+    descriptorStored:normBool(src.descriptorStored,false), descriptorLocation:normStr(src.descriptorLocation,300), lastChecked:normStr(src.lastChecked,40)};
+}
+function normKeySet(v, seedCount){
+  var src = normObj(v), m = normInt(src.m,1,1,9), n = normInt(src.n,1,1,9);
+  if(m > n) n = m;
+  return {m:m, n:n, seeds:normIndexList(src.seeds, seedCount, IMPORT_MAX_ITEMS), hot:normStrList(src.hot, IMPORT_MAX_ITEMS, 40),
+    custom:normStr(src.custom,1000), cosigners:normList(src.cosigners, normCosigner, 20), exp:normBool(src.exp,false)};
+}
+function normMultisig(v, deviceCount, seedCount){
+  var src = normObj(v), ks = normKeySet(src, seedCount), db = normStrList(src.dbBackups, 500, 40).filter(function(k){ return /^\d+:\d+$/.test(k); });
+  return {name:normStr(src.name,200), m:ks.m, n:ks.n, seeds:ks.seeds, hot:ks.hot, custom:ks.custom, cosigners:ks.cosigners,
+    descriptor:normStr(src.descriptor,4000), exp:ks.exp, dbExp:normBool(src.dbExp,false),
+    dbDevices:normIndexList(src.dbDevices, deviceCount, IMPORT_MAX_ITEMS), dbBackups:db,
+    dbPwm:normBool(src.dbPwm,false), dbBook:normBool(src.dbBook,false), companion:normStr(src.companion,100),
+    companionPc:normBool(src.companionPc,false), descriptorInPasswordManager:normBool(src.descriptorInPasswordManager,false),
+    descriptorLoadedOnHardwareWallets:normBoolMap(src.descriptorLoadedOnHardwareWallets, deviceCount)};
+}
+function normLianaRecovery(v, seedCount){
+  var src = normObj(v), ks = normKeySet(src, seedCount), unit = normStr(src.timelockUnit, 10);
+  if(["blocks","days","months","years"].indexOf(unit) < 0) unit = "blocks";
+  ks.timelockValue = normStr(src.timelockValue, 20) || String(LIANA_MAX_TIMELOCK_BLOCKS);
+  ks.timelockUnit = unit;
+  return ks;
+}
+function normLianaWallet(v, deviceCount, seedCount){
+  var src = normObj(v), recs = normList(src.recoveries, function(r){ return normLianaRecovery(r, seedCount); }, 20);
+  if(!recs.length) recs.push(newLianaRecovery());
+  return {name:normStr(src.name,200), primary:normKeySet(src.primary, seedCount), recoveries:recs,
+    descriptor:normStr(src.descriptor,4000), dbExp:normBool(src.dbExp,false), dbDevices:normIndexList(src.dbDevices, deviceCount, IMPORT_MAX_ITEMS),
+    dbBackups:normStrList(src.dbBackups, 500, 40).filter(function(k){ return /^\d+:\d+$/.test(k); }),
+    dbPwm:normBool(src.dbPwm,false), dbBook:normBool(src.dbBook,false), dbLianaApp:normBool(src.dbLianaApp,false),
+    descriptorInPasswordManager:normBool(src.descriptorInPasswordManager,false),
+    descriptorLoadedOnHardwareWallets:normBoolMap(src.descriptorLoadedOnHardwareWallets, deviceCount)};
+}
+function normEx(v){
+  var src = normObj(v), count = normInt(src.count,0,0,IMPORT_MAX_ITEMS), out = {count:count, names:[], namesCustom:[], twofa:[], twofaHwModel:[], twofaSmsNumber:[], twofaEmailAddr:[]};
+  var validKeys = ["app","sms","email","hw","other"];
+  for(var i = 0; i < count; i++){
+    out.names.push(normStr((src.names||[])[i],100));
+    out.namesCustom.push(normStr((src.namesCustom||[])[i],100));
+    var tf = Array.isArray((src.twofa||[])[i]) ? (src.twofa[i]).filter(function(k){ return validKeys.indexOf(k) >= 0; }).slice(0, validKeys.length) : [];
+    out.twofa.push(tf);
+    out.twofaHwModel.push(normStr((src.twofaHwModel||[])[i],100));
+    out.twofaSmsNumber.push(normStr((src.twofaSmsNumber||[])[i],100));
+    out.twofaEmailAddr.push(normStr((src.twofaEmailAddr||[])[i],200));
+  }
+  return out;
 }
 function normalizeLoadedState(loaded){
-  var base = defaultState(), src = (loaded && typeof loaded === "object" && !Array.isArray(loaded)) ? loaded : {};
-  var out = conformTo(src, base, 2);
-  out.contacts = conformList(src.contacts, function(){ return {info:"", note:""}; }, 1);
-  out.devices = conformList(src.devices, newDevice, 1);
-  out.seeds = conformList(src.seeds, newSeed, 1).map(function(sd){
-    sd.backups = conformList(sd.backups, newBackup, 1);
-    var w = conformTo(sd.wallet, newWallet(), 1); sd.wallet = w;
-    sd.pp = conformList(sd.pp, newWallet, 1);
-    return sd;
+  var src = normObj(loaded), base = defaultState();
+  var out = {
+    offline:normBool(src.offline,false), bip85:normBool(src.bip85,false),
+    contacts:normList(src.contacts, function(c){ var s = normObj(c), o = {info:normStr(s.info,500), note:normStr(s.note,500)}; if(s._schnuartz === true) o._schnuartz = true; return o; }, IMPORT_MAX_ITEMS),
+    devices:normList(src.devices, normDevice, IMPORT_MAX_ITEMS), seeds:[],
+    addrTypes:[], sw:null, ex:null, multisigs:[], lianaMode:null, lianaWallets:[],
+    pwm:{use:null, app:"", appCustom:""}, book:{use:null}, dig:{use:null, enc:null},
+    timelock:{use:null, ritrek:false, fromW:"", toW:"", toCustom:"", store:{ritrek:false, pwm:false, other:""}},
+    postPdfStorageVisible:false
+  };
+  var at = Array.isArray(src.addrTypes) ? src.addrTypes : [];
+  at.forEach(function(t){ if(typeof t === "string" && ADDR_TYPES.indexOf(t) >= 0 && out.addrTypes.indexOf(t) < 0) out.addrTypes.push(t); });
+  if(!out.addrTypes.length) out.addrTypes = [ADDR_DEFAULT];
+  out.seeds = normList(src.seeds, function(s){ return normSeed(s, out.devices.length); }, IMPORT_MAX_ITEMS);
+  var seedCount = out.seeds.length, deviceCount = out.devices.length;
+  var swSrc = normObj(src.sw), sw = {pc:normInt(swSrc.pc,0,0,IMPORT_MAX_ITEMS), phone:normInt(swSrc.phone,0,0,IMPORT_MAX_ITEMS)};
+  ["pc","phone"].forEach(function(kind){
+    var n = sw[kind];
+    sw[kind+"Models"] = normStrList(swSrc[kind+"Models"], n, 100); while(sw[kind+"Models"].length < n) sw[kind+"Models"].push("");
+    sw[kind+"ModelsCustom"] = normStrList(swSrc[kind+"ModelsCustom"], n, 100); while(sw[kind+"ModelsCustom"].length < n) sw[kind+"ModelsCustom"].push("");
+    var b85src = Array.isArray(swSrc[kind+"B85"]) ? swSrc[kind+"B85"] : [];
+    sw[kind+"B85"] = []; for(var i=0;i<n;i++) sw[kind+"B85"].push(b85src[i] === true);
+    sw[kind+"Seed"] = normStrList(swSrc[kind+"Seed"], n, 20); while(sw[kind+"Seed"].length < n) sw[kind+"Seed"].push("");
+    sw[kind+"Idx"] = normStrList(swSrc[kind+"Idx"], n, 20); while(sw[kind+"Idx"].length < n) sw[kind+"Idx"].push("");
+    var wsrc = Array.isArray(swSrc[kind+"Words"]) ? swSrc[kind+"Words"] : [];
+    sw[kind+"Words"] = []; for(var j=0;j<n;j++){ var w = Number(wsrc[j]); sw[kind+"Words"].push(w === 24 ? 24 : 12); }
+    sw[kind+"Mode"] = normStrList(swSrc[kind+"Mode"], n, 20); while(sw[kind+"Mode"].length < n) sw[kind+"Mode"].push("");
+    sw[kind+"RecoveryType"] = normStrList(swSrc[kind+"RecoveryType"], n, 20); while(sw[kind+"RecoveryType"].length < n) sw[kind+"RecoveryType"].push("");
+    sw[kind+"RecoveryValue"] = normStrList(swSrc[kind+"RecoveryValue"], n, 200); while(sw[kind+"RecoveryValue"].length < n) sw[kind+"RecoveryValue"].push("");
   });
-  out.multisigs = conformList(src.multisigs, newMultisig, 1);
-  out.lianaWallets = conformList(src.lianaWallets, newLianaWallet, 1);
-  out.devices.forEach(function(dv){ dv.companions = conformList(dv.companions, newCompanion, 1); });
+  out.sw = sw;
+  out.ex = normEx(src.ex);
+  out.multisigs = normList(src.multisigs, function(m){ return normMultisig(m, deviceCount, seedCount); }, IMPORT_MAX_ITEMS);
+  var lm = normStr(src.lianaMode, 10); out.lianaMode = (lm === "single" || lm === "multi") ? lm : null;
+  out.lianaWallets = normList(src.lianaWallets, function(w){ return normLianaWallet(w, deviceCount, seedCount); }, IMPORT_MAX_ITEMS);
+  var pwm = normObj(src.pwm); out.pwm = {use:normTri(pwm.use), app:normStr(pwm.app,100), appCustom:normStr(pwm.appCustom,100)};
+  var book = normObj(src.book); out.book = {use:normTri(book.use)};
+  var dig = normObj(src.dig); out.dig = {use:normTri(dig.use), enc:normTri(dig.enc)};
+  var tl = normObj(src.timelock), st = normObj(tl.store);
+  out.timelock = {use:normTri(tl.use), ritrek:normBool(tl.ritrek,false), fromW:normStr(tl.fromW,300), toW:normStr(tl.toW,300),
+    toCustom:normStr(tl.toCustom,300), store:{ritrek:normBool(st.ritrek,false), pwm:normBool(st.pwm,false), other:normStr(st.other,300)}};
+  if(src.reminder && typeof src.reminder === "object" && !Array.isArray(src.reminder)){
+    var r = src.reminder;
+    out.reminder = {on:normTri(r.on), date:normStr(r.date,10), time:normStr(r.time,5) || "10:00"};
+  }
+  if(src.checkCustom && typeof src.checkCustom === "object" && !Array.isArray(src.checkCustom)){
+    var cc = src.checkCustom, idRe = /^[A-Za-z0-9_-]{1,40}$/;
+    out.checkCustom = {
+      add: (Array.isArray(cc.add) ? cc.add : []).filter(function(a){ return a && typeof a.id === "string" && idRe.test(a.id) && typeof a.t === "string"; })
+        .map(function(a){ return {id:a.id, t:a.t.slice(0,140)}; }).slice(0,100),
+      removed: (Array.isArray(cc.removed) ? cc.removed : []).filter(function(id){ return typeof id === "string" && idRe.test(id); }).slice(0,500)
+    };
+  }
+  // Keep the exact top-level shape for a missing/invalid input.
+  if(!loaded || typeof loaded !== "object" || Array.isArray(loaded)) return Object.assign({}, base);
   return out;
+}
+function planStateFrom(parsed){
+  if(!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+  if(parsed.state && typeof parsed.state === "object" && !Array.isArray(parsed.state)) return parsed.state;
+  if(Array.isArray(parsed.devices) || Array.isArray(parsed.seeds)) return parsed;
+  return null;
 }
 function applyLoadedState(loaded){
   state = normalizeLoadedState(loaded);
+  state.postPdfStorageVisible = false;
   pos = screens().length - 1; render(); window.scrollTo(0,0);
   showToast(L('planLoaded'));
 }
@@ -5418,13 +5662,16 @@ function openLoadModal(){
       var pw = pwInput.value;
       if(!pw){ errEl.textContent = L('enterPassword'); pwInput.focus(); return; }
       decryptState(pw, parsed).then(function(loaded){
-        if(!loaded || typeof loaded !== "object") throw new Error("empty");
-        close(); applyLoadedState(loaded);
-      }).catch(function(){
+        var st = planStateFrom(loaded);
+        if(!st){ errEl.textContent = L('noValidPlan'); return; }
+        close(); applyLoadedState(st);
+      }, function(){
         errEl.textContent = L('wrongPassword'); pwInput.select(); pwInput.focus();
       });
     } else {
-      close(); applyLoadedState(parsed);
+      var st = planStateFrom(parsed);
+      if(!st){ errEl.textContent = L('notValidFile'); return; }
+      close(); applyLoadedState(st);
     }
   }
 
@@ -5442,40 +5689,49 @@ function openLoadModal(){
   pwInput.addEventListener("keydown", function(e){ if(e.key==="Enter") okBtn.click(); });
 }
 
-function loadPlan(input){
+function loadPlan(input, done){
   var file = input && input.files && input.files[0];
-  if(!file) return;
-  if(file.size > MAX_IMPORT_BYTES){ alert(L('notValidFile')); return; }
+  var finished = false;
+  function finish(ok){ if(finished) return; finished = true; if(typeof done === "function") done(!!ok); }
+  function applyParsed(loaded){
+    var st = planStateFrom(loaded);
+    if(!st) throw new Error("empty");
+    applyLoadedState(st);
+  }
+  if(!file){ finish(false); return; }
+  if(file.size > MAX_IMPORT_BYTES){ alert(L('notValidFile')); finish(false); return; }
   var reader = new FileReader();
   reader.onload = function(){
     var parsed;
     try{ parsed = JSON.parse(reader.result); }
-    catch(e){ alert(L('notValidFile')); return; }
+    catch(e){ alert(L('notValidFile')); finish(false); return; }
     if(parsed && parsed.enc === "AES-GCM"){
-      if(!cryptoOK()){ alert(L('cryptoMissing')); return; }
+      if(!cryptoOK()){ alert(L('cryptoMissing')); finish(false); return; }
       var attempt = function(){
         askPassword({ title:L('decryptTitle'), text:L('decryptText'), okLabel:L('loadLabel') })
           .then(function(pw){
-            if(pw===null) return;
+            if(pw===null){ finish(false); return; }
             decryptState(pw, parsed).then(function(loaded){
-              if(!loaded || typeof loaded !== "object") throw new Error("empty");
-              applyLoadedState(loaded);
-            }).catch(function(){
+              try{ applyParsed(loaded); finish(true); }
+              catch(err){ alert(L('noValidPlan')); finish(false); }
+            }, function(){
               showToast(L('wrongPassword'), "err");
               attempt();
             });
           });
       };
       attempt();
-    } else if(parsed && typeof parsed.state === "object" && parsed.state){
-      applyLoadedState(parsed.state);
-    } else if(parsed && (Array.isArray(parsed.devices) || Array.isArray(parsed.seeds)) && typeof parsed === "object"){
-      applyLoadedState(parsed);   // state object saved without encryption
     } else {
-      alert(L('noValidPlan'));
+      try{
+        applyParsed(parsed);
+        finish(true);
+      } catch(err){
+        alert(L('noValidPlan'));
+        finish(false);
+      }
     }
   };
-  reader.onerror = function(){ alert(L('fileReadError')); };
+  reader.onerror = function(){ alert(L('fileReadError')); finish(false); };
   reader.readAsText(file);
 }
 
@@ -5500,6 +5756,7 @@ document.addEventListener("DOMContentLoaded", function(){
  registerOfflineSupport();
 });
 </script>
+<script src="assets/compact-plan.js?v=1"></script>
 <script src="diagram.js?v=20261216-38"></script>
 <div style="text-align:center;padding:0 24px;">
   <button type="button" id="offline-status-badge" class="app-header-offline-badge is-checking" onclick="prepareOfflineNow()" aria-live="polite" title="Prepare offline cache"><span class="offline-status-dot" aria-hidden="true"></span><span id="offline-status-text">Offline available</span><span id="offline-status-check" class="offline-status-check" hidden>✓</span></button>

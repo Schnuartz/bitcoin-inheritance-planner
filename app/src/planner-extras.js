@@ -97,7 +97,9 @@
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
     if(!m) return null;
     var d = new Date(+m[1], +m[2] - 1, +m[3]);
-    return isNaN(d.getTime()) ? null : d;
+    // Reject impossible dates such as 2026-02-31 instead of silently rolling them over to March.
+    if(isNaN(d.getTime()) || d.getFullYear() !== +m[1] || d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return null;
+    return d;
   }
   function parseTime(s){
     var m = /^(\d{1,2}):(\d{2})$/.exec(s || '');
@@ -285,8 +287,17 @@
   /* ---------- Calendar file (.ics) ---------- */
   function icsEscape(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
   function fold(line){
-    var out = [], rest = line;
-    while(rest.length > 73){ out.push(rest.slice(0, 73)); rest = ' ' + rest.slice(73); }
+    // RFC 5545 limits physical lines to 75 octets (UTF-8), not characters.
+    var enc = new TextEncoder(), out = [], rest = line;
+    function bytes(s){ return enc.encode(s).length; }
+    while(bytes(rest) > 75){
+      var cut = rest.length;
+      while(cut > 1 && bytes(rest.slice(0, cut)) > 75) cut--;
+      var code = rest.charCodeAt(cut - 1);
+      if(code >= 0xD800 && code <= 0xDBFF && cut > 1) cut--;   // do not split a surrogate pair
+      out.push(rest.slice(0, cut));
+      rest = ' ' + rest.slice(cut);
+    }
     out.push(rest);
     return out.join('\r\n');
   }
@@ -493,7 +504,7 @@
     if(actBtn){ actBtn.disabled = true; actBtn.textContent = T('Wird gesetzt ...', 'Setting ...'); }
     var snapshot = {
       planName: host.planName(), created: ymd(new Date()), date: r.date, time: r.time, groups: groups,
-      ticks: {}, lastDone: snap ? snap.lastDone : null, history: snap && snap.history ? snap.history : [], lang: isDe() ? 'de' : 'en'
+      ticks: snap && snap.ticks ? snap.ticks : {}, lastDone: snap ? snap.lastDone : null, history: snap && snap.history ? snap.history : [], lang: isDe() ? 'de' : 'en'
     };
     scheduleNotification({id: host.planId(), no: host.planNo()}, r.date, r.time, false).then(function(){
       snap = snapshot;
@@ -511,7 +522,6 @@
   }
 
   function removeCheck(){
-    if(!snap) return Promise.resolve();
     snap = null;
     return cancelNotifications(host.planNo()).then(function(){ return host.onCheckRemove(); });
   }
@@ -588,7 +598,7 @@
         h += '</ul></div>';
       });
       h += '</details>';
-      h += '<p class="mini-note">' + e(T('Mit "Checkliste ansehen" kannst du Punkte entfernen oder eigene hinzufügen. Die Checkliste wird außerdem als eigene Seite mit Jahresprotokoll an dein PDF angehängt.', 'With "View checklist" you can remove items or add your own. The checklist is also added to your PDF as its own page with a yearly log.')) + '</p>';
+      h += '<p class="mini-note">' + e(T('Mit "Checkliste ansehen" kannst du Punkte entfernen oder eigene hinzufügen. Die Checkliste wird außerdem als eigene Seite mit Jahresprotokoll an dein ausführliches PDF angehängt; im Kompakt-PDF erscheint eine Kurzfassung.', 'With "View checklist" you can remove items or add your own. The checklist is also added to your detailed PDF as its own page with a yearly log; the compact PDF shows a short version.')) + '</p>';
     }
     h += nav();
     h += '</div></div>';
@@ -799,7 +809,7 @@
     summaryExtras: summaryExtras,
     pdfChecklistHtml: pdfChecklistHtml,
     consultCard: consultCard,
-    setOn: function(v){ rem().on = v; if(v === false && snap) removeCheck(); render(); },
+    setOn: function(v){ rem().on = v; if(v === false) removeCheck(); render(); },
     setDate: function(v){ rem().date = v; },
     setTime: function(v){ rem().time = v; },
     activate: activate,

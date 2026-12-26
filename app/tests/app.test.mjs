@@ -29,7 +29,7 @@ function loadImport() {
     slice(html, 'var ADDR_TYPES', 'var ADDR_DEFAULT') + 'var ADDR_DEFAULT = "x";\n' +
     slice(html, 'var LIANA_MAX_TIMELOCK_BLOCKS', '// Seed-Phrase- / Passphrase-') +
     slice(html, 'var IMPORT_MAX_ITEMS', 'function applyLoadedState');
-  return new Function(code + '\nreturn {normalizeLoadedState: normalizeLoadedState, defaultState: defaultState};')();
+  return new Function(code + '\nreturn {normalizeLoadedState: normalizeLoadedState, defaultState: defaultState, planStateFrom: planStateFrom};')();
 }
 
 test('import: a hostile plan is forced into the expected shape', () => {
@@ -63,11 +63,52 @@ test('import: a hostile plan is forced into the expected shape', () => {
 });
 
 test('import: list sizes are capped and non-objects are rejected', () => {
-  const { normalizeLoadedState } = loadImport();
+  const { normalizeLoadedState, planStateFrom } = loadImport();
   const many = { devices: Array.from({ length: 5000 }, () => ({ model: 'x' })) };
   assert.equal(normalizeLoadedState(many).devices.length, 200);
   assert.deepEqual(Object.keys(normalizeLoadedState(null)).sort(), Object.keys(normalizeLoadedState({})).sort());
   assert.deepEqual(Object.keys(normalizeLoadedState([1, 2])).sort(), Object.keys(normalizeLoadedState({})).sort());
+  const st = { devices: [], seeds: [], reminder: { on: true, date: '2027-03-01', time: '10:00' }, checkCustom: { add: [{ id: 'u1', t: 'x' }], removed: [] } };
+  assert.equal(planStateFrom({ app: 'x', state: st }), st);
+  assert.equal(planStateFrom(st), st);
+  assert.equal(planStateFrom({ foo: 1 }), null);
+  assert.equal(planStateFrom([1]), null);
+});
+
+test('import: nested wallet, liana and reminder data are forced into safe shapes', () => {
+  const { normalizeLoadedState } = loadImport();
+  const evil = {
+    addrTypes: ['Taproot (bc1p…)', 'evil'],
+    devices: [{ model: 'Coldcard Mk4', smartcards: 999, companions: [{ app: 'Sparrow Wallet', platform: 5 }] }],
+    seeds: [{ name: 5, passphrases: 2, pp: [null, { acc: 'bad', pur: 4, fmts: 'x' }], wallet: { acc: 'bad', pur: 4, fmts: ['1', 99], xpub: 123 }, devices: ['0', 'x', 99], backups: [{ type: 'evil' }] }],
+    multisigs: [{ m: 8, n: 2, seeds: ['0', 99], cosigners: [{ name: 5 }], dbBackups: [5, '0:0'], descriptorLoadedOnHardwareWallets: { 0: true, x: true } }],
+    lianaMode: 'weird', lianaWallets: [{ primary: { m: 9, n: 1, seeds: 'x' }, recoveries: [null, { timelockValue: -5, timelockUnit: 'evil' }] }],
+    reminder: { on: 'yes', date: '2026-02-31', time: '99:99' },
+    checkCustom: { add: [{ id: 'ok_1', t: 'x'.repeat(500) }, { id: 'bad id', t: 'x' }], removed: ['fine-1', 'bad id'] },
+  };
+  const out = normalizeLoadedState(evil);
+  assert.deepEqual(out.addrTypes, ['Taproot (bc1p…)']);
+  assert.equal(out.devices[0].smartcards, 20);
+  assert.equal(out.devices[0].companions[0].platform, '5');
+  assert.equal(out.seeds[0].name, '5');
+  assert.equal(out.seeds[0].pp.length, 2);
+  assert.deepEqual(out.seeds[0].pp[1].fmts, [0]);
+  assert.equal(out.seeds[0].wallet.xpub, '123');
+  assert.deepEqual(out.seeds[0].devices, [0]);
+  assert.equal(out.seeds[0].backups[0].type, 'paper');
+  assert.equal(out.multisigs[0].n, 8, 'm is clamped so m <= n');
+  assert.deepEqual(out.multisigs[0].seeds, [0]);
+  assert.deepEqual(out.multisigs[0].dbBackups, ['0:0']);
+  assert.deepEqual(Object.keys(out.multisigs[0].descriptorLoadedOnHardwareWallets), ['0']);
+  assert.equal(out.lianaMode, null);
+  assert.equal(out.lianaWallets[0].primary.n, 9);
+  assert.equal(out.lianaWallets[0].recoveries.length, 1, 'null recovery entries are dropped');
+  assert.equal(out.lianaWallets[0].recoveries[0].timelockValue, '-5');
+  assert.equal(out.lianaWallets[0].recoveries[0].timelockUnit, 'blocks');
+  assert.equal(out.reminder.on, null);
+  assert.equal(out.reminder.time, '99:99');
+  assert.deepEqual(out.checkCustom.add, [{ id: 'ok_1', t: 'x'.repeat(140) }]);
+  assert.deepEqual(out.checkCustom.removed, ['fine-1']);
 });
 
 /* ---------- Plan file encryption (index.html) ---------- */
@@ -311,4 +352,13 @@ test('file export: empty passwords require confirmation and secret data blocks e
     if (expected === 'plain') assert.deepEqual(downloads[0], deps.state);
     if (expected === 'encrypted') assert.equal(downloads[0].enc, 'AES-GCM');
   }
+});
+
+test('yearly check: impossible dates are rejected and ICS lines stay within 75 octets', () => {
+  const PX = loadExtras(emptyState());
+  assert.equal(PX.parseDate('2026-02-31'), null);
+  assert.equal(PX.parseDate('2026-13-01'), null);
+  assert.equal(PX.parseDate('2026-02-28').getDate(), 28);
+  const ics = PX.buildIcs({ date: '2027-03-01', time: '10:00', planNo: 1, planId: 'x'.repeat(30) });
+  for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line, 'utf8') <= 75, 'ICS line too long: ' + line);
 });

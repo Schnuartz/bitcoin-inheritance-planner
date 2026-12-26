@@ -249,12 +249,17 @@
   PX.host.rebuild = function(){
     if(!external) return null;
     var saved = state;
-    state = Object.assign(defaultState(), PX.sanitizeState(external.rec.state));
+    state = normalizeLoadedState(PX.sanitizeState(external.rec.state));
     try { return PX.buildChecklist(); } finally { state = saved; }
   };
 
   var origRender = window.render;
   window.render = function(){ origRender.apply(this, arguments); if(current === 'wizard') saveSoon(); };
+  // Many inputs update state without re-rendering the wizard; keep the debounced save in sync with them too.
+  if(typeof document.addEventListener === 'function'){
+    document.addEventListener('input', function(){ if(current === 'wizard' && active) saveSoon(); });
+    document.addEventListener('change', function(){ if(current === 'wizard' && active) saveSoon(); });
+  }
 
   /* ---------- Icons ---------- */
   function ico(name){
@@ -373,7 +378,16 @@
     if(PX.isCheckOpen()) PX.closeCheck();
     external = null;
     var p = current === 'wizard' ? leaveWizard() : Promise.resolve();
-    p.then(function(){ if(v === 'calendar'){ var n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); cal.sel = null; } showView(v); });
+    p.catch(saveFailed).then(function(){ if(v === 'calendar'){ var n = new Date(); cal.y = n.getFullYear(); cal.m = n.getMonth(); cal.sel = null; } showView(v); });
+  }
+  // A stored check can be missing groups (old/corrupt data); rebuild it from the plan if needed.
+  function normalizeCheck(chk){
+    if(!chk || typeof chk !== 'object' || Array.isArray(chk)) return null;
+    if(!Array.isArray(chk.groups)) chk.groups = PX.buildChecklist();
+    if(!chk.ticks || typeof chk.ticks !== 'object' || Array.isArray(chk.ticks)) chk.ticks = {};
+    if(!Array.isArray(chk.history)) chk.history = [];
+    if(!PX.parseDate(chk.date)) return null;
+    return chk;
   }
 
   /* ---------- Open a plan ---------- */
@@ -383,8 +397,8 @@
       if(!rec){ toast(T('Plan nicht gefunden', 'Plan not found'), 'err'); return; }
       active = {id: rec.id, no: rec.no, name: rec.name, created: rec.created, finished: !!rec.finished};
       current = 'wizard';
-      state = Object.assign(defaultState(), PX.sanitizeState(rec.state));   // plans saved by 1.0.0 may carry unsafe ids
-      PX.setCheck(rec.check || null);
+      state = normalizeLoadedState(PX.sanitizeState(rec.state));   // old/imported plans are forced into the current shape
+      PX.setCheck(normalizeCheck(rec.check));
       var total = screens().length - 1;
       pos = target === 'summary' ? total : Math.max(0, Math.min(rec.pos || 0, total));
       var tag = $('px-plan-tag'); if(tag) tag.textContent = rec.name;
@@ -440,11 +454,13 @@
   /* ---------- Checklist of a plan, opened from the calendar ---------- */
   function openCheckOf(id){
     var p = current === 'wizard' ? leaveWizard() : Promise.resolve();
-    p.then(function(){ return loadJson(KEY_PLAN + id); }).then(function(rec){
-      if(!rec || !rec.check){ toast(T('Für diesen Plan ist kein Jahrescheck eingerichtet', 'No yearly check is set up for this plan'), 'err'); return; }
+    p.catch(saveFailed).then(function(){ return loadJson(KEY_PLAN + id); }).then(function(rec){
+      if(!rec || !rec.check || typeof rec.check !== 'object' || Array.isArray(rec.check)){ toast(T('Für diesen Plan ist kein Jahrescheck eingerichtet', 'No yearly check is set up for this plan'), 'err'); return; }
       if(current === 'wizard') showView('plans');
       external = {rec: rec};
-      PX.setCheck(rec.check);
+      if(!Array.isArray(rec.check.groups)) rec.check.groups = PX.host.rebuild() || PX.buildChecklist();
+      PX.setCheck(normalizeCheck(rec.check));
+      if(!PX.getCheck()){ external = null; toast(T('Für diesen Plan ist kein gültiger Jahrescheck vorhanden', 'This plan has no valid yearly check'), 'err'); return; }
       PX.openCheck();
     });
   }
@@ -501,7 +517,8 @@
       index.slice().sort(function(a, b){ return b.updated - a.updated; }).forEach(function(p){
         var pct = p.finished ? 100 : (p.total ? Math.round(p.pos / p.total * 100) : 0);
         var due = p.chk && PX.isDue({date: p.chk.date, time: p.chk.time, lastDone: p.chk.lastDone});
-        var chkTxt = p.chk ? (due ? T('Jahrescheck fällig', 'Yearly check due') : T('Jahrescheck: ', 'Yearly check: ') + PX.fmtDayMonth(PX.nextOccurrence(p.chk.date, p.chk.time))) : T('Kein Jahrescheck', 'No yearly check');
+        var nextCheck = p.chk ? PX.nextOccurrence(p.chk.date, p.chk.time) : null;
+        var chkTxt = nextCheck ? (due ? T('Jahrescheck fällig', 'Yearly check due') : T('Jahrescheck: ', 'Yearly check: ') + PX.fmtDayMonth(nextCheck)) : T('Kein Jahrescheck', 'No yearly check');
         h += '<div class="pc"><div class="pc-top"><div class="pc-name">' + e(p.name) + '</div>' +
              '<button class="pc-menu" aria-label="' + e(T('Mehr', 'More')) + '" onclick="PXS.menu(\'' + p.id + '\')">' + ico('dots') + '</button></div>' +
              '<div class="pc-meta">' + e(T('Zuletzt bearbeitet: ', 'Last edited: ') + fmtDate(p.updated)) + '</div>' +
@@ -554,7 +571,8 @@
     }
     h += '</div></div>';
 
-    var anyCheck = index.some(function(p){ return !!p.chk; });
+    var hasValidCheck = function(p){ return !!(p.chk && PX.parseDate(p.chk.date) && PX.nextOccurrence(p.chk.date, p.chk.time)); };
+    var anyCheck = index.some(hasValidCheck);
     if(cal.sel){
       var sd = PX.parseDate(cal.sel), sev = eventsOn(sd.getFullYear(), sd.getMonth(), sd.getDate());
       h += '<div class="sec-title">' + e(sd.toLocaleDateString(loc(), {weekday: 'long', day: 'numeric', month: 'long'})) + '</div>';
@@ -562,13 +580,13 @@
       sev.forEach(function(x){ h += eventRow(x.p, x.kind === 'done' ? T('Check erledigt', 'Check completed') : T('Jahrescheck', 'Yearly check')); });
     } else if(anyCheck){
       h += '<div class="sec-title">' + e(T('Nächste Termine', 'Upcoming')) + '</div>';
-      index.filter(function(p){ return p.chk; }).map(function(p){ return {p: p, d: PX.nextOccurrence(p.chk.date, p.chk.time)}; })
+      index.filter(hasValidCheck).map(function(p){ return {p: p, d: PX.nextOccurrence(p.chk.date, p.chk.time)}; })
         .sort(function(a, b){ return a.d - b.d; }).forEach(function(x){
           var due = PX.isDue({date: x.p.chk.date, time: x.p.chk.time, lastDone: x.p.chk.lastDone});
           h += eventRow(x.p, due ? T('Jetzt fällig', 'Due now') : PX.fmtLong(x.d) + ' · ' + whenText(daysUntil(x.d)));
         });
     }
-    var without = index.filter(function(p){ return !p.chk; });
+    var without = index.filter(function(p){ return !hasValidCheck(p); });
     if(!anyCheck){
       h += '<div class="empty small"><div class="empty-title">' + e(T('Noch kein Jahrescheck', 'No yearly check yet')) + '</div><p>' +
            e(T('Wähle einmal im Jahr einen Tag, an dem du prüfst, ob dein Bitcoin-Setup noch stimmt. Die App erinnert dich und legt ihn hier in den Kalender.', 'Pick one day a year to check that your Bitcoin setup is still correct. The app reminds you and shows it here in the calendar.')) + '</p></div>';
@@ -606,7 +624,7 @@
          '<button class="row-btn" onclick="PXS.intro()"><span>' + e(T('Einführung erneut ansehen', 'View the introduction again')) + '</span>' + ico('right') + '</button>' +
          '<button class="row-btn" onclick="PXS.link(\'' + BOOK_URL_APP + '\')"><span>' + e(T('Kostenloses Erstgespräch buchen', 'Book a free first consultation')) + '</span>' + ico('right') + '</button></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Daten', 'Data')) + '</div>' +
-         '<p class="muted">' + e(T('Deine Pläne und Termine liegen nur auf diesem Gerät, ohne Konto und ohne Cloud. Seeds, PINs und Passphrasen werden nie abgefragt.', 'Your plans and dates are stored only on this device, with no account and no cloud. Seeds, PINs and passphrases are never requested.')) + '</p>' +
+         '<p class="muted">' + e(T('Deine Pläne und Termine liegen nur auf diesem Gerät, ohne Konto und ohne Cloud. Seed-Phrasen, Wallet-PINs und Passphrasen werden nie abgefragt.', 'Your plans and dates are stored only on this device, with no account and no cloud. Seed phrases, wallet PINs and passphrases are never requested.')) + '</p>' +
          '<button class="btn btn-danger-ghost" onclick="PXS.wipe()">' + e(T('Alle Daten auf diesem Gerät löschen', 'Delete all data on this device')) + '</button></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Über die App', 'About')) + '</div>' +
          '<p class="muted">Bitcoin Inheritance Planner ' + APP_VERSION + '<br>' + e(T('Entwickelt von ', 'Built by ')) + '<a href="#" onclick="PXS.link(\'https://clavastack.com\');return false;">ClavaStack</a> · ' +
@@ -759,7 +777,8 @@
   // The old password is needed to read the raw data key again (it is not kept extractable in memory).
   function changePassword(oldPassword, newPassword){
     var salt = crypto.getRandomValues(new Uint8Array(16));
-    return Promise.all([deriveKek(oldPassword, b64d(pin.meta.salt), pin.meta.iter), deriveKek(newPassword, salt, PW_ITER)]).then(function(ks){
+    var iter = Math.max(100000, Math.min(5000000, Number(pin.meta.iter) || PW_ITER));
+    return Promise.all([deriveKek(oldPassword, b64d(pin.meta.salt), iter), deriveKek(newPassword, salt, PW_ITER)]).then(function(ks){
       return decBytes(ks[0], pin.meta.wrapped).then(function(raw){ return encBytes(ks[1], raw); }).then(function(wrapped){
         var meta = {salt: b64e(salt), iter: PW_ITER, wrapped: wrapped};
         return store.setVerified(KEY_PIN, JSON.stringify(meta)).then(function(){ pin.meta = meta; });
@@ -859,6 +878,8 @@
     if(!pinOn() || !pin.key || promptOpen) return Promise.resolve();
     if(PX.isCheckOpen()) PX.closeCheck();
     var m = $('px-modal'); if(m && m._cancel) m._cancel();
+    var dv = $('diagram-view');
+    if(dv && !dv.hidden && typeof closeDiagram === 'function'){ try { closeDiagram(); } catch(err){} }
     var p = current === 'wizard' ? leaveWizard() : Promise.resolve();
     return p.catch(function(){}).then(function(){
       PX.cleanShared();
@@ -866,7 +887,8 @@
       var dv = $('diagram-view'); if(dv) dv.innerHTML = '';
       pin.key = null; index = []; external = null; active = null; PX.setCheck(null);
       state = defaultState();
-      ['px-shell', 'wizard-host', 'pdf-body'].forEach(function(id){ var x = $(id); if(x) x.innerHTML = ''; });
+      ['px-shell', 'wizard-host', 'pdf-body', 'compact-pages', 'diagram-view'].forEach(function(id){ var x = $(id); if(x) x.innerHTML = ''; });
+      var pdfDoc = $('pdf-document'); if(pdfDoc) pdfDoc.classList.remove('compact-print');
       var cd = $('px-onb'); if(cd && cd.parentNode) cd.parentNode.removeChild(cd);
       return unlockFlow();
     });
@@ -999,7 +1021,20 @@
   };
 
   function startRestore(file){
-    createPlan(T('Wiederhergestellter Plan', 'Restored plan')).then(function(rec){ return openPlan(rec.id, 'resume'); }).then(function(){ loadPlan({files: [file]}); });
+    var recId = null;
+    createPlan(T('Wiederhergestellter Plan', 'Restored plan')).then(function(rec){
+      recId = rec.id;
+      return openPlan(rec.id, 'resume');
+    }).then(function(){
+      loadPlan({files: [file]}, function(ok){
+        if(ok) return;
+        // Cancelled or invalid file: remove the temporary empty plan again.
+        if(!recId) return;
+        index = index.filter(function(x){ return x.id !== recId; });
+        if(active && active.id === recId){ active = null; PX.setCheck(null); }
+        Promise.all([store.remove(KEY_PLAN + recId), saveIndex()]).catch(function(){}).then(function(){ showView('plans'); });
+      });
+    }).catch(function(){ toast(T('Wiederherstellen fehlgeschlagen', 'Restore failed'), 'err'); });
   }
   function restoreFromFile(){
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json,text/plain'; inp.style.display = 'none';
@@ -1039,7 +1074,7 @@
     try { origBuild.apply(this, arguments); } catch(err){ showFatal('PDF: ' + (err && err.message)); return; }
     setTimeout(function(){
       if(!window.__pxPrintStart || window.__pxPrintStart < t0) showFatal(tr('PDF: Der Druckdialog wurde nicht gestartet. Bitte versuche es erneut.', 'PDF: The print dialog did not start. Please try again.'));
-    }, 8000);
+    }, 60000);
   };
   var origOpenDiagram = window.openDiagram;
   window.openDiagram = function(mode){
@@ -1079,7 +1114,7 @@
     h += '<div class="sm-hero"><div class="sm-hero-top"><div><div class="sm-kicker">' + L('summary') + '</div>' +
          '<div class="sm-name">' + e(active ? active.name : '') + '</div></div>' +
          '<span class="sm-badge ' + (ready && !planEmpty() ? 'ok' : 'warn') + '">' + e(planEmpty() ? T('Leer', 'Empty') : (ready ? T('Bereit', 'Ready') : T(inc.length + ' offen', inc.length + ' open'))) + '</span></div>' +
-         '<button class="btn btn-primary sm-pdf" onclick="buildAndPrint()">' + L('createPDF') + '</button>' +
+         '<button class="btn btn-primary sm-pdf" onclick="buildAndPrint()">' + L('createPDF') + '</button>' + compactPdfButton() +
          '<button class="btn btn-ghost sm-graph" onclick="openDiagram(\'overview\')">' + e(T('Als Grafik ansehen', 'Show as graphic')) + '</button></div>';
 
     // Setup tiles
@@ -1150,7 +1185,7 @@
       {icon: 'boxes', t: T('Plane dein Erbe in kurzen Boxen', 'Plan your legacy in short boxes'),
        p: T('Du gehst Schritt für Schritt durch Kategorien wie Hardware-Wallets, Seeds, Börsen und Vertrauenspersonen. Jede Box ist kurz und klar.', 'You go step by step through categories like hardware wallets, seeds, exchanges and trusted contacts. Each box is short and clear.')},
       {icon: 'pen', t: T('Geheimnisse bleiben auf Papier', 'Secrets stay on paper'),
-       p: T('Seed-Phrasen, PINs und Passphrasen gibst du nie in die App ein. Am Ende bekommst du ein gut lesbares PDF, in das du sie von Hand einträgst.', 'You never enter seed phrases, PINs or passphrases in the app. At the end you get a readable PDF where you write them in by hand.')},
+       p: T('Seed-Phrasen, Wallet-PINs und Passphrasen gibst du nie in die App ein. Am Ende bekommst du ein gut lesbares PDF, in das du sie von Hand einträgst.', 'You never enter seed phrases, wallet PINs or passphrases in the app. At the end you get a readable PDF where you write them in by hand.')},
       {icon: 'calendar', t: T('Einmal im Jahr kurz prüfen', 'A quick check once a year'),
        p: T('Wähle einen festen Tag. Die App erinnert dich, trägt ihn in den Kalender ein und gibt dir eine Checkliste für dein Backup. Unten findest du immer Pläne, Kalender und Einstellungen.', 'Pick a fixed day. The app reminds you, adds it to the calendar and gives you a checklist for your backup. At the bottom you always find Plans, Calendar and Settings.')}
     ];

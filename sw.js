@@ -1,7 +1,7 @@
-const CACHE_NAME = 'bitcoin-inheritance-offline-v46';
+const CACHE_NAME = 'bitcoin-inheritance-offline-v47';
 const CACHE_PREFIX = 'bitcoin-inheritance-offline-';
 const FONT_URLS = ['fonts/fonts.css', ...[400,500,600,700,800].flatMap(w => [`fonts/roboto-latin-${w}-normal.woff2`, `fonts/roboto-latin-ext-${w}-normal.woff2`])].map(url => './' + url);
-const CORE_URLS = ['./', './index.html', './diagram.css', './diagram.js', './assets/apps/bitwarden.png', './assets/clavastack-logo.png', './assets/products/smartcard.png', './assets/diagram/backup-paper-rip-mask2.png', './assets/diagram/backup-tamper-evident-bag-mask2.png', './assets/diagram/backup-paper-mask2.png', './assets/diagram/backup-metal-mask2.png', './assets/diagram/smartcard-mask2.png', './assets/diagram/seed-mask2.png', './site.webmanifest', ...FONT_URLS, ...['mnemonic','safe','smartcard','tree-structure','wallet','shared-wallet','two-keys','file','password','cloud','clock','contacts','exchange','devices','printer'].map(name => './assets/bitcoin-icons/' + name + '.svg')];
+const CORE_URLS = ['./', './index.html', './diagram.css', './diagram.js', './assets/compact-plan.js', './assets/compact-plan.css', './assets/apps/bitwarden.png', './assets/clavastack-logo.png', './assets/products/smartcard.png', './assets/diagram/backup-paper-rip-mask2.png', './assets/diagram/backup-tamper-evident-bag-mask2.png', './assets/diagram/backup-paper-mask2.png', './assets/diagram/backup-metal-mask2.png', './assets/diagram/smartcard-mask2.png', './assets/diagram/seed-mask2.png', './site.webmanifest', ...FONT_URLS, ...['mnemonic','safe','smartcard','tree-structure','wallet','shared-wallet','two-keys','file','password','cloud','clock','contacts','exchange','devices','printer'].map(name => './assets/bitcoin-icons/' + name + '.svg')];
 CORE_URLS.push('./assets/products/hw-opendime.webp');
 
 self.addEventListener('install', event => {
@@ -70,7 +70,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.origin === self.location.origin && /\/(diagram\.js|diagram\.css)$/.test(url.pathname)) {
+  if (url.origin === self.location.origin && /\/(diagram|compact-plan)\.(js|css)$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
     return;
   }

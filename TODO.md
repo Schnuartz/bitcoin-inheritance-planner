@@ -5,18 +5,18 @@
 - [x] BIP85 (globale Frage + pro Software-Wallet: Quell-Seed + Index).
 - [x] Multisig (mehrere möglich, M-von-N, eigene Seeds zuordnen, externe Cosigner; im Offline-Modus
       Cosigner-xPub + Wallet-Descriptor eintippbar; Descriptor wird groß ins PDF gedruckt).
+- [x] **Wallet-Descriptor → QR-Code:** Descriptor wird als Klartext- und BC-UR-QR ins PDF gedruckt,
+      inklusive Kurzerklärung.
+- [x] **Descriptor → Fingerprints:** Master-Key-Fingerprints werden aus dem Descriptor gelesen und
+      als BitSquiggles zum Abgleich dargestellt.
+- [x] **Watch-Only-QR aus xpub:** xpub/zpub/yPub usw. erzeugt einen Watch-Only-QR im PDF.
+- [x] **Offline-Modus:** Fingerprint, Derivation Path, xPub und Descriptor können direkt eingegeben
+      werden (statt nur handschriftlicher Linien).
 
-## Nice-to-have / später (QR-Codes & Automatik)
-- [ ] **Wallet-Descriptor → QR-Code:** Descriptor automatisch parsen, Details ausfüllen und großen
-  QR-Code mit Descriptor ins PDF setzen (Überschrift „Wallet Descriptor"). Kurzerklärung darunter.
-- [ ] **Descriptor → Fingerprints extrahieren & zuordnen:** Aus dem hochgeladenen Wallet-Descriptor die
-  enthaltenen Master-Key-Fingerprints (und Derivation Paths) auslesen und automatisch den passenden
-  Seed-Phrasen/Wallets zuordnen (Matching über den Fingerprint, den der Nutzer pro Seed eingibt).
-- [ ] **Watch-Only-QR aus xpub:** xpub eingeben → Watch-Only-QR erzeugen (z. B. für BlueWallet,
-  zeigt Guthaben). Recherche QR-Format (xpub/zpub-Text-QR bzw. `wpkh([fp/84h/0h/0h]xpub…)`-Descriptor).
-  Kleine QR-Lib inline einbetten. Kurzerklärung unter dem QR.
-
-## Offline-Modus – noch ausbaubar
-- Im Offline-Modus erscheinen Fingerprint / Derivation Path / xPub aktuell als **Linien** (handschriftlich).
-  Optional: direkte Tastatureingabe dieser Felder + Anti-Phishing-Wörter pro Gerät/Smartcard,
-  damit sie vorausgefüllt ins PDF gehen.
+## Nice-to-have / später
+- [ ] **SLIP39/Shamir Secret Sharing:** siehe GitHub-Issue #2.
+- [ ] **Anti-Phishing-Wörter pro Gerät/Smartcard** direkt vorausgefüllt erfassen (aktuell
+      handschriftlich im PDF).
+- [ ] **QR-Import von öffentlichen Wallet-Exports** (xpub, Descriptor, Adressen) aus dem
+      Branch `fix/fingerprint-unencrypted-save` in master übernehmen und fachlich prüfen
+      (insbesondere BIP85-/Spark-Katalogeinträge).
