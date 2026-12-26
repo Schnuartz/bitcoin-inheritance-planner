@@ -15,9 +15,9 @@ the **ClavaStack** logo. The app itself is fully bilingual (EN/DE, switchable in
 
 ## Usage
 
-1. Open `index.html` in a browser (Chrome recommended) – no build step required. Keep `diagram.js` and `diagram.css` beside it.
+1. Open `index.html` in a browser (Chrome recommended) – no build step required. Keep the `assets/` directory, `diagram.js` and `diagram.css` beside it.
 2. Fill out the wizard. Sections/devices you don't need can simply be toggled off.
-3. Click **"Create PDF"** → the browser's print dialog opens.
+3. On the summary screen, choose **Create & print PDF** for the detailed plan or **Compact PDF** for experienced readers. Both use the current plan and open the browser's print dialog.
 4. Choose **"Save as PDF"** as the destination. Also works with the **"Margins: None"** print
    setting.
 
@@ -26,7 +26,7 @@ the **ClavaStack** logo. The app itself is fully bilingual (EN/DE, switchable in
 - **Modular wizard** – only the sections/devices you select end up in the PDF:
   - General information + up to 2 trusted contacts (contact details and a relationship note are
     captured directly in the wizard; empty fields remain a blank handwriting line in the PDF)
-  - Hardware wallets (dynamic, with a 24-word seed grid per device)
+  - Hardware wallets, seed backup locations, seals, smartcards and companion apps
   - Software wallets (computer & smartphone)
   - Online exchanges, incl. 2FA device
   - Password manager app
@@ -44,6 +44,19 @@ the **ClavaStack** logo. The app itself is fully bilingual (EN/DE, switchable in
   (branding + page number) on every page, even margins on all four sides, no
   cut-off/overlapping content from page 2 onward (thead/tfoot spacer technique).
 
+## Compact PDF
+
+The compact plan groups BIP85 wallets around their source seed. Each arrow shows the
+index and word count. The app icon, device number and a line for notes identify each
+wallet. A wallet without a confirmed source stays in a separate list. Codes such as
+S1 (seed), B1 (backup within that seed) and H1 (hardware device) link the records.
+
+The layout omits the glossary and introductory pages. It measures the selected records
+after fonts and images load, keeps diagrams intact, repeats section headings as needed
+and uses spare space for notes. It prints on A4 portrait sheets in English or German.
+The app includes a short yearly check when a reminder or custom items are configured.
+Offline-only details such as xpubs and descriptors follow the same setting as the detailed plan.
+
 ## What the PDF looks like
 
 The generated document never contains secrets – seed phrases, PINs and passwords stay as blank
@@ -57,6 +70,7 @@ handwriting lines, filled in by hand only after printing.
 | File | Purpose |
 |------|---------|
 | `index.html` | Wizard and standard PDF plan (HTML, CSS, vanilla JS) |
+| `assets/compact-plan.js` / `assets/compact-plan.css` | Compact PDF layout, BIP85 diagrams and pagination |
 | `diagram.js` / `diagram.css` | Automatically generated diagram views and print styles |
 | `assets/diagram/` | Local backup, smartcard and seed illustrations used by the diagrams |
 | `assets/bitcoin-icons/` | Local generic diagram icons from Bitcoin Design |

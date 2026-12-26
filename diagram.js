@@ -10,7 +10,8 @@
   function fmtWallet(w){
     if(!w) return [];
     var out=[];
-    if(w.fp) out.push(detail('FP',w.fp));
+    var fp=validFingerprint(w.fp);
+    if(fp) out.push(detail('FP',fp));
     if(w.derivPath) out.push(detail('Path',w.derivPath));
     if(w.xpub) out.push(tr('xPub vorhanden','xPub present'));
     var fmts=w.fmts||[];
@@ -91,14 +92,16 @@
       for(var x=0;x<num;x++){
         var meta=swMeta(kind,x),catalog=getSwWallet((state.sw[kind+'Models']||[])[x]||'');
         var name=label(swModelName(kind,x),(kind==='pc'?tr('Computer-Wallet ','Computer wallet '):tr('Handy-Wallet ','Phone wallet '))+(x+1));
-        var isCustodial=(catalog&&catalog.custodial)||(catalog&&catalog.dualMode&&meta.mode==='custodial');
+        var isCustodial=catalog ? (catalog.dualMode ? meta.mode==='custodial' : !!catalog.custodial) : false;
+        var modeOpen=!!(catalog && catalog.dualMode && meta.mode!=='custodial' && meta.mode!=='noncustodial');
         var lines=[kind==='pc'?'PC':tr('Handy','Phone')];
         if(isCustodial) lines.push('Custodial');
+        else if(modeOpen) lines.push(tr('Modus offen','Mode unspecified'));
         else if(catalog&&catalog.noSeed) lines.push(tr('Ohne Seed','No seed'));
         else lines.push('Self-custody');
         if(meta.recoveryValue&&isCustodial) lines.push(detail(tr('Konto','Account'),meta.recoveryValue));
         add(node('sw-'+kind+'-'+x,'software',name,lines,2,catalog&&catalog.img));
-        if(state.bip85 && meta.b85 && !isCustodial){
+        if(state.bip85 && swCanBip85(catalog) && meta.b85 && !isCustodial && !modeOpen){
           var source=String(meta.seed),parts=[detail('BIP85 Index',meta.idx),detail(tr('Wörter','Words'),meta.words)];
           add(node('derived-'+kind+'-'+x,'derived',tr('Abgeleiteter Seed','Derived seed'),parts,1));
           if(/^\d+$/.test(source) && state.seeds[Number(source)]) edge('seed-'+Number(source),'derived-'+kind+'-'+x,'BIP85');
@@ -162,7 +165,7 @@
       var exLines=tf.length?[detail('2FA',tf.join(', '))]:[];
       var en=exDisplayName(i);
       var ex=exchangeAt(i);
-      if(ex) exLines.unshift(ex.custodial?'Custodial':(ex.hasSeed?'Self-custody':''));
+      if(ex) exLines.unshift(ex.custodial?'Custodial':(ex.serviceOnly?tr('Kauf-/Service-Dienst','Purchase / service'):(ex.hasSeed?'Self-custody':'')));
       if(tf.indexOf('hw')>=0 && (state.ex.twofaHwModel||[])[i]) exLines.push(detail(tr('Sicherheitsschlüssel','Security key'),state.ex.twofaHwModel[i]));
       if(tf.indexOf('sms')>=0 && (state.ex.twofaSmsNumber||[])[i]) exLines.push(detail('SMS',state.ex.twofaSmsNumber[i]));
       if(tf.indexOf('email')>=0 && (state.ex.twofaEmailAddr||[])[i]) exLines.push(detail(tr('E-Mail','Email'),state.ex.twofaEmailAddr[i]));
@@ -174,8 +177,9 @@
     }
     if(state.book.use===true) add(node('book','storage',tr('Passwortbuch','Password book'),[],3));
     if(state.dig.use===true){
-      var digitalTitle=state.dig.enc?tr('Verschlüsseltes Digital-Backup','Encrypted digital backup'):tr('Digitales Backup','Digital backup');
-      add(node('digital','storage',digitalTitle,state.dig.enc?[]:[tr('Nicht verschlüsselt','Unencrypted')],3));
+      var digitalTitle=state.dig.enc===true?tr('Verschlüsseltes Digital-Backup','Encrypted digital backup'):tr('Digitales Backup','Digital backup');
+      var digitalLines=state.dig.enc===true?[]:(state.dig.enc===false?[tr('Nicht verschlüsselt','Unencrypted')]:[tr('Verschlüsselung offen','Encryption unspecified')]);
+      add(node('digital','storage',digitalTitle,digitalLines,3));
     }
     if(state.timelock.use){
       var tl=state.timelock,tlLines=[];
@@ -527,7 +531,7 @@
   window.closeDiagram=function(){document.getElementById('diagram-view').hidden=true;document.getElementById('app-ui').style.display='';document.body.classList.remove('diagram-print','diagram-open','dg-sheet-print');window.scrollTo(0,0);};
   var diagramPrintPending=false,diagramPrintPrepared=false;
   window.prepareDiagramPrint=function(){
-    if(diagramPrintPrepared) return;
+    if(diagramPrintPrepared || document.getElementById('diagram-view').hidden) return;
     diagramPrintPrepared=true;
     document.body.classList.add('diagram-print');
     document.body.classList.add('dg-sheet-print');

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'bitcoin-inheritance-offline-v40';
-const CORE_URLS = ['./', './index.html', './diagram.css', './diagram.js', './assets/apps/bitwarden.png', './assets/clavastack-logo.png', './assets/products/smartcard.png', './assets/diagram/backup-paper-rip-mask2.png', './assets/diagram/backup-tamper-evident-bag-mask2.png', './assets/diagram/backup-paper-mask2.png', './assets/diagram/backup-metal-mask2.png', './assets/diagram/smartcard-mask2.png', './assets/diagram/seed-mask2.png', './site.webmanifest', ...['mnemonic','safe','smartcard','tree-structure','wallet','shared-wallet','two-keys','file','password','cloud','clock','contacts','exchange','devices','printer'].map(name => './assets/bitcoin-icons/' + name + '.svg')];
+const CACHE_NAME = 'bitcoin-inheritance-offline-v41';
+const CORE_URLS = ['./', './index.html', './diagram.css', './diagram.js', './assets/compact-plan.js', './assets/compact-plan.css', './assets/apps/bitwarden.png', './assets/clavastack-logo.png', './assets/products/smartcard.png', './assets/diagram/backup-paper-rip-mask2.png', './assets/diagram/backup-tamper-evident-bag-mask2.png', './assets/diagram/backup-paper-mask2.png', './assets/diagram/backup-metal-mask2.png', './assets/diagram/smartcard-mask2.png', './assets/diagram/seed-mask2.png', './site.webmanifest', ...['mnemonic','safe','smartcard','tree-structure','wallet','shared-wallet','two-keys','file','password','cloud','clock','contacts','exchange','devices','printer'].map(name => './assets/bitcoin-icons/' + name + '.svg')];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -65,7 +65,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.origin === self.location.origin && /\/(diagram\.js|diagram\.css)$/.test(url.pathname)) {
+  if (url.origin === self.location.origin && /\/(diagram|compact-plan)\.(js|css)$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
     return;
   }

@@ -24,7 +24,7 @@ To change name or ID: edit `capacitor.config.json` (name, ID), then `application
 - **Phone calendar:** "Add to phone calendar" opens the calendar app (Android: intent, iOS: event dialog) with a ready-made, yearly repeating event. The event deliberately contains no plan details (no plan name, seed names or checklist items), because calendar entries are synced to cloud accounts; with several plans only the plan number is added. The user only taps Save. Without a calendar app an .ics file is offered as a fallback. Plugin: `plugins/native-print` (`NativeCalendar`).
 - **Edit the checklist:** In the checklist, "Edit" removes items (restorable) or adds own items. The changes belong to the plan (`state.checkCustom`) and also apply to the PDF page and the calendar tab.
 - **Yearly check:** A new wizard step before the summary. The user picks a date and time. The app schedules local notifications for the next 5 years and tops them up on every start. A calendar event (.ics, yearly repeating, reminder one week before and on the day) is also available.
-- **Checklist:** Generated from the plan (hardware wallets, seeds/backups, software wallets, exchanges, password manager, multisig, Liana, timelock, digital copy). Ticks are stored on the device, "Complete check" resets them. The checklist is also a separate page with a yearly log in the PDF.
+- **Checklist:** Generated from the plan (hardware wallets, seeds/backups, software wallets, exchanges, password manager, multisig, Liana, timelock, digital copy). Ticks are stored on the device, "Complete check" resets them. The checklist is also a separate page with a yearly log in the detailed PDF; the compact PDF contains a short version.
 - **First consultation:** A "Free first consultation" card on the start page and the summary, linking to `clavastack.com/security-talk` (with `?utm_source=inheritance-planner-app` in the app). **Please review the wording**, it promises that the consultation goes through the plan together in the app.
 - **Printing/PDF:** The Android print dialog does not report "afterprint". The app triggers it itself when returning to the app, so the print mode of the graphic does not get stuck. The graphic prints in landscape. Before the first print a hint explains how to pick "Save as PDF" (can be turned off).
 - **Native adjustments:** PDF through the system print dialog, plan file through the share sheet, back button, fonts bundled locally (no Google Fonts request), no service worker, no `INTERNET` permission (the app cannot open network connections), a Content Security Policy (`connect-src 'self'`, set in `scripts/build-www.mjs`). Files for the share sheet live in `cache/shared/` only and are removed at app start, on lock, after "Delete all data" and a minute after sharing.
@@ -75,7 +75,7 @@ Build a clear inheritance plan for your Bitcoin setup, step by step, and get a r
 - No secrets in the app: you write seed phrases, PINs and passphrases by hand into the printed PDF
 - Visual overview of your seeds, wallets and backups
 - Yearly check: pick a fixed date, the app reminds you once a year and gives you a checklist tailored to your plan, also included as a page in the PDF
-- Optional PIN lock with AES-256 encryption of everything on the device
+- Optional PIN lock with AES-256 encryption of all plans and dates on the device
 - Back up your plan to a password manager such as Bitwarden
 - English and German, works fully offline
 - Free first consultation with ClavaStack where we go through your plan together

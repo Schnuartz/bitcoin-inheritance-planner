@@ -1,0 +1,106 @@
+/* Both actions use the same local print dialog. */
+.pdf-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:28px auto 0; max-width:740px; }
+.pdf-actions .btn { margin:0; padding:14px; font-size:.94rem; }
+.btn.compact-action { color:#bfe3fb; border:1px solid #347fac; background:#10293d; }
+.btn.compact-action:hover { background:#173952; border-color:var(--specter-primary); }
+.compact-action small { display:block; font-size:.74rem; margin-top:5px; font-weight:500; line-height:1.35; letter-spacing:0; }
+.sm-hero .compact-action { width:100%; margin-top:10px; }
+@media screen and (max-width:680px) { .pdf-actions { grid-template-columns:1fr; gap:10px; } }
+
+/* Screen and print use identical type and physical dimensions for pagination. */
+#pdf-document.compact-print > :not(#compact-pages) { display:none !important; }
+@media screen {
+  #pdf-document.compact-print { display:block; position:fixed; left:-300mm; top:0; visibility:hidden; pointer-events:none; }
+}
+#compact-pages {
+  color:#0c1a27; background:white; font:500 8.6pt/1.3 Montserrat,system-ui,sans-serif;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere; -webkit-text-size-adjust:none;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+#compact-pages strong { font-weight:750; }
+.cp-page {
+  display:flex; flex-direction:column; width:210mm; height:296.5mm; padding:10mm 13mm 9mm;
+  break-after:page; page-break-after:always;
+}
+.cp-page:last-child { break-after:auto; page-break-after:auto; }
+.cp-head,.cp-warning,.cp-line,.cp-field,.cp-label,.cp-watch {
+  display:flex; align-items:center; gap:3mm;
+}
+.cp-head { border-bottom:1.5pt solid #1f99e5; padding-bottom:3mm; flex:none; }
+.cp-icon { display:block; flex:none; width:7mm; height:7mm; object-fit:contain; border-radius:1mm; }
+.cp-head .cp-icon { width:11mm; height:11mm; }
+.cp-head h1 { font-size:15pt; line-height:1.1; letter-spacing:-.4pt; font-weight:800; }
+.cp-kicker { color:#116b9f; text-transform:uppercase; font-weight:800; font-size:7.4pt; letter-spacing:1pt; margin-bottom:1mm; }
+.cp-date { text-align:right; margin-left:auto; }
+.cp-number { border-left:1px solid #b5cddd; padding:1mm 0 1mm 4mm; font-size:10pt; font-weight:800; color:#116b9f; }
+.cp-content { display:flex; flex:1; min-height:0; flex-direction:column; }
+.cp-section { width:184mm; padding-top:2.4mm; flex:none; }
+.cp-section h2 {
+  display:flex; align-items:center; gap:4mm; justify-content:space-between; color:#0c1a27;
+  border-left:1.1mm solid #1f99e5; background:#e9f4fb; padding:1.35mm 2mm; font-weight:800; font-size:10pt;
+}
+.cp-meta,.cp-field > span { display:block; color:#40586b; font-size:7.7pt; font-weight:550; }
+.cp-section h2 .cp-meta { text-align:right; color:#19567e; font-weight:650; }
+.cp-row { padding:.85mm 0; border-bottom:.55pt solid #d5e0e9; }
+.cp-line { min-height:5.7mm; gap:4mm; }
+.cp-line > *,.cp-label > div,.cp-field > b,.cp-watch > div { min-width:0; }
+.cp-line + .cp-line { margin-top:.65mm; }
+.cp-field { flex-basis:0; min-width:0; gap:1.7mm; }
+.cp-field > span { flex-shrink:0; max-width:68%; }
+.cp-field > b { font-weight:650; white-space:pre-wrap; }
+.cp-field > i { flex:1; min-width:4mm; height:5mm; border-bottom:.6pt solid #6b8190; }
+.cp-label { gap:2.2mm; width:60mm; flex:none; }
+.cp-label .cp-meta { font-size:7.25pt; }
+.cp-fp-box { flex:none; margin-right:-2mm; }
+.cp-fp-img svg { display:block; width:5mm; height:6.875mm; }
+.cp-watch { align-items:flex-start; gap:2mm; }
+.cp-watch > div:first-child { flex:1; }
+.cp-watch code { display:block; margin-top:1mm; font:8pt/1.25 Consolas,monospace; word-break:break-all; }
+.cp-watch .pdf-qr { flex:none; margin:0; }
+.cp-watch .pdf-qr-img { padding:0; border:none; display:block; }
+.cp-watch .pdf-qr-cap { max-width:34mm; font-size:6.5pt; line-height:1.2; margin-top:.5mm; }
+.cp-check { display:grid; grid-template-columns:1fr 1fr; gap:1mm 4mm; font-size:7.6pt; }
+.cp-check span { display:flex; gap:1.5mm; }
+.cp-check span::before { content:""; display:block; flex:none; width:2.5mm; height:2.5mm; border:.6pt solid #577487; }
+.cp-extra { flex:none; }
+.cp-extra div { height:28px; border-bottom:.6pt solid #b6c6d1; }
+.cp-foot { flex:none; padding-top:2mm; }
+.cp-warning { border-top:.85pt solid #1f99e5; margin-top:3mm; padding-top:2mm; }
+.cp-warning strong { color:#116b9f; text-transform:uppercase; font-size:7.3pt; letter-spacing:.45pt; }
+.cp-warning .cp-meta { font-size:7.3pt; }
+
+/* The SVG spans the same 184 mm as the two columns of application labels. */
+.cp-star { width:184mm; margin:.65mm 0; position:relative; }
+.cp-star > svg { position:absolute; inset:0; width:100%; height:100%; stroke:#2186bf; stroke-width:.45; fill:none; }
+.cp-star .cp-tip { stroke:none; fill:#2186bf; }
+.cp-hub,.cp-edge,.cp-leaf { position:absolute; transform:translate(-50%,-50%); }
+.cp-hub {
+  top:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:26mm; width:26mm; border-radius:50%; background:#0c1a27; border:.65mm solid #1f99e5;
+  box-shadow:0 0 0 1.1mm #e1f3fe; text-align:center; gap:.55mm; color:white;
+}
+.cp-hub .cp-meta { font-size:7.4pt; font-weight:750; letter-spacing:.7pt; color:#90d3ff; }
+.cp-hub strong { font-size:8.4pt; max-width:23mm; line-height:1.13; }
+.cp-edge { text-align:center; width:24mm; font-size:7.5pt; color:#0b598a; }
+.cp-edge strong,.cp-edge .cp-meta { display:flex; align-items:flex-end; justify-content:center; height:8mm; padding-bottom:1mm; line-height:1.05; }
+.cp-edge .cp-meta { align-items:flex-start; padding-top:1mm; font-size:7.3pt; }
+.cp-leaf {
+  transform:translateY(-50%); width:46mm; border:.65pt solid #b5cfdf;
+  border-radius:1.8mm; padding:1.7mm 2mm; background:#fff;
+}
+.cp-leaf .cp-label { width:100%; }
+.cp-icon[src$="wasabi.png"] { background:#0c1a27; padding:.7mm; }
+.cp-leaf strong { display:block; font-size:8.2pt; line-height:1.1; }
+.cp-leaf .cp-label .cp-meta { margin-top:.45mm; }
+.cp-leaf .cp-field > span { font-size:7.1pt; }
+.cp-single .cp-leaf { width:74mm; }
+
+
+/* Try this spacing only if it saves a page. Keep all type sizes, QR codes
+   and the 5 mm writing lines at their original size. */
+.cp-tight .cp-section { padding-top:1.55mm; }
+.cp-tight .cp-section h2 { padding-block:1mm; }
+.cp-tight .cp-row { padding-block:.5mm; }
+.cp-tight .cp-line { min-height:0; }
+.cp-tight .cp-line + .cp-line { margin-top:.45mm; }
+.cp-tight .cp-leaf .cp-line { min-height:5.7mm; }
