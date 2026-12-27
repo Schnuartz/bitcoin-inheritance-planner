@@ -1,25 +1,110 @@
-.domainBar {border-block:1px solid #ffffff15;background:#070d14;color:#d1d5db}
-.domainBar .wrap,.domainBar nav,.domainBrand,.apkMeta a {display:flex;align-items:center}
-.domainBar .wrap {min-height:76px;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.domainBar nav {gap:30px;font-size:.95rem;font-weight:600}
-.domainBrand {gap:9px;color:white;font-size:1.28rem;font-weight:750;letter-spacing:-.03em}
-.domainBar a:hover,.apkMeta a:hover,.soon a:hover {color:#fcfcfc}
-.domainBar nav [lang] {border:1px solid #3a526a;border-radius:20px;padding:5px 15px}
-.apkMeta a,.soon a,.certificate a {gap:6px;color:#6cc3f5;font-weight:600}
-.apkMeta a+a {margin-left:7px}
-.releaseFilm {padding:clamp(38px,6vw,80px) 24px 0;max-width:1010px;margin:auto}
-.releaseFilm video {display:block;width:100%;height:auto;border-radius:20px;border:1px solid #273543;background:#04070b;box-shadow:0 15px 64px #0f395642}
-.certificate {margin-top:8px;font-size:14px;max-width:26rem}
-.certificate summary {cursor:pointer;color:#6cc3f5}
-.certificate code {display:block;overflow-wrap:anywhere;white-space:normal}
-a:focus-visible,summary:focus-visible {outline:3px solid #6cc3f5;outline-offset:3px}
-@media (max-width:760px) {
-  header.domainBar nav a:not([lang]) {display:none}
-  .domainBar .wrap {min-height:66px;padding:12px 20px}
-  .domainBar nav {gap:16px;font-size:.87rem}
-  footer.domainBar {padding-bottom:85px}
-  .releaseFilm {padding-inline:16px}
-  .releaseFilm video {border-radius:12px}
-  .stickyBar {padding-right:16px}
+/* Standalone app header, a single preview and a quiet, bilingual footer. */
+.domainBar, .domainFoot { background:#060b11; color:#d1d9e3 }
+.domainBar { border-bottom:1px solid #ffffff12 }
+.domainBar .wrap, .domainBar nav, .domainBrand, .apkMeta a, .footBase { display:flex; align-items:center }
+.domainBar .wrap { min-height:80px; justify-content:space-between; gap:14px }
+.domainBrand { gap:12px; color:#f8fbff; font-size:1.16rem; font-weight:740; letter-spacing:-.03em; line-height:1.18 }
+.domainBrand img { flex:none }
+.domainBar nav { gap:26px; font-size:.94rem; font-weight:600 }
+.domainBar nav a, .domainFoot a { text-decoration:none; transition:color .18s ease }
+.domainBar .browserLink { color:#8ed2ff; padding:12px 0 }
+.domainBar .browserLink [aria-hidden] { margin-left:3px }
+.domainBar .language { border:1px solid #304253; border-radius:10px; padding:8px 11px; font-size:.8rem; color:#e4edf6 }
+.domainBar a:hover, .domainFoot a:hover, .apkMeta a:hover, .soon a:hover { color:#fff }
+.hero { padding:clamp(44px,6svh,85px) 0 clamp(54px,8svh,90px) }
+.heroGrid { max-width:1130px; grid-template-columns:1.24fr .86fr; gap:40px }
+.hero .h1 { font-size:clamp(3.2rem,5.1vw,4.52rem); letter-spacing:-.043em; line-height:1.06 }
+.hero .h1 > span { text-wrap:balance }
+.hero .gradText { background:linear-gradient(100deg,#49baff,#a1a0c9 52%,#ff8889 92%); background-clip:text; -webkit-background-clip:text; width:fit-content }
+.hero .lead { max-width:30rem; font-size:clamp(1.05rem,1.42vw,1.22rem); line-height:1.6; margin-top:23px; color:#b5c3d1; text-wrap:pretty }
+.hero .ctaRow { gap:12px; margin-top:30px }
+.hero .btn { padding:15px 25px; border-width:1px; min-height:52px }
+.hero .btnGhost { color:#e3edf6; border-color:#476077; background:#0b152266 }
+.hero .btnGhost:hover { background:#122539; box-shadow:none }
+.hero .apkMeta { margin-top:18px }
+.apkMeta a, .soon a, .certificate a { gap:8px; color:#85c9f5; font-weight:550 }
+.apkMeta a { font-size:.93rem; color:#b4cde1; padding:6px 0 }
+.hero .gradText, .hero .orbBlue, .hero .orbCoral, .stage .phoneMain, .btnPrimary { animation:none }
+.hero .orbBlue { opacity:.62; top:-36%; left:-20% }
+.hero .orbCoral { opacity:.43; right:-8%; bottom:-33% }
+.hero .grid { opacity:.35 }
+.hero .stage { --screenWidth:clamp(226px,30svh,276px); height:calc(var(--screenWidth) * 2.267 + 48px) }
+.stage .phoneMain { --w:var(--screenWidth); top:0; transform:none }
+.stage .dots { bottom:4px; gap:4px }
+.stage .dots button { margin:0; height:26px; width:24px; border-radius:0; background:radial-gradient(circle,#455c70 3px,transparent 4px) }
+.stage .dots .dotOn { background:radial-gradient(circle,#49b8ff 4px,transparent 5px) }
+.releaseFilm { padding:clamp(18px,3vw,48px) 24px 0; max-width:1010px; margin:auto }
+.releaseFilm video { display:block; width:100%; height:auto; border-radius:20px; border:1px solid #273543; background:#04070b; box-shadow:0 15px 64px #0f395642 }
+.certificate { margin-top:8px; font-size:14px; max-width:26rem }
+.certificate summary { cursor:pointer; color:#6cc3f5 }
+.certificate code { display:block; overflow-wrap:anywhere; white-space:normal }
+.domainFoot { border-top:1px solid #ffffff16; padding:60px 0 24px; font-size:.9rem; color:#9dabbc }
+.footGrid { display:grid; grid-template-columns:1.6fr 1fr 1fr .72fr; gap:28px; padding-bottom:40px }
+.footGrid .identity p { margin:15px 0 0; line-height:1.5 }
+.footGrid .identity a { color:#e5f4ff; font-weight:650 }
+.footGrid h2 { font-size:.96rem; color:#f1f5f9; font-weight:680; margin:4px 0 15px }
+.footGrid > div:not(.identity) a { display:block; padding:7px 0; line-height:1.4 }
+.footGrid > div:nth-child(2) a:first-of-type, .footGrid > div:nth-child(3) a:first-of-type { color:#84cdfa }
+.footBase { gap:22px; border-top:1px solid #ffffff16; padding:22px 0 0; font-size:.83rem }
+.footBase span { margin-right:auto }
+a:focus-visible, summary:focus-visible, .dots button:focus-visible { outline:3px solid #6cc3f5; outline-offset:3px }
+@media (min-width:861px) and (max-width:1080px) {
+  .heroCopy { display:block; text-align:left }
+  .hero .lead { margin-left:0 }
+  .hero .ctaRow, .hero .apkMeta { justify-content:flex-start }
+  .hero .h1 { font-size:clamp(2.9rem,5.5vw,3.8rem) }
+  .hero .stageWrap { margin-top:0 }
+  .hero .stage { --screenWidth:236px }
 }
-@media (prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}
+@media (max-width:960px) {
+  .footGrid { grid-template-columns:1fr 1fr 1fr }
+  .identity { grid-column:1/-1 }
+}
+@media (max-width:860px) {
+  .heroGrid { grid-template-columns:1fr; gap:33px }
+  .hero .h1 { font-size:clamp(2.35rem,7.8vw,3.95rem); max-width:620px }
+  .hero .gradText { margin-inline:auto }
+  .hero .lead { text-wrap:balance }
+  .hero .stageWrap { margin-top:0 }
+  .hero .stage { --screenWidth:238px }
+  .domainBrand { font-size:1rem; gap:9px }
+  .domainBar nav { gap:18px; font-size:.89rem }
+  .domainFoot { padding-bottom:92px }
+}
+@media (max-width:620px) {
+  .domainBar .wrap { padding:0 16px; min-height:69px; gap:8px }
+  .domainBar .domainBrand { font-size:.86rem; gap:7px; letter-spacing:-.025em }
+  .domainBar .domainBrand span span { display:block }
+  .domainBar .domainBrand img { width:27px; height:auto }
+  .domainBar nav { font-size:.82rem; gap:12px; white-space:nowrap }
+  .domainBar .longLabel { display:none }
+  .domainBar .language { font-size:.76rem; padding:7px }
+  .domainBar .browserLink [aria-hidden] { margin-left:0 }
+  .hero { padding:46px 0 26px }
+  .heroGrid { padding:0 18px; gap:28px }
+  .hero .h1 { font-size:clamp(2.05rem,9.3vw,3.05rem); line-height:1.08; letter-spacing:-.04em }
+  .hero .lead { margin-top:16px; font-size:1rem; line-height:1.55; max-width:24rem }
+  .hero .ctaRow { flex-wrap:nowrap; margin-top:23px; gap:10px }
+  .hero .btn { padding:12px 18px; width:auto; font-size:.93rem; gap:7px; min-height:48px }
+  .hero .apkMeta { margin-top:10px }
+  .hero .apkMeta a { font-size:.85rem; min-height:38px }
+  .hero .stage { --screenWidth:clamp(209px,59vw,238px) }
+  .domainFoot { padding-top:40px }
+  .footGrid { grid-template-columns:1fr 1fr; gap:24px 16px; font-size:.875rem; padding-bottom:25px }
+  .footGrid .identity p { margin-top:10px }
+  .footGrid > div:nth-child(2) { grid-row:2 / span 2 }
+  .footGrid > div:not(.identity) a { padding:9px 0 }
+  .footGrid h2 { margin-bottom:6px }
+  .footBase { gap:12px; font-size:.78rem; flex-wrap:wrap }
+  .releaseFilm { padding-inline:16px }
+  .releaseFilm video { border-radius:12px }
+  .stickyBar { padding-right:16px }
+}
+@media (max-width:370px) {
+  .domainBar .wrap { padding-inline:10px }
+  .domainBar nav { gap:7px; font-size:.75rem }
+  .domainBar .domainBrand { font-size:.78rem }
+  .hero .btn { padding-inline:12px; font-size:.86rem }
+  .hero .ctaRow { gap:8px }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto } }

@@ -3,7 +3,7 @@
 import {execFileSync} from "node:child_process";
 import {createRequire} from "node:module";
 import {join,resolve} from "node:path";
-import {readFile,writeFile,mkdtemp,rm} from "node:fs/promises";
+import {readFile,writeFile,mkdtemp,rm,cp} from "node:fs/promises";
 import {tmpdir} from "node:os";
 
 const revision="1b3a6887c19c75e7ed9284ddd76b15a11650175f";
@@ -17,9 +17,22 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
   const read=path=>git("show",revision+":"+path).toString("utf8").replaceAll("\r\n","\n");
   const scratch=await mkdtemp(join(tmpdir(),"inheritance-web-"));
   try {
-    const tar=git("archive","--format=tar",revision+":public",assets);
+    const tar=git("archive","--format=tar",revision+":public",assets,
+      ...["app","pdf","og-*.jpg"].map(path=>":(exclude)"+assets+"/"+path));
     execFileSync("tar",["-xf","-","-C",site],{input:tar});
-    await writeFile(join(site,"brand.webp"),git("show",revision+":public/images/responsive/635dc05b7d54e732/96.webp"));
+    await writeFile(join(site,"planner.svg"),await readFile(join(root,"../../assets/app-logo.svg")));
+    await writeFile(join(site,"planner.png"),await readFile(join(root,"../../assets/planner-512.png")));
+    // Use real screenshots from the same app version as the direct download.
+    await cp(join(root,"media","screens"),join(site,assets,"app"),{
+      recursive:true,filter:file=>/([\\/]screens|[\\/](de|en)|[\\/][a-z-]+\.png)$/.test(file)
+    });
+    for (const lang of ["en","de"]) {
+      const examples=join(root,"media","examples",lang);
+      await cp(join(examples,"preview.jpg"),join(site,assets,"og-"+lang+".jpg"));
+      for (const page of ["page-01.png","page-03.png","page-06.png"]) {
+        await cp(join(examples,page),join(site,assets,"pdf",lang,page));
+      }
+    }
     const base=read("public/css/style.css").split(".container {")[0];
     const css=base+"\n"+read(folder+"landing.module.css")+"\n"+await readFile(join(root,"standalone.css"),"utf8");
     await writeFile(join(site,"style.css"),css);
@@ -50,11 +63,31 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
       const home="https://clavastack.com"+(lang==="de"?"/de":"");
       const webHref=home+"/inheritance-planner";
       const storeBtn=<a href="${store}" className={styles.btn+" "+styles.btnGhost}>
-         <Icon name="download" size={20}/><span>Zapstore</span></a>;
+         <svg width="17" height="19" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M11 0 1 11h6L6 20l11-12h-7z"/></svg>Zapstore</a>;
     `);
     change(/<Link className=\{[^\n]*href=\{webHref\}>[\s\S]*?<\/Link>/g,'{storeBtn}');
-    change('{t.hero.soon}',`<a href={webHref}><Icon name="globe" size={16}/> {t.hero.secondary}</a>
-        <a href="#trailer">▶ {lang==="de"?"Film ansehen":"Watch film"} · 0:50</a>`);
+    change('/app/${lang}/${name}.webp','/app/${lang}/${name}.png');
+    change('/pdf/page-03.webp','/pdf/${lang}/page-03.png');
+    change('/pdf/page-${n}.webp','/pdf/${lang}/page-${n}.png');
+    change('src={`${BASE}/icon.webp`}', 'src="/planner.png"');
+    // Keep the original headline and interactive preview. Show one phone, no floating labels.
+    change(/<p className=\{styles.eyebrow\}[^>]*>[\s\S]*?<\/p>/, "");
+    change('{t.hero.sub}',`{lang==="de"
+      ?"Erstelle eine druckbare Anleitung, mit der deine Familie im Ernstfall Zugang zu deinen Bitcoin findet."
+      :"Create a printable guide so your family knows how to access your bitcoin when it matters."}`);
+    change('t.download.primary : t.hero.primary','t.download.primary : (lang==="de"?"Android-APK":"Android APK")');
+    change(/<p className=\{styles.apkMeta\}[\s\S]*?<\/ul>/,`
+      <p className={styles.apkMeta} data-reveal="up" style={delay(300)}>
+        <a href="#trailer"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="9" stroke="currentColor" fill="none" strokeWidth="1.5"/>
+        <path d="M8 6.5 14 10l-6 3.5Z" fill="currentColor"/></svg>
+        {lang==="de"?"Film ansehen":"Watch film"} · 0:50</a>
+      </p>`);
+    change(/<span className=\{styles.ring\}[\s\S]*?(?=<Phone\s+lang=\{lang\}\s+shots=\{HERO_SHOTS\})/,"");
+    change(/<div className=\{\x60\$\{styles.chip\}[\s\S]*?<div className=\{styles.dots\} aria-hidden="true">/,'<div className={styles.dots}>');
+    change('tabIndex={-1}', 'aria-label={(lang==="de"?"App-Ansicht ":"App preview ")+(i+1)} aria-pressed={i===heroIdx}');
+    change(/\/\* Hero screen carousel \*\/[\s\S]*?(?=\/\* Showcase:)/, "");
+    change(/\{\/\* =+ MARQUEE =+ \*\/\}[\s\S]*?(?=\{\/\* =+ PROBLEM)/, "");
     change('{t.download.soon}','<a href={webHref}>{t.download.web} ↗</a>');
     change('href="/security-talk?utm_source=landing-inheritance-planner"','href={home+"/security-talk?utm_source=bitcoininheritance.app"}');
     change(/href=\{release.apkUrl\}/g,'href={release.apkUrl} download');
@@ -83,19 +116,49 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
     const ssr=createRequire(import.meta.url)(join(scratch,"render.cjs"));
     for(const lang of ["en","de"]){
       const de=lang==="de", t=ssr.copy[lang], url="https://bitcoininheritance.app"+(de?"/de/":"/");
+      const home="https://clavastack.com"+(de?"/de":"");
       const html=`<!doctype html>
 <html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${t.meta.title} · ClavaStack</title>
+<title>Bitcoin Inheritance Planner · ${de?"Android und Web":"Android and web"}</title>
 <meta name="description" content="${t.meta.description}"><meta name="theme-color" content="#04070b">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="de" href="https://bitcoininheritance.app/de/"><link rel="alternate" hreflang="en" href="https://bitcoininheritance.app/"><link rel="alternate" hreflang="x-default" href="https://bitcoininheritance.app/">
 <meta property="og:title" content="${t.meta.title}"><meta property="og:description" content="${t.meta.description}"><meta property="og:image" content="https://bitcoininheritance.app/${assets}/og-${lang}.jpg"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/${assets}/icon.webp"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+<link rel="icon" href="/planner.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/planner.png"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
 </head><body>
-<header class="domainBar"><div class="wrap"><a class="domainBrand" href="https://clavastack.com"><img width="42" height="42" src="/brand.webp" alt="">ClavaStack</a>
-<nav><a href="#trailer">Video</a><a href="#download">Download</a><a href="${repo}">GitHub ↗</a><a lang="${de?"en":"de"}" href="${de?"/":"/de/"}">${de?"English":"Deutsch"}</a></nav></div></header>
+<header class="domainBar"><div class="wrap">
+  <a class="domainBrand" href="${de?"/de/":"/"}"><img width="34" height="38" src="/planner.svg" alt=""><span>Bitcoin <span>Inheritance Planner</span></span></a>
+  <nav aria-label="${de?"Hauptnavigation":"Main navigation"}">
+    <a class="browserLink" href="${home}/inheritance-planner"><span>${de?"Im Browser":"Open in browser"}</span>${de?'<span class="longLabel"> nutzen</span>':""}<span aria-hidden="true"> ↗</span></a>
+    <a class="language" lang="${de?"en":"de"}" href="${de?"/":"/de/"}" aria-label="${de?"English":"Deutsch"}">${de?"EN":"DE"}</a>
+  </nav>
+</div></header>
 <main id="app">${ssr.render(lang)}</main>
-<footer class="domainBar"><div class="wrap"><a href="https://clavastack.com">© ClavaStack</a><nav><a href="${repo}">GitHub</a><a href="https://clavastack.com/impressum">${de?"Impressum":"Imprint"}</a><a href="https://clavastack.com/datenschutz">${de?"Datenschutz":"Privacy"}</a></nav></div></footer>
+<footer class="domainFoot"><div class="wrap">
+  <div class="footGrid">
+    <div class="identity">
+      <div class="domainBrand"><img width="32" height="36" src="/planner.svg" alt=""><span>Bitcoin Inheritance Planner</span></div>
+      <p>${de?"Von den Machern von":"From the makers of"} <a href="${home}">ClavaStack</a></p>
+    </div>
+    <div><h2>${de?"Weitere Tools":"More tools"}</h2>
+      <a href="${home}/tools">${de?"Alle Bitcoin-Tools":"All Bitcoin tools"} ↗</a>
+      <a href="https://try.clavastack.com/">Specter DIY Simulator</a>
+      <a href="${home}/uncle-jim-generator">Uncle Jim Generator</a>
+      <a href="https://proof.clavastack.com/">Proof of Packaging</a>
+      <a href="https://verify.clavastack.com/">Verify Specter Firmware</a>
+    </div>
+    <div><h2>ClavaStack</h2>
+      <a href="${home}/products">Shop ↗</a>
+      <a href="${home}/security-talk">${de?"Kostenloses Erstgespräch":"Free consultation"}</a>
+      <a href="${home}">ClavaStack.com</a>
+    </div>
+    <div><h2>${de?"Planer":"Planner"}</h2>
+      <a href="${home}/inheritance-planner">${de?"Im Browser nutzen":"Open in browser"}</a>
+      <a href="#download">Android</a><a href="${store}">Zapstore</a><a href="${repo}">GitHub</a>
+    </div>
+  </div>
+  <div class="footBase"><span>© ClavaStack</span><a href="https://clavastack.com/impressum">${de?"Impressum":"Imprint"}</a><a href="https://clavastack.com/datenschutz">${de?"Datenschutz":"Privacy"}</a></div>
+</div></footer>
 </body></html>`;
       await writeFile(join(site,de?"de/index.html":"index.html"),html);
     }

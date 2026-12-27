@@ -23,10 +23,10 @@ license: CPAL-1.0
 website: https://bitcoininheritance.app
 icon: app/resources/play-store-icon-512.png
 images:
-  - app/landing/media/summary-en.png
-  - app/landing/media/dev-en.png
-  - app/landing/media/multisig-en.png
-  - app/landing/media/reminder-en.png
+  - app/landing/media/screens/en/summary.png
+  - app/landing/media/screens/en/wizard-device.png
+  - app/landing/media/screens/en/wizard-multisig.png
+  - app/landing/media/screens/en/wizard-reminder.png
 
 # Do not let remote sources (GitHub, Play Store) override the text above.
 metadata_sources: []

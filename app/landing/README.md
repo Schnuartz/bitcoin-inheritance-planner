@@ -2,7 +2,7 @@
 
 [English](https://bitcoininheritance.app/) · [Deutsch](https://bitcoininheritance.app/de/) · [Zapstore](https://zapstore.dev/apps/com.clavastack.inheritanceplanner)
 
-The two pages reuse the ClavaStack landing component, translations, layout and imagery. The standalone build adds a fixed version, a direct APK, checksums, a Zapstore link, a release film and German subtitles. Changing this folder has no effect on the Android package.
+The two pages reuse the ClavaStack landing component, translations and layout. The standalone build uses the planner symbol, one interactive phone preview, localized app screenshots and PDF examples, and links to the web planner and other ClavaStack tools. It adds a fixed version, a direct APK, checksums, a Zapstore link, a release film and German subtitles. Changing this folder has no effect on the Android package.
 
 ## Build and deploy
 
@@ -21,6 +21,6 @@ The build downloads the versioned APK from GitHub. To build from a local APK, us
 ## Release checklist
 
 1. Confirm the GitHub release, package ID, version code and signing certificate with Android build tools. Verify the APK against the release checksum.
-2. Update the version and APK hash in `build.mjs` and both paths in `_redirects`. Review the version-specific text, links and screenshots. Keep the existing certificate unless an intentional signing change has been planned.
+2. Update the version and APK hash in `build.mjs` and both current paths in `_redirects`. Keep old versioned URLs pointing to their exact GitHub release. Review the text and links. Refresh `media/screens` and `media/examples` with demo data only. Keep the existing certificate unless an intentional signing change has been planned.
 3. Build, test both languages and deploy. Download from `/download` on both hosts and compare the file with the signed release.
 4. Check the public Zapstore entry with `zsp check` at the repository root. The catalog follows the GitHub release source in `zapstore.yaml`. The app owner signs with a remote Nostr signer. Keep all keystores and signer credentials outside the repository.
