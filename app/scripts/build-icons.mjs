@@ -2,7 +2,7 @@
 // Logo: a Bitcoin coin branching out to three people (inheritance), Specter/ClavaStack brand colors.
 // If the original file is at resources/logo-source.png it is used instead of the vector recreation.
 import sharp from 'sharp';
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { copyFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -45,6 +45,9 @@ if (existsSync(src)) {
   await png(doc(place(1)), 'icon-only.png', 1024);
   await png(doc(place(1)), 'play-store-icon-512.png', 512);
 }
+// The PWA and the mobile build share the same two marks.
+copyFileSync(join(root, 'src', 'app-logo.svg'), join(root, '..', 'assets', 'app-logo.svg'));
+copyFileSync(join(out, 'play-store-icon-512.png'), join(root, '..', 'assets', 'planner-512.png'));
 // Adaptive icon (Android): foreground inside the safe zone, plain background
 await png(doc(place(0.7), false), 'icon-foreground.png', 1024);
 await png(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="${DARK}"/></svg>`, 'icon-background.png', 1024);

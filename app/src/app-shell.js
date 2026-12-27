@@ -366,6 +366,7 @@
     current = v;
     var app = $('app-ui'), shell = $('px-shell');
     document.documentElement.classList.toggle('in-wizard', v === 'wizard');
+    document.documentElement.classList.toggle('in-settings', v === 'settings');
     var bar = $('px-tabbar');
     if(v !== 'wizard') renderShell();   // build first, switch afterwards
     if(app) app.style.display = v === 'wizard' ? '' : 'none';
@@ -506,12 +507,12 @@
 
   /* ---------- View: Plans ---------- */
   function viewPlans(){
-    var h = '<div class="sv"><div class="sv-head"><h1>' + e(T('Meine Pläne', 'My plans')) + '</h1>' +
-            '<button class="btn btn-primary btn-sm" onclick="PXS.newPlan()">' + ico('plus') + e(T('Neuer Plan', 'New plan')) + '</button></div>';
+    var h = '<div class="sv"><div class="sv-head"><img class="sv-mark" src="assets/app-logo.svg" alt=""><h1>' + e(T('Meine Pläne', 'My plans')) + '</h1>' +
+            (index.length ? '<button class="btn btn-primary btn-sm" onclick="PXS.newPlan()">' + ico('plus') + e(T('Neuer Plan', 'New plan')) + '</button>' : '') + '</div>';
     if(!index.length){
-      h += '<div class="empty"><img class="empty-logo" src="assets/app-logo.svg" alt="">' +
-           '<div class="empty-title">' + e(T('Noch kein Plan', 'No plan yet')) + '</div>' +
-           '<p>' + e(T('Erstelle deinen ersten Vererbungsplan. Du gehst Schritt für Schritt durch kurze Boxen, am Ende bekommst du ein PDF.', 'Create your first inheritance plan. You go through short boxes step by step and get a PDF at the end.')) + '</p>' +
+      h += '<div class="empty">' +
+           '<div class="empty-title">' + e(T('Dein erster Vererbungsplan', 'Your first inheritance plan')) + '</div>' +
+           '<p>' + e(T('Beantworte ein paar Fragen und erstelle eine druckbare Anleitung für deine Familie.', 'Answer a few questions to create a printable guide for your family.')) + '</p>' +
            '<button class="btn btn-primary" onclick="PXS.newPlan()">' + e(T('Ersten Plan erstellen', 'Create first plan')) + '</button></div>';
     } else {
       index.slice().sort(function(a, b){ return b.updated - a.updated; }).forEach(function(p){
@@ -535,7 +536,7 @@
            '<button class="btn btn-primary" onclick="PXS.tab(\'settings\')">' + e(T('Zu den Einstellungen', 'Open settings')) + '</button></div>';
     }
     h += '<button class="row-btn" onclick="PXS.restore()"><span>' + e(T('Plan aus Backup wiederherstellen', 'Restore a plan from a backup')) + '</span>' + ico('right') + '</button>';
-    return h + PX.consultCard() + '</div>';
+    return h + (index.length ? PX.consultCard() : '<button class="row-btn" onclick="PXS.link(\'' + BOOK_URL_APP + '\')"><span>' + e(T('Kostenloses Erstgespräch', 'Free consultation')) + '</span>' + ico('right') + '</button>') + '</div>';
   }
 
   /* ---------- View: Calendar ---------- */
@@ -558,7 +559,7 @@
     var today = new Date(), tKey = PX.ymd(today);
     var wd = isDe() ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     var title = first.toLocaleDateString(loc(), {month: 'long', year: 'numeric'});
-    var h = '<div class="sv"><div class="sv-head"><h1>' + e(T('Kalender', 'Calendar')) + '</h1></div>';
+    var h = '<div class="sv"><div class="sv-head"><img class="sv-mark" src="assets/app-logo.svg" alt=""><h1>' + e(T('Kalender', 'Calendar')) + '</h1></div>';
     h += '<div class="cal"><div class="cal-nav"><button aria-label="' + e(T('Vorheriger Monat', 'Previous month')) + '" onclick="PXS.month(-1)">' + ico('left') + '</button>' +
          '<div class="cal-title">' + e(title) + '</div><button aria-label="' + e(T('Nächster Monat', 'Next month')) + '" onclick="PXS.month(1)">' + ico('right') + '</button></div>';
     h += '<div class="cal-grid">' + wd.map(function(w){ return '<div class="cal-wd">' + e(w) + '</div>'; }).join('');
@@ -607,7 +608,7 @@
 
   /* ---------- View: Settings ---------- */
   function viewSettings(){
-    var h = '<div class="sv"><div class="sv-head"><h1>' + e(T('Einstellungen', 'Settings')) + '</h1></div>';
+    var h = '<div class="sv"><div class="sv-head"><img class="sv-mark" src="assets/app-logo.svg" alt=""><h1>' + e(T('Einstellungen', 'Settings')) + '</h1></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Sprache', 'Language')) + '</div><div class="seg">' +
          '<button class="' + (isDe() ? 'on' : '') + '" onclick="PXS.lang(\'de\')">Deutsch</button><button class="' + (!isDe() ? 'on' : '') + '" onclick="PXS.lang(\'en\')">English</button></div></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Jahrescheck', 'Yearly check')) + '</div>' +
@@ -616,8 +617,8 @@
          '<p class="muted">' + e(T('Erinnerungen laufen lokal auf deinem Gerät und enthalten keine Details zu deinem Plan.', 'Reminders run locally on your device and contain no details about your plan.')) + '</p></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Sicherheit', 'Security')) + '</div>' +
          '<div class="sg-row"><span>' + e(T('Passwort-Schutz: ', 'Password protection: ') + (pinOn() ? T('an', 'on') : T('aus', 'off'))) + '</span></div>' +
-         '<p class="muted">' + e(T('Optional. Mit einem Passwort (mindestens 10 Zeichen) werden alle Pläne und Termine auf diesem Gerät verschlüsselt (AES-256), und die App sperrt sich, wenn sie 30 Sekunden im Hintergrund war. Mit „Passwort zurücksetzen“ legst du mit deinem alten Passwort ein neues fest. Ohne das alte Passwort gibt es keine Wiederherstellung, dann bleibt nur, alle Daten zu löschen. Schreibe das Passwort deshalb sicher auf.',
-                                 'Optional. With a password (at least 10 characters) all plans and dates on this device are encrypted (AES-256), and the app locks after being in the background for 30 seconds. With "Reset password" you set a new one using your old password. Without the old password there is no recovery; the only way out is deleting all data. So write the password down safely.')) + '</p>' +
+         '<p class="muted">' + e(T('Optional. Mit einem Passwort (mindestens 10 Zeichen) werden alle Pläne und Termine auf diesem Gerät verschlüsselt (AES-256), und die App sperrt sich, wenn sie 30 Sekunden im Hintergrund war. Mit „Passwort zurücksetzen“ legst du mit deinem alten Passwort ein neues fest. Ohne das alte Passwort gibt es keine Wiederherstellung, dann bleibt nur, die lokalen Daten dieser App zu löschen. Schreibe das Passwort deshalb sicher auf.',
+                                 'Optional. With a password (at least 10 characters) all plans and dates on this device are encrypted (AES-256), and the app locks after being in the background for 30 seconds. With "Reset password" you set a new one using your old password. Without the old password there is no recovery; you can only reset the app by erasing its local data. So write the password down safely.')) + '</p>' +
          (pinOn() ? '<div class="sg-btns"><button class="btn btn-primary" onclick="PXS.lock()">' + e(T('Jetzt sperren', 'Lock now')) + '</button><button class="btn btn-ghost" onclick="PXS.pwChange()">' + e(T('Passwort zurücksetzen', 'Reset password')) + '</button><button class="btn btn-danger-ghost" onclick="PXS.pwRemove()">' + e(T('Passwort entfernen', 'Remove password')) + '</button></div>'
                   : '<button class="btn btn-primary btn-wide" onclick="PXS.pwSet()">' + e(T('Passwort festlegen', 'Set a password')) + '</button>') + '</div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Hilfe', 'Help')) + '</div>' +
@@ -625,10 +626,9 @@
          '<button class="row-btn" onclick="PXS.link(\'' + BOOK_URL_APP + '\')"><span>' + e(T('Kostenloses Erstgespräch buchen', 'Book a free first consultation')) + '</span>' + ico('right') + '</button></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Daten', 'Data')) + '</div>' +
          '<p class="muted">' + e(T('Deine Pläne und Termine liegen nur auf diesem Gerät, ohne Konto und ohne Cloud. Seed-Phrasen, Wallet-PINs und Passphrasen werden nie abgefragt.', 'Your plans and dates are stored only on this device, with no account and no cloud. Seed phrases, wallet PINs and passphrases are never requested.')) + '</p>' +
-         '<button class="btn btn-danger-ghost" onclick="PXS.wipe()">' + e(T('Alle Daten auf diesem Gerät löschen', 'Delete all data on this device')) + '</button></div>';
-    h += '<div class="sg"><div class="sg-title">' + e(T('Über die App', 'About')) + '</div>' +
-         '<p class="muted">Bitcoin Inheritance Planner ' + APP_VERSION + '<br>' + e(T('Entwickelt von ', 'Built by ')) + '<a href="#" onclick="PXS.link(\'https://clavastack.com\');return false;">ClavaStack</a> · ' +
-         '<a href="#" onclick="PXS.link(\'https://github.com/Schnuartz/bitcoin-inheritance-planner\');return false;">' + e(T('Open Source', 'Open source')) + '</a></p></div></div>';
+         '<button class="btn btn-danger-ghost" onclick="PXS.wipe()">' + e(T('Alle Daten dieser App löschen', 'Delete all planner data')) + '</button></div>';
+    h += '<div class="planner-about"><img src="assets/app-logo.svg" width="38" height="42" alt="">' +
+         '<strong>Bitcoin Inheritance Planner</strong><span>Version ' + e(APP_VERSION) + '</span></div></div>';
     return h;
   }
   function refreshNotifState(){
@@ -1244,15 +1244,17 @@
     ensureShell();
     PX.cleanShared();   // leftovers of an earlier share (or of version 1.0.0) are removed on every start
     // Do not load external links in the WebView
-    var logo = $('logo-link');
-    if(logo) logo.addEventListener('click', function(ev){ ev.preventDefault(); openLink('https://clavastack.com'); }, true);
+    var footer = document.querySelector('.github-footer');
+    if(footer) footer.addEventListener('click', function(ev){
+      var a = ev.target.closest('a');
+      if(a){ ev.preventDefault(); openLink(a.href); }
+    });
     var book = $('btn-book'); if(book) book.href = BOOK_URL_APP;
     try { var sb = plug('StatusBar'); sb.setStyle({style: 'DARK'}); sb.setBackgroundColor({color: '#04070B'}); } catch(err){}
 
     // Header title: app name instead of the web title (also after a language change)
     function setAppTitle(){
       var t = $('header-title-text'); if(t) t.textContent = 'Bitcoin Inheritance Planner';
-      var pf = document.querySelector('.header-brand-prefix'); if(pf) pf.style.display = 'none';
     }
     if(typeof updateHeaderLang === 'function'){
       var origHeader = updateHeaderLang;

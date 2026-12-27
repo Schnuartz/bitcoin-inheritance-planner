@@ -110,7 +110,7 @@ The Bitcoin Inheritance Planner app processes all inputs exclusively on your dev
 - **Apple 4.2 (minimum functionality):** The app is more than a website in a frame: local notifications, share sheet, print dialog, offline operation, local plans with password lock. Mention this briefly in the review notes.
 - **Crypto policies:** The app manages no money, no keys and no trading. State clearly in the review notes that it is a documentation tool.
 - **No financial advice:** The app helps with documentation and gives no investment or legal advice. This is already stated in the planner, add it to the store description if needed.
-- **License:** The planner is under CPAL-1.0. The word "ClavaStack" stays visible as a link. On phones the name addition in the header is hidden and the logo is linked; the settings page links ClavaStack as well. For your own product this is uncritical.
+- **License** The planner is under CPAL-1.0. The planner symbol identifies the app. A linked ClavaStack credit appears in the footer and Settings, alongside the project links.
 
 ## Open points before the store release
 

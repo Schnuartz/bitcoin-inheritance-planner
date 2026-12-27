@@ -1,5 +1,5 @@
 {
-  "name": "Bitcoin Inheritance Plan",
+  "name": "Bitcoin Inheritance Planner",
   "short_name": "Bitcoin Plan",
   "start_url": "./",
   "scope": "./",
@@ -8,7 +8,7 @@
   "theme_color": "#1F99E5",
   "icons": [
     {
-      "src": "assets/clavastack-logo.png",
+      "src": "assets/planner-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

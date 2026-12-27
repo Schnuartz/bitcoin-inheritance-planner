@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bitcoin Inheritance Plan &#8211; ClavaStack</title>
-<link rel="icon" href="assets/clavastack-logo.png" type="image/png">
+<link rel="icon" href="assets/app-logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/planner-512.png">
 <meta name="theme-color" content="#04070B">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <style>.secret-warn{border-color:#ff7a7a!important;box-shadow:0 0 0 2px rgba(255,122,122,.35)!important}</style>
@@ -214,12 +215,15 @@ select.form-control option { background: var(--specter-dark-accent); }
 .github-footer { text-align: center; padding: 20px 24px 32px; }
 .github-footer a { color: var(--specter-light-secondary); font-size: 0.72rem; text-decoration: none; opacity: 0.6; }
 .github-footer a:hover { opacity: 1; color: var(--specter-light); }
-.header-brand-prefix { display: inline; }
+.github-footer { color: #a4b7c8; font-size: .83rem; line-height: 1.6; }
+.github-footer a { display:inline-flex; align-items:center; opacity:1; min-height:40px; font-size:inherit; }
+.github-footer .makers a { color: #e4f2ff; font-weight:700; }
+.github-footer nav { display:flex; flex-wrap:wrap; gap:0 20px; justify-content:center; }
+.github-footer nav a { color:#80caff; }
 @media (max-width: 640px) {
- .header-brand-prefix { display: none; }
  .app-header { padding: 0 12px; gap: 8px; height: auto; min-height: 52px; align-items: center; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
- .app-header img { height: 24px; }
- .app-header-title { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+ .app-header img { height: 28px; width: 25px; }
+ .app-header-title { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none; flex:1 1 124px; white-space: normal; }
  .app-header-offline { width: 100%; margin-left: 0; justify-content: flex-start; gap: 8px; }
  .app-header-offline-badge { font-size: 0.7rem; padding: 6px 10px; }
  .btn-offline-mini { padding: 7px 10px; font-size: 0.7rem; }
@@ -366,8 +370,8 @@ select.form-control option { background: var(--specter-dark-accent); }
 <body>
 <div id="app-ui">
   <header class="app-header">
-    <img src="assets/clavastack-logo.png" alt="ClavaStack">
-    <span class="app-header-title" id="header-title"><span class="header-brand-prefix">ClavaStack </span><span id="header-title-text">Bitcoin Inheritance Plan</span></span>
+    <img src="assets/app-logo.svg" alt="" width="32" height="36">
+    <span class="app-header-title" id="header-title"><span id="header-title-text">Bitcoin Inheritance Planner</span></span>
     <a id="btn-book" href="https://clavastack.com/security-talk" class="btn-book-consult" target="_blank" rel="noopener">Book Free Consultation</a>
     <div class="app-header-lang-switch" id="lang-switch">
       <button type="button" class="app-header-lang-btn" id="lang-toggle" onclick="toggleLangDropdown()">
@@ -407,7 +411,7 @@ select.form-control option { background: var(--specter-dark-accent); }
 <div id="pdf-document">
 <div id="compact-pages"></div>
   <div id="pdf-rh">
-    <img src="assets/clavastack-logo.png" alt="ClavaStack Logo">
+    <img src="assets/app-logo.svg" alt="Bitcoin Inheritance Planner">
     <div id="pdf-rh-title">BITCOIN-NACHLASSPLAN</div>
     <div id="pdf-rh-url"><a href="https://clavastack.com">www.clavastack.com</a></div>
   </div>
@@ -964,8 +968,8 @@ document.documentElement.lang = LANG;
 var STRINGS = {
   en:{
     pageTitle:'Bitcoin Inheritance Plan – ClavaStack',
-    headerTitle:'Bitcoin Inheritance Plan',
-    bookBtn:'Free Initial Consulting',
+    headerTitle:'Bitcoin Inheritance Planner',
+    bookBtn:'Free consultation',
     githubLink:'Open Source on GitHub',
     homeBtn:'Home',
     stepLabel:function(p,t){ return 'Step '+p+' of '+t; },
@@ -1402,8 +1406,8 @@ var STRINGS = {
   },
   de:{
     pageTitle:'Bitcoin-Nachlassplan – ClavaStack',
-    headerTitle:'Bitcoin-Nachlassplan',
-    bookBtn:'Kostenloses Erstgespräch buchen',
+    headerTitle:'Bitcoin-Vererbungsplaner',
+    bookBtn:'Erstgespräch',
     githubLink:'Open Source auf GitHub',
     homeBtn:'Startseite',
     stepLabel:function(p,t){ return 'Schritt '+p+' von '+t; },
@@ -1879,8 +1883,14 @@ function updateHeaderLang(){
   if(book) book.textContent=L('bookBtn');
   var home=document.getElementById('btn-home');
   if(home){ home.textContent=L('homeBtn'); home.href=LANG==='de'?'/de/':'/'; }
-  var ll=document.getElementById('logo-link');
-  if(ll) ll.href=LANG==='de'?'/de/':'/';
+  var csHost='https://clavastack.com'+(LANG==='de'?'/de':'');
+  var maker=document.getElementById('planner-credit');
+  if(maker) maker.textContent=LANG==='de'?'Von den Machern von':'From the makers of';
+  document.querySelectorAll('.github-footer [data-cs]').forEach(function(a){ a.href=csHost+a.getAttribute('data-cs'); });
+  var tools=document.getElementById('planner-tools');
+  if(tools) tools.textContent=LANG==='de'?'Weitere Tools':'More tools';
+  var plannerSite=document.getElementById('planner-site');
+  if(plannerSite) plannerSite.href='https://bitcoininheritance.app/'+(LANG==='de'?'de/':'');
   var gf=document.getElementById('github-footer-link');
   if(gf) gf.textContent=L('githubLink');
   document.title=L('pageTitle');
@@ -2298,7 +2308,7 @@ function usedScExcept(seedIdx){ var u={}; for(var i=0;i<state.seeds.length;i++){
 function scOptionsFor(seedIdx,curVal,deviceOnly){ var used=usedScExcept(seedIdx),pairs=allScPairs(),h=""; for(var i=0;i<pairs.length;i++){ var p=pairs[i]; if(deviceOnly!=null && parseInt(p.v.split("-")[0])!==deviceOnly) continue; if(used[p.v] && p.v!==curVal) continue; h+='<option value="'+p.v+'"'+(p.v===curVal?" selected":"")+'>'+esc(p.l)+'</option>'; } return h; }
 
 
-var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v47';
+var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v48';
 var OFFLINE_FONT_CSS_URL = 'fonts/fonts.css';
 function collectOfflineAssetUrls(){
  var seen = {};
@@ -2316,7 +2326,8 @@ function collectOfflineAssetUrls(){
  add('./assets/compact-plan.css');
  add('./sw.js');
  add('./site.webmanifest');
- add('assets/clavastack-logo.png');
+ add('assets/app-logo.svg');
+ add('assets/planner-512.png');
  add('assets/products/smartcard.png');
  ['assets/diagram/backup-paper-rip-mask2.png','assets/diagram/backup-tamper-evident-bag-mask2.png','assets/diagram/backup-paper-mask2.png','assets/diagram/backup-metal-mask2.png','assets/diagram/smartcard-mask2.png','assets/diagram/seed-mask2.png'].forEach(add);
  add(RITREK_LOGO_URL);
@@ -2648,7 +2659,7 @@ function renderIntro(){
  return '<div class="section-card"><div class="section-card-body start-screen">'
  +'<h1>'+L('introH1')+'</h1>'
  +'<p>'+L('introP')+'</p>'
- +'<p class="wizard-hint" style="margin-top:-8px;margin-bottom:18px;">'+L('offlineReadyHint')+'</p>'
+ +'<p class="wizard-hint web-cache-hint" style="margin-top:-8px;margin-bottom:18px;">'+L('offlineReadyHint')+'</p>'
  +'<button class="btn btn-primary" onclick="go(1)">'+L('start')+'</button>'
  +'<div style="margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">'
  +'<button class="btn btn-subtle" onclick="prepareOfflineNow()">'+L('offlinePreloadBtn')+'</button>'
@@ -5743,24 +5754,22 @@ document.addEventListener("DOMContentLoaded", function(){
     var sw=document.getElementById('lang-switch');
     if(sw && !sw.contains(e.target)) sw.classList.remove('is-open');
   });
-  var logoImg=document.querySelector('.app-header > img');
-  if(logoImg){
-    var logoLink=document.createElement('a');
-    logoLink.id='logo-link';
-    logoLink.href=LANG==='de'?'/de/':'/';
-    logoLink.target='_top';
-    logoLink.style.cssText='display:flex;align-items:center;flex-shrink:0;line-height:0;';
-    logoImg.parentNode.insertBefore(logoLink,logoImg);
-    logoLink.appendChild(logoImg);
-  }
  registerOfflineSupport();
 });
 </script>
-<script src="assets/compact-plan.js?v=1"></script>
-<script src="diagram.js?v=20261216-38"></script>
+<script src="assets/compact-plan.js?v=2"></script>
+<script src="diagram.js?v=20261227-39"></script>
 <div style="text-align:center;padding:0 24px;">
   <button type="button" id="offline-status-badge" class="app-header-offline-badge is-checking" onclick="prepareOfflineNow()" aria-live="polite" title="Prepare offline cache"><span class="offline-status-dot" aria-hidden="true"></span><span id="offline-status-text">Offline available</span><span id="offline-status-check" class="offline-status-check" hidden>✓</span></button>
 </div>
-<div class="github-footer"><a id="github-footer-link" href="https://github.com/Schnuartz/bitcoin-inheritance-planner" target="_blank" rel="noopener">Open Source on GitHub</a></div>
+<footer class="github-footer">
+  <div class="makers"><span id="planner-credit">From the makers of</span> <a href="https://clavastack.com" data-cs="" target="_blank" rel="noopener noreferrer">ClavaStack</a></div>
+  <nav>
+    <a id="planner-site" href="https://bitcoininheritance.app/" target="_blank" rel="noopener noreferrer">Website</a>
+    <a id="planner-tools" href="https://clavastack.com/tools" data-cs="/tools" target="_blank" rel="noopener noreferrer">More tools</a>
+    <a href="https://clavastack.com/products" data-cs="/products" target="_blank" rel="noopener noreferrer">Shop</a>
+    <a id="github-footer-link" href="https://github.com/Schnuartz/bitcoin-inheritance-planner" target="_blank" rel="noopener">Open Source on GitHub</a>
+  </nav>
+</footer>
 </body>
 </html>

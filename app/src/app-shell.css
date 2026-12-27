@@ -2,7 +2,7 @@
 
 /* ---- Base layout with bottom bar ---- */
 html.native-app body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-html.native-app .btn-book-consult, html.native-app .app-header-lang-switch { display: none !important; }
+html.native-app .btn-book-consult, html.native-app .app-header-lang-switch, html.native-app .web-cache-hint { display: none !important; }
 #px-plan-tag { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 700; color: var(--specter-primary); padding: 6px 12px; border: 1px solid rgba(31,153,229,0.4); border-radius: 999px; background: rgba(31,153,229,0.1); }
 .ico { width: 22px; height: 22px; flex: 0 0 22px; }
 
@@ -12,7 +12,7 @@ html.native-app .btn-book-consult, html.native-app .app-header-lang-switch { dis
 #px-tabbar .tab.on::before { content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 4px 4px; background: var(--specter-primary); }
 
 /* ---- Views ---- */
-#px-shell { min-height: 100vh; }
+#px-shell { min-height: calc(100vh - 172px); }
 .sv { max-width: 720px; margin: 0 auto; padding: 18px 16px 24px; }
 .sv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .sv h1 { font-size: 1.5rem; font-weight: 800; color: var(--specter-light); }
@@ -41,7 +41,21 @@ html.native-app .btn-book-consult, html.native-app .app-header-lang-switch { dis
 .pc-actions .btn { flex: 1; min-height: 46px; }
 .empty { text-align: center; padding: 34px 20px; background: var(--specter-dark-secondary); border: 1px dashed #3a4a5a; border-radius: 12px; margin-bottom: 18px; }
 .empty.small { padding: 22px 18px; }
-.empty-logo { width: 92px; height: 92px; margin-bottom: 10px; }
+.sv-mark { width: 29px; height: 33px; flex: none; }
+.sv-head h1 { margin-right: auto; line-height: 1.15; }
+.sv-head { flex-wrap: wrap; }
+@media (max-width: 380px) {
+  .sv-head { gap: 7px; }
+  .sv-head h1 { font-size: 1.22rem; }
+  .sv-head .btn-sm { padding-inline: 9px; font-size: .75rem; }
+}
+.planner-about { display:grid; justify-items:center; gap:6px; padding-top:14px; }
+.planner-about span { color:var(--specter-light-secondary); font-size:.84rem; }
+html.native-app .github-footer { padding: 0 16px 16px; }
+html.native-app:not(.in-settings) .github-footer nav { display:none; }
+html.native-app.in-settings .sv { padding-bottom: 4px; }
+html.native-app.in-settings .github-footer nav { max-width:460px; margin:auto; }
+html.native-app.in-settings .github-footer a { min-height:44px; }
 .empty-title { font-size: 1.1rem; font-weight: 800; color: var(--specter-light); margin-bottom: 8px; }
 .empty p { color: var(--specter-light-secondary); font-size: 0.86rem; line-height: 1.55; margin: 0 auto 16px; max-width: 420px; }
 .empty.small p { margin-bottom: 0; }

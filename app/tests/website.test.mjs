@@ -44,7 +44,17 @@ test('website does not duplicate the logo inline and keeps no dead logo file', (
   const html = read('index.html');
   assert.ok(!html.includes('data:image/png;base64'), 'no inline base64 logo');
   assert.ok(!existsSync(join(repoRoot, 'logo_b64.txt')), 'unused logo_b64.txt removed');
-  assert.ok(html.includes('assets/clavastack-logo.png'), 'logo is loaded from the shared asset');
+  assert.ok(html.includes('assets/app-logo.svg'), 'header uses the planner symbol');
+  assert.equal(read('assets/app-logo.svg'), read('app/src/app-logo.svg'));
+  assert.ok(readFileSync(join(repoRoot,'assets/planner-512.png')).equals(readFileSync(join(appRoot,'resources/play-store-icon-512.png'))));
+  for (const asset of ['assets/app-logo.svg', 'assets/planner-512.png']) {
+    assert.ok(read('sw.js').includes(asset) && html.includes(asset));
+  }
+  for (const page of [html, read('diagram.js'), read('assets/compact-plan.js')]) {
+    assert.ok(!page.includes('assets/clavastack-logo.png'));
+  }
+  assert.ok(html.includes('Von den Machern von') && html.includes('From the makers of'));
+  for (const path of ['/tools', '/products']) assert.ok(html.includes('https://clavastack.com' + path));
 });
 
 test('dead code removed from the website core', () => {

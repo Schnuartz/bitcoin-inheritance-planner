@@ -308,7 +308,7 @@ window.CompactPlan = (function(){
 
   function sheet(){
     return '<article class="cp-page"><div class="cp-head">'
-      +icon('assets/clavastack-logo.png')+'<div><div class="cp-kicker">ClavaStack &nbsp; / &nbsp; '+t('Kompakt','Compact')+'</div>'
+      +icon('assets/app-logo.svg')+'<div><div class="cp-kicker">ClavaStack &nbsp; / &nbsp; '+t('Kompakt','Compact')+'</div>'
       +'<h1>'+t('Bitcoin-Nachlassplan','Bitcoin inheritance plan')+'</h1></div>'
       +'<div class="cp-date">'+small(t('Stand','Updated'))+strong(todayStr())+'</div><b class="cp-number"></b></div>'
       +'<div class="cp-content"></div><div class="cp-foot">'+line(field(t('Notizen','Notes'),null,2),field(t('Unterschrift','Signature')))

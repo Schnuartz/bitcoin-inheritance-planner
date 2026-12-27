@@ -373,7 +373,7 @@
         var pageMarkers=markers.replace(/id="dg-arrow-/g,'id="dg-arrow-'+page+'-');
         var pagePaths=paths.replace(/url\(#dg-arrow-/g,'url(#dg-arrow-'+page+'-');
         var pageCards=cards.filter(function(c){var p=positions[c.id];return p.y>=start && p.y+p.h<=end;}).map(function(c){return c.html;}).join('');
-        var header=page===0?'<div class="dg-paper-head"><div class="dg-paper-brand"><img src="assets/clavastack-logo.png" alt=""><div><span>'+tr('GESAMTDIAGRAMM','FULL DIAGRAM')+'</span><strong>'+diagramTitle()+'</strong></div></div><div class="dg-paper-legend">'+printLegend+'</div><div class="dg-paper-seeds"><div class="dg-seed-key">'+key+'</div></div></div>':'';
+        var header=page===0?'<div class="dg-paper-head"><div class="dg-paper-brand"><img src="assets/app-logo.svg" alt=""><div><span>'+tr('GESAMTDIAGRAMM','FULL DIAGRAM')+'</span><strong>'+diagramTitle()+'</strong></div></div><div class="dg-paper-legend">'+printLegend+'</div><div class="dg-paper-seeds"><div class="dg-seed-key">'+key+'</div></div></div>':'';
         sheets.push('<section class="dg-print-sheet">'+header+'<div class="dg-print-window'+(page?' dg-print-window-next':'')+'"><div class="dg-canvas" style="width:'+width+'px;height:'+Math.max(320,maxY)+'px;transform:scale(.73) translateY(-'+start+'px)"><svg class="dg-edges" viewBox="0 0 '+width+' '+Math.max(320,maxY)+'" aria-hidden="true"><defs>'+pageMarkers+'</defs>'+pagePaths+dots+'</svg>'+pageCards+'</div></div></section>');
       }
       return '<div class="dg-print-pages">'+sheets.join('')+'</div>';
@@ -510,7 +510,7 @@
     measure.remove();
     var legendItems=[['seed','Seed'],['derived','BIP85'],['device',tr('Gerät','Device')],['wallet','Wallet'],['multisig','Multisig'],['liana','Liana'],['backup','Backup']];
     var legend=legendItems.filter(function(item){return g.nodes.some(function(n){return n.kind===item[0] || item[0]==='wallet'&&n.kind==='software';});}).map(function(item){return legendHtml(item[0],item[1],g);}).join('');
-    var header='<div class="dg-paper-head dg-card-head"><div class="dg-paper-brand"><img src="assets/clavastack-logo.png" alt=""><div><span>'+tr('DIAGRAMMKARTEN','DIAGRAM CARDS')+'</span><strong>'+diagramTitle()+'</strong></div></div><div class="dg-paper-legend">'+legend+'</div></div>';
+    var header='<div class="dg-paper-head dg-card-head"><div class="dg-paper-brand"><img src="assets/app-logo.svg" alt=""><div><span>'+tr('DIAGRAMMKARTEN','DIAGRAM CARDS')+'</span><strong>'+diagramTitle()+'</strong></div></div><div class="dg-paper-legend">'+legend+'</div></div>';
     main.innerHTML='<div class="dg-print-pages">'+pages.map(function(items){return '<section class="dg-print-sheet">'+header+'<div class="dg-card-page">'+items.join('')+'</div></section>';}).join('')+'</div>';
   }
   function paint(printLayout){
@@ -520,7 +520,7 @@
       return used?legendHtml(kind,label,g):'';
     }
     var usedKinds={seed:['seed'],derived:['derived'],device:['device'],wallet:['wallet','software'],multisig:['multisig'],liana:['liana'],backup:['backup']};
-    host.innerHTML='<div class="dg-shell'+(printLayout?' dg-paper-mode':'')+'"><div class="dg-toolbar"><div class="dg-title"><span class="dg-print-logo" aria-label="ClavaStack">CLAVA<span>STACK</span></span><div><div class="dg-kicker">'+(viewMode==='overview'?tr('GESAMTDIAGRAMM','FULL DIAGRAM'):tr('DIAGRAMMKARTEN','DIAGRAM CARDS'))+'</div><h1>'+diagramTitle()+'</h1></div></div><div class="dg-actions">'+
+    host.innerHTML='<div class="dg-shell'+(printLayout?' dg-paper-mode':'')+'"><div class="dg-toolbar"><div class="dg-title"><img class="dg-print-logo" src="assets/app-logo.svg" alt="Bitcoin Inheritance Planner" width="24" height="27"><div><div class="dg-kicker">'+(viewMode==='overview'?tr('GESAMTDIAGRAMM','FULL DIAGRAM'):tr('DIAGRAMMKARTEN','DIAGRAM CARDS'))+'</div><h1>'+diagramTitle()+'</h1></div></div><div class="dg-actions">'+
       '<button type="button" class="dg-tab'+(viewMode==='overview'?' active':'')+'" onclick="setDiagramMode(\'overview\')">'+tr('Gesamtdiagramm','Full diagram')+'</button>'+
       '<button type="button" class="dg-tab'+(viewMode==='cards'?' active':'')+'" onclick="setDiagramMode(\'cards\')">'+tr('Diagrammkarten','Diagram cards')+'</button>'+
       '<button type="button" class="dg-print" onclick="printDiagram()">'+symbolHtml('printer')+tr('Als PDF drucken','Print PDF')+'</button>'+
