@@ -29,6 +29,8 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
       .replace(/export const RELEASE = \{[\s\S]*?\} as const;/,"export const RELEASE = "+JSON.stringify(release)+" as const;")
       .replaceAll("app-release.apk",file)
       .replaceAll('platformValue: "Android"','platformValue: "Android 7.0+"')
+      .replace(/There is no recovery, by design\.[^"]+/, "Only your app password can unlock your saved plans. If you confirm “Delete all data” in the app, it permanently erases the planner’s local data. Your phone’s other data stays intact. Before you reset the app, check that you have a backup of each plan you need and the password for any encrypted backup.")
+      .replace(/Es gibt keine Wiederherstellung, mit Absicht\.[^"]+/, "Nur mit deinem App-Passwort kannst du deine gespeicherten Pläne öffnen. Wenn du „Alle Daten löschen“ in der App bestätigst, löschst du die lokalen Daten des Planers unwiderruflich. Die übrigen Daten auf deinem Handy bleiben erhalten. Prüfe vorher, ob du für jeden benötigten Plan ein Backup und bei verschlüsselten Backups auch das zugehörige Passwort hast.")
       .replace("Scan to open the release","Scan to open this page on your phone")
       .replace("Scannen, um das Release zu öffnen","Scannen und auf dem Handy öffnen");
     await writeFile(join(scratch,"copy.ts"),copy);
