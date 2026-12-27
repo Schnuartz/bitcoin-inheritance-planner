@@ -8,7 +8,7 @@ The app is a Capacitor wrapper around the existing planner. There is still only 
 |---|---|
 | App name | Bitcoin Inheritance Planner |
 | Bundle ID / application ID | `com.clavastack.inheritanceplanner` |
-| Version | set by CI from the run number (1.0.N) |
+| Android version | Release tags set the version name. CI uses the run number for the version code and 1.0.N for untagged builds. |
 | Logo | `resources/logo.svg`, sources in `resources/`, generated with `npm run assets` |
 
 To change name or ID: edit `capacitor.config.json` (name, ID), then `applicationId` and `namespace` in `android/app/build.gradle` and `PRODUCT_BUNDLE_IDENTIFIER` / `CFBundleDisplayName` in the Xcode project and `ios/App/App/Info.plist`. The ID cannot be changed after the first store upload.
@@ -28,6 +28,12 @@ To change name or ID: edit `capacitor.config.json` (name, ID), then `application
 - **First consultation:** A "Free first consultation" card on the start page and the summary, linking to `clavastack.com/security-talk` (with `?utm_source=inheritance-planner-app` in the app). **Please review the wording**, it promises that the consultation goes through the plan together in the app.
 - **Printing/PDF:** The Android print dialog does not report "afterprint". The app triggers it itself when returning to the app, so the print mode of the graphic does not get stuck. The graphic prints in landscape. Before the first print a hint explains how to pick "Save as PDF" (can be turned off).
 - **Native adjustments:** PDF through the system print dialog, plan file through the share sheet, back button, fonts bundled locally (no Google Fonts request), no service worker, no `INTERNET` permission (the app cannot open network connections), a Content Security Policy (`connect-src 'self'`, in the shared `index.html`; the website also sends it as an HTTP header). Files for the share sheet live in `cache/shared/` only and are removed at app start, on lock, after "Delete all data" and a minute after sharing.
+
+## Android direct download and Zapstore
+
+The [download site](https://bitcoininheritance.app/) and [Zapstore](https://zapstore.dev/apps/com.clavastack.inheritanceplanner) distribute the same signed APK from [GitHub Releases](https://github.com/Schnuartz/bitcoin-inheritance-planner/releases). The launch version was 1.0.2 (version code 31). Installation and an update from 1.0.1 were tested in an Android 13 emulator.
+
+Zapstore follows GitHub releases matching the [listing configuration](../zapstore.yaml). Check the public listing after a release. The download site pins a specific APK and checksum. Follow the [site release checklist](landing/README.md) to update it.
 
 ## Android: Google Play
 

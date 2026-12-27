@@ -1,0 +1,25 @@
+.domainBar {border-block:1px solid #ffffff15;background:#070d14;color:#d1d5db}
+.domainBar .wrap,.domainBar nav,.domainBrand,.apkMeta a {display:flex;align-items:center}
+.domainBar .wrap {min-height:76px;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.domainBar nav {gap:30px;font-size:.95rem;font-weight:600}
+.domainBrand {gap:9px;color:white;font-size:1.28rem;font-weight:750;letter-spacing:-.03em}
+.domainBar a:hover,.apkMeta a:hover,.soon a:hover {color:#fcfcfc}
+.domainBar nav [lang] {border:1px solid #3a526a;border-radius:20px;padding:5px 15px}
+.apkMeta a,.soon a,.certificate a {gap:6px;color:#6cc3f5;font-weight:600}
+.apkMeta a+a {margin-left:7px}
+.releaseFilm {padding:clamp(38px,6vw,80px) 24px 0;max-width:1010px;margin:auto}
+.releaseFilm video {display:block;width:100%;height:auto;border-radius:20px;border:1px solid #273543;background:#04070b;box-shadow:0 15px 64px #0f395642}
+.certificate {margin-top:8px;font-size:14px;max-width:26rem}
+.certificate summary {cursor:pointer;color:#6cc3f5}
+.certificate code {display:block;overflow-wrap:anywhere;white-space:normal}
+a:focus-visible,summary:focus-visible {outline:3px solid #6cc3f5;outline-offset:3px}
+@media (max-width:760px) {
+  header.domainBar nav a:not([lang]) {display:none}
+  .domainBar .wrap {min-height:66px;padding:12px 20px}
+  .domainBar nav {gap:16px;font-size:.87rem}
+  footer.domainBar {padding-bottom:85px}
+  .releaseFilm {padding-inline:16px}
+  .releaseFilm video {border-radius:12px}
+  .stickyBar {padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce) {html{scroll-behavior:auto}}

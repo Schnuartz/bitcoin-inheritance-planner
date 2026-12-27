@@ -5,24 +5,28 @@ release_filter: '^app-v'
 match: '\.apk$'
 
 name: Bitcoin Inheritance Planner
-summary: Create a Bitcoin inheritance plan as a PDF and check it yearly. No seeds.
+summary: Create a printable Bitcoin inheritance plan offline and review it every year.
 description: |
-  Build a clear inheritance plan for your Bitcoin setup, step by step, and get a readable PDF that guides your heirs through recovery without prior knowledge.
+  Leave your family a guide to your Bitcoin wallets, backups and trusted contacts. The planner walks you through your setup and turns it into a printable PDF in English or German.
 
-  - Guided wizard in clear boxes: hardware wallets, seeds and backups, software wallets, exchanges, password manager, multisig, Liana, timelock recovery, trusted contacts
-  - No secrets in the app: you write seed phrases, PINs and passphrases by hand into the printed PDF
-  - Visual overview of your seeds, wallets and backups
-  - Yearly check: pick a fixed date, the app reminds you once a year and gives you a checklist tailored to your plan, also included as a page in the PDF
-  - Optional password lock with AES-256 encryption of everything on the device
-  - Back up your plan to a password manager such as Bitwarden
-  - English and German, works fully offline
+  - Map hardware and software wallets, exchanges, multisig setups and timelocks.
+  - Choose a detailed guide or a compact plan with room for handwritten notes.
+  - Keep multiple plans on your device, set an optional password and export encrypted backups.
+  - Set a yearly reminder and work through a checklist tailored to your plan.
+
+  The Android app works offline without an account or Internet permission. It does not hold or move bitcoin. Never enter wallet seed words, PINs or passphrases. Keep your printed plan and backups secure.
 tags:
   - bitcoin
   - inheritance
   - security
 license: CPAL-1.0
-website: https://clavastack.com
+website: https://bitcoininheritance.app
 icon: app/resources/play-store-icon-512.png
+images:
+  - app/landing/media/summary-en.png
+  - app/landing/media/dev-en.png
+  - app/landing/media/multisig-en.png
+  - app/landing/media/reminder-en.png
 
 # Do not let remote sources (GitHub, Play Store) override the text above.
 metadata_sources: []

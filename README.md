@@ -93,6 +93,10 @@ The current `index.html` runs live at **[clavastack.com/inheritance-planner](htt
 
 ## Mobile app (Android and iOS)
 
+**Android** · [Download the signed APK](https://bitcoininheritance.app/#download) · [Install from Zapstore](https://zapstore.dev/apps/com.clavastack.inheritanceplanner) · [GitHub releases and checksums](https://github.com/Schnuartz/bitcoin-inheritance-planner/releases/latest)
+
+The Android release requires Android 7.0 or later. Compare the APK SHA-256 with the checksum on its GitHub release. The signing certificate SHA-256 is `cfe1eb4494099a4bea164858e24e06c5485aa6c3dbeae2a62266cc87397bb0f0`.
+
 The planner also ships as a mobile app, **Bitcoin Inheritance Planner**, built with [Capacitor](https://capacitorjs.com). It lives in [`app/`](app/README.md) and is built from the same core files as this website plus app-only features (password lock, plans list, calendar, yearly check, backup to a password manager). The website does not contain those features. GitHub Actions builds the app automatically when `app/` or the shared core files change.
 
 ## Security notice
