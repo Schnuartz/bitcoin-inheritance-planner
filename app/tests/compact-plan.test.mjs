@@ -62,7 +62,7 @@ test('missing sources stay unassigned and stale BIP85 fields never turn accounts
   assert.doesNotMatch(build(p),/cp-star|source missing/);
 });
 
-test('Blink and Wallet of Satoshi non-custodial are not treated as BIP85/BIP39 wallets',()=>{
+test('Blink and Wallet of Satoshi non-custodial support BIP39/BIP85 recovery',()=>{
   const p=planner();
   p.LANG='en';
   Object.assign(p.state.sw,{
@@ -71,13 +71,14 @@ test('Blink and Wallet of Satoshi non-custodial are not treated as BIP85/BIP39 w
     phoneSeed:['0','0'],phoneIdx:['4','4'],phoneB85:[true,true],phoneWords:[12,12]
   });
   const html=build(p);
-  assert.equal((html.match(/class="cp-star/g)||[]).length,0);
-  assert.doesNotMatch(html,/Index 4|BIP85 ·|BIP85 aus/);
+  assert.equal((html.match(/class="cp-star/g)||[]).length,1);
+  assert.equal((html.match(/class="cp-leaf"/g)||[]).length,2);
+  assert.match(html,/Index 4/);
   assert.match(html,/Phone 1/);
   assert.match(html,/Phone 2/);
-  assert.doesNotMatch(html,/12 Wörter|24 Wörter/);
   assert.match(p.standardPdfHtml(),/Blink/);
   assert.match(p.standardPdfHtml(),/Wallet of Satoshi/);
+  assert.match(p.standardPdfHtml(),/BIP85/);
 });
 
 test('offline-only fields, backup locations, account numbers and multisig references',()=>{
@@ -112,12 +113,13 @@ test('catalog classifications match custody models and BIP85 capabilities',()=>{
   assert.equal(p.getSwWallet('Blink').dualMode, true);
   assert.equal(p.getSwWallet('Fedi').federated, true);
   assert.equal(p.getSwWallet('Aqua Wallet').url, 'https://aqua.net');
-  assert.equal(p.swCanBip85(p.getSwWallet('Blink')), false);
-  assert.equal(p.swCanBip85(p.getSwWallet('Wallet of Satoshi')), false);
+  assert.equal(p.swCanBip85(p.getSwWallet('Blink')), true);
+  assert.equal(p.swCanBip85(p.getSwWallet('Wallet of Satoshi')), true);
   assert.equal(p.swCanBip85(p.getSwWallet('Electrum')), false);
-  assert.equal(p.swCanBip85(p.getSwWallet('Primal')), false);
-  assert.equal(p.swCanBip85(p.getSwWallet('Coinsnap POS')), false);
-  assert.equal(p.swCanBip85(p.getSwWallet('BlitzWallet')), false);
+  assert.equal(p.swCanBip85(p.getSwWallet('Fedi')), true);
+  assert.equal(p.swCanBip85(p.getSwWallet('Primal')), true);
+  assert.equal(p.swCanBip85(p.getSwWallet('Coinsnap POS')), true);
+  assert.equal(p.swCanBip85(p.getSwWallet('BlitzWallet')), true);
   assert.equal(p.swCanBip85(p.getSwWallet('Sparrow Wallet')), true);
   assert.equal(Array.from(p.swWords(p.getSwWallet('Aqua Wallet'))).join(','), '12');
   assert.equal(Array.from(p.swWords(p.getSwWallet('Sparrow Wallet'))).join(','), '12,24');
