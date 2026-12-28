@@ -19,8 +19,6 @@
     CHAPTER_COPY.de.reminder = ['Jahrescheck', 'Einmal im Jahr prüfen, ob dein Setup noch stimmt, mit Termin und Checkliste.'];
   }
 
-  var BOOK_URL = 'https://clavastack.com/security-talk';
-  var BOOK_URL_APP = BOOK_URL + '?utm_source=inheritance-planner-app';
   var NOTIF_ID = 4711;
 
   function isDe(){ return typeof LANG !== 'undefined' && LANG === 'de'; }
@@ -747,11 +745,10 @@
 
   /* ---------- First-consultation card ---------- */
   function consultCard(){
-    var url = NATIVE ? BOOK_URL_APP : BOOK_URL;
-    return '<div class="px-consult"><div class="px-consult-text"><strong>' + e(T('Kostenloses Erstgespräch', 'Free first consultation')) + '</strong>' +
-      '<span>' + e(T('Im kostenlosen Erstgespräch gehen wir deinen Plan gemeinsam mit dir in dieser App durch und beantworten deine Fragen.',
-                     'In the free first consultation we go through your plan together with you in this app and answer your questions.')) + '</span></div>' +
-      '<a class="btn btn-primary" href="' + e(url) + '" target="_blank" rel="noopener">' + e(T('Erstgespräch buchen', 'Book consultation')) + '</a></div>';
+    return '<div class="px-consult"><div class="px-consult-text"><strong>' + e(T('Kostenloses Sicherheitsgespräch', 'Free security call')) + '</strong>' +
+      '<span>' + e(T('Wir gehen deinen Nachlassplan gemeinsam mit dir durch und beantworten deine Fragen zur Bitcoin-Sicherheit.',
+                     'We’ll review your inheritance plan with you and answer your questions about Bitcoin security.')) + '</span></div>' +
+      (NATIVE ? '' : '<a class="btn btn-primary" href="' + e(securityTalkUrl()) + '" target="_blank" rel="noopener noreferrer">' + e(L('bookBtn')) + '</a>') + '</div>';
   }
 
   function summaryExtras(){

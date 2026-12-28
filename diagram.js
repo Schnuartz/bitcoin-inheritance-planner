@@ -2,7 +2,10 @@
 (function(){
   var viewMode = 'overview';
   function tr(de,en){ return LANG==='de'?de:en; }
-  function diagramTitle(){ return tr('ClavaStack-Bitcoin-Sicherheitsübersicht','ClavaStack Bitcoin Security Overview'); }
+  function diagramTitle(){ return tr('Bitcoin-Sicherheitsübersicht','Bitcoin Security Overview'); }
+  function printBrand(){
+    return '<div class="dg-print-brand">Bitcoin Inheritance Planner &nbsp; '+pdfSiteLink()+'</div><div class="pdf-credit">'+L('pdfCredit')+'</div>';
+  }
   function safe(v){ return esc(v==null?'':v); }
   function label(v,fallback){ return String(v||fallback); }
   function node(id,kind,title,lines,layer,icon,symbol){ return {id:id,kind:kind,title:title,lines:(lines||[]).filter(Boolean),layer:layer,icon:icon||'',symbol:symbol||''}; }
@@ -374,7 +377,7 @@
         var pagePaths=paths.replace(/url\(#dg-arrow-/g,'url(#dg-arrow-'+page+'-');
         var pageCards=cards.filter(function(c){var p=positions[c.id];return p.y>=start && p.y+p.h<=end;}).map(function(c){return c.html;}).join('');
         var header=page===0?'<div class="dg-paper-head"><div class="dg-paper-brand"><img src="assets/app-logo.svg" alt=""><div><span>'+tr('GESAMTDIAGRAMM','FULL DIAGRAM')+'</span><strong>'+diagramTitle()+'</strong></div></div><div class="dg-paper-legend">'+printLegend+'</div><div class="dg-paper-seeds"><div class="dg-seed-key">'+key+'</div></div></div>':'';
-        sheets.push('<section class="dg-print-sheet">'+header+'<div class="dg-print-window'+(page?' dg-print-window-next':'')+'"><div class="dg-canvas" style="width:'+width+'px;height:'+Math.max(320,maxY)+'px;transform:scale(.73) translateY(-'+start+'px)"><svg class="dg-edges" viewBox="0 0 '+width+' '+Math.max(320,maxY)+'" aria-hidden="true"><defs>'+pageMarkers+'</defs>'+pagePaths+dots+'</svg>'+pageCards+'</div></div></section>');
+        sheets.push('<section class="dg-print-sheet">'+printBrand()+header+'<div class="dg-print-window'+(page?' dg-print-window-next':'')+'"><div class="dg-canvas" style="width:'+width+'px;height:'+Math.max(320,maxY)+'px;transform:scale(.73) translateY(-'+start+'px)"><svg class="dg-edges" viewBox="0 0 '+width+' '+Math.max(320,maxY)+'" aria-hidden="true"><defs>'+pageMarkers+'</defs>'+pagePaths+dots+'</svg>'+pageCards+'</div></div></section>');
       }
       return '<div class="dg-print-pages">'+sheets.join('')+'</div>';
     }
@@ -511,7 +514,7 @@
     var legendItems=[['seed','Seed'],['derived','BIP85'],['device',tr('Gerät','Device')],['wallet','Wallet'],['multisig','Multisig'],['liana','Liana'],['backup','Backup']];
     var legend=legendItems.filter(function(item){return g.nodes.some(function(n){return n.kind===item[0] || item[0]==='wallet'&&n.kind==='software';});}).map(function(item){return legendHtml(item[0],item[1],g);}).join('');
     var header='<div class="dg-paper-head dg-card-head"><div class="dg-paper-brand"><img src="assets/app-logo.svg" alt=""><div><span>'+tr('DIAGRAMMKARTEN','DIAGRAM CARDS')+'</span><strong>'+diagramTitle()+'</strong></div></div><div class="dg-paper-legend">'+legend+'</div></div>';
-    main.innerHTML='<div class="dg-print-pages">'+pages.map(function(items){return '<section class="dg-print-sheet">'+header+'<div class="dg-card-page">'+items.join('')+'</div></section>';}).join('')+'</div>';
+    main.innerHTML='<div class="dg-print-pages">'+pages.map(function(items){return '<section class="dg-print-sheet">'+printBrand()+header+'<div class="dg-card-page">'+items.join('')+'</div></section>';}).join('')+'</div>';
   }
   function paint(printLayout){
     var g=model(),host=document.getElementById('diagram-view');

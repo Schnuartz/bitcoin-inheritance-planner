@@ -1,12 +1,21 @@
 /* Bitcoin Inheritance Planner: styles of the app shell (mobile app only) */
 
 /* ---- Base layout with bottom bar ---- */
-html.native-app body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-html.native-app .btn-book-consult, html.native-app .app-header-lang-switch, html.native-app .web-cache-hint { display: none !important; }
+html.native-app body { padding-bottom: calc(var(--tabh) + 14px); }
+html.native-app .app-header-lang-switch, html.native-app .web-cache-hint { display: none !important; }
 #px-plan-tag { margin-left: auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; font-weight: 700; color: var(--specter-primary); padding: 6px 12px; border: 1px solid rgba(31,153,229,0.4); border-radius: 999px; background: rgba(31,153,229,0.1); }
 .ico { width: 22px; height: 22px; flex: 0 0 22px; }
 
-#px-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; display: flex; background: var(--specter-dark-secondary); border-top: 1px solid #2a3a4a; padding-bottom: env(safe-area-inset-bottom); }
+#px-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; background: var(--specter-dark-secondary); border-top: 1px solid #2a3a4a; padding-bottom: env(safe-area-inset-bottom); }
+#px-tabs { display: flex; }
+#px-tabbar .btn-book-consult {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: calc(100% - 24px);
+  max-width: 680px; margin: 4px auto; padding: 8px; min-height: 44px; font-size: .86rem;
+  text-align: center; white-space: normal; letter-spacing: 0; background: #123952; color: #bde6ff !important;
+  border: 1px solid #296d98; border-radius: 9px;
+}
+#px-tabbar .btn-book-consult::after { content: '↗'; font-size: 1rem; }
+#px-tabbar .btn-book-consult:active { background: #185077; }
 #px-tabbar .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 62px; background: none; border: none; color: var(--specter-light-secondary); font-family: inherit; font-size: 0.7rem; font-weight: 700; cursor: pointer; position: relative; }
 #px-tabbar .tab.on { color: var(--specter-primary); }
 #px-tabbar .tab.on::before { content: ''; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 4px 4px; background: var(--specter-primary); }
@@ -123,18 +132,18 @@ html.native-app.in-settings .github-footer a { min-height:44px; }
 #px-fatal { position: fixed; left: 8px; right: 8px; top: 8px; z-index: 2000; padding: 10px 12px; border-radius: 10px; background: #5a1d1d; border: 1px solid var(--specter-coral); color: #ffd0d0; font-size: 0.72rem; line-height: 1.45; word-break: break-word; }
 
 /* ---- Interplay with other elements ---- */
-#px-check { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+#px-check { padding-bottom: calc(var(--tabh) + 14px); }
 @media print { #px-shell, #px-tabbar, #px-modal, #px-onb { display: none !important; } html.native-app body { padding-bottom: 0; } }
 
 /* ---- Wizard: next/back fixed at the bottom, content scrolls ---- */
-html.native-app { --tabh: calc(62px + env(safe-area-inset-bottom)); }
+html.native-app { --tabh: calc(115px + env(safe-area-inset-bottom)); }
 html.native-app.in-wizard .wizard-content { padding-bottom: 110px; }
 html.native-app.in-wizard .wizard-nav { position: fixed; left: 0; right: 0; bottom: var(--tabh); z-index: 900; margin: 0 !important; padding: 10px 16px; background: var(--specter-dark-secondary); border-top: 1px solid #2a3a4a; box-shadow: 0 -10px 24px rgba(0,0,0,0.35); }
 html.native-app .wizard-nav .btn { flex: 1; min-height: 48px; }
 html.native-app .wizard-nav .btn:only-child { flex: 0 0 auto; min-width: 150px; }
 
 /* ---- Header ---- */
-html.native-app .app-header { padding-top: 10px; padding-bottom: 10px; }
+html.native-app .app-header { height: auto; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
 html.native-app .app-header-title { max-width: none !important; flex: 1; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #px-plan-tag { order: 5; flex: 1 0 100%; max-width: none; margin: 0; text-align: left; border-radius: 8px; padding: 6px 12px; }
 #px-plan-tag:empty { display: none; }

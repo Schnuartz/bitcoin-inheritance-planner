@@ -116,15 +116,15 @@ select.form-control option { background: var(--specter-dark-accent); }
   body { background: #fff; }
 }
 #pdf-rh { position: fixed; top: 1cm; left: 1.8cm; right: 1.8cm; display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid #1F99E5; z-index: 100; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-#pdf-rh img { height: 30px; order: 3; margin-left: auto; }
+#pdf-rh .pdf-brand { order: 3; margin-left: auto; display: flex; gap: 7px; align-items: center; font: 700 11px/1.2 Roboto, sans-serif; color: #0c1a27; }
+#pdf-rh img { height: 30px; }
+.pdf-site { color: #106b9e; text-decoration: none; text-transform: none; letter-spacing: normal; font-weight: 500; }
+.pdf-credit { font: 400 9px/1.3 Roboto, system-ui, sans-serif; color: #405365; }
 #pdf-rh-title { order: 1; }
 #pdf-rh-url { order: 2; }
-#pdf-rh-url a { color: #1F99E5; text-decoration: none; }
 #pdf-rh-title { font-size: 10px; font-weight: 700; color: #04070B; font-family: 'Roboto', system-ui, sans-serif; letter-spacing: 0.5px; }
-#pdf-rh-url { font-size: 8px; color: #555; font-family: 'Roboto', system-ui, sans-serif; }
+#pdf-rh-url { font-size: 9px; color: #555; font-family: 'Roboto', system-ui, sans-serif; }
 #pdf-rf { position: fixed; bottom: 0.8cm; left: 1.8cm; right: 1.8cm; display: flex; align-items: center; justify-content: space-between; padding-top: 6px; border-top: 1px solid #1F99E5; z-index: 100; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-#pdf-rf-left { font-size: 7.5px; color: #555; font-family: 'Roboto', system-ui, sans-serif; }
-#pdf-rf-right { font-size: 7.5px; color: #555; font-family: 'Roboto', system-ui, sans-serif; }
 #pdf-layout { width: 100%; border-collapse: collapse; }
 .pdf-head-space { height: 68pt; }
 .pdf-foot-space { height: 56pt; }
@@ -198,8 +198,8 @@ select.form-control option { background: var(--specter-dark-accent); }
 .pdf-upsell-item strong { color: #b85c00; }
 .wizard-device-preview { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .wizard-device-preview img { height: 120px; border: 1px solid #2a3a4a; border-radius: var(--radius); background: #fff; padding: 4px; }
-.btn-book-consult { margin-left: auto; background: #1F99E5; color: #FCFCFC !important; text-decoration: none; padding: 9px 18px; border-radius: var(--radius); font-size: 0.82rem; font-weight: 700; white-space: nowrap; letter-spacing: 0.3px; transition: background 0.2s, box-shadow 0.2s; flex-shrink: 0; }
-.btn-book-consult:hover { background: #1680c0; box-shadow: 0 4px 12px rgba(31,153,229,0.3); }
+.btn-book-consult { margin-left: auto; background: #086ca9; color: #FCFCFC !important; text-decoration: none; padding: 9px 18px; border-radius: var(--radius); font-size: 0.82rem; font-weight: 700; white-space: nowrap; letter-spacing: 0.3px; transition: background 0.2s, box-shadow 0.2s; flex-shrink: 0; }
+.btn-book-consult:hover { background: #075e94; box-shadow: 0 4px 12px rgba(31,153,229,0.3); }
 .btn-home { background: transparent; color: var(--specter-light-secondary); border: 1px solid rgba(255,255,255,0.2); text-decoration: none; padding: 9px 18px; border-radius: var(--radius); font-size: 0.82rem; font-weight: 700; white-space: nowrap; letter-spacing: 0.3px; transition: background 0.2s, border-color 0.2s, color 0.2s; flex-shrink: 0; }
 .btn-home:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.4); color: var(--specter-light); }
 .app-header-lang-switch { position: relative; flex-shrink: 0; }
@@ -220,6 +220,11 @@ select.form-control option { background: var(--specter-dark-accent); }
 .github-footer .makers a { color: #e4f2ff; font-weight:700; }
 .github-footer nav { display:flex; flex-wrap:wrap; gap:0 20px; justify-content:center; }
 .github-footer nav a { color:#80caff; }
+@media (min-width: 641px) and (max-width: 845px) {
+ .app-header { gap: 10px; padding: 0 16px; }
+ .app-header-title { font-size: .96rem; }
+ .btn-book-consult { padding: 10px 12px; }
+}
 @media (max-width: 640px) {
  .app-header { padding: 0 12px; gap: 8px; height: auto; min-height: 52px; align-items: center; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
  .app-header img { height: 28px; width: 25px; }
@@ -228,7 +233,7 @@ select.form-control option { background: var(--specter-dark-accent); }
  .app-header-offline-badge { font-size: 0.7rem; padding: 6px 10px; }
  .btn-offline-mini { padding: 7px 10px; font-size: 0.7rem; }
  .btn-home { padding: 6px 9px; font-size: 0.72rem; letter-spacing: 0; }
- .btn-book-consult { padding: 6px 9px; font-size: 0.72rem; letter-spacing: 0; }
+ .btn-book-consult { order: 4; width: 100%; padding: 11px 6px; font-size: 0.85rem; text-align: center; white-space: normal; letter-spacing: 0; }
  .app-header-lang-btn { padding: 5px 9px; font-size: 0.72rem; }
   .wizard-content { margin: 16px auto; padding: 0 12px 40px; }
   .section-card-body { padding: 14px; }
@@ -364,15 +369,15 @@ select.form-control option { background: var(--specter-dark-accent); }
 .sec-recs-consult-link { display: inline-block; font-size: 0.85rem; font-weight: 700; color: var(--specter-primary); text-decoration: none; padding: 8px 16px; border: 1px solid var(--specter-primary); border-radius: var(--radius); transition: background 0.2s, color 0.2s; }
 .sec-recs-consult-link:hover { background: var(--specter-primary); color: #fff; }
 </style>
-<link rel="stylesheet" href="diagram.css?v=20261216-39">
-<link rel="stylesheet" href="assets/compact-plan.css?v=1">
+<link rel="stylesheet" href="diagram.css?v=20261228-40">
+<link rel="stylesheet" href="assets/compact-plan.css?v=2">
 </head>
 <body>
 <div id="app-ui">
   <header class="app-header">
     <img src="assets/app-logo.svg" alt="" width="32" height="36">
     <span class="app-header-title" id="header-title"><span id="header-title-text">Bitcoin Inheritance Planner</span></span>
-    <a id="btn-book" href="https://clavastack.com/security-talk" class="btn-book-consult" target="_blank" rel="noopener">Book Free Consultation</a>
+    <a id="btn-book" href="https://clavastack.com/security-talk" class="btn-book-consult" target="_blank" rel="noopener noreferrer">Book a free security call</a>
     <div class="app-header-lang-switch" id="lang-switch">
       <button type="button" class="app-header-lang-btn" id="lang-toggle" onclick="toggleLangDropdown()">
         <svg class="lang-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a14 14 0 010 18M12 3a14 14 0 000 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -411,13 +416,12 @@ select.form-control option { background: var(--specter-dark-accent); }
 <div id="pdf-document">
 <div id="compact-pages"></div>
   <div id="pdf-rh">
-    <img src="assets/app-logo.svg" alt="Bitcoin Inheritance Planner">
+    <div class="pdf-brand"><img src="assets/app-logo.svg" alt="">Bitcoin Inheritance Planner</div>
     <div id="pdf-rh-title">BITCOIN-NACHLASSPLAN</div>
-    <div id="pdf-rh-url"><a href="https://clavastack.com">www.clavastack.com</a></div>
+    <div id="pdf-rh-url"></div>
   </div>
   <div id="pdf-rf">
-    <div id="pdf-rf-left">ClavaStack &#8211; 2026 &middot; www.clavastack.com</div>
-    <div id="pdf-rf-right"></div>
+    <div id="pdf-rf-left" class="pdf-credit"></div>
   </div>
   <table id="pdf-layout">
     <thead><tr><td><div class="pdf-head-space"></div></td></tr></thead>
@@ -969,7 +973,7 @@ var STRINGS = {
   en:{
     pageTitle:'Bitcoin Inheritance Plan – ClavaStack',
     headerTitle:'Bitcoin Inheritance Planner',
-    bookBtn:'Free consultation',
+    bookBtn:'Book a free security call',
     githubLink:'Open Source on GitHub',
     homeBtn:'Home',
     stepLabel:function(p,t){ return 'Step '+p+' of '+t; },
@@ -1187,6 +1191,7 @@ var STRINGS = {
     // PDF strings
     pdfTitle:'My Bitcoin Inheritance Plan',
     pdfRhTitle:'BITCOIN INHERITANCE PLAN',
+    pdfCredit:'BTC Inheritance App 2026 from the makers of ClavaStack',
     pdfIntro1:"This document describes how my Bitcoin assets are secured and how they can be recovered. It is intended for my heirs and trusted persons in the event of my death or incapacity.",
     pdfImportantNote:'Important: The generated PDF contains no secret access data. Once PINs, passphrases, or other secrets are added by hand, the printed copy becomes a highly sensitive document.',
     pdfOverview:'Overview',
@@ -1370,7 +1375,6 @@ var STRINGS = {
     secBody12:'At least one backup is on an SD card. SD card backups are usually stored unencrypted – anyone who finds the card has direct access to the seed phrase. With a Specter Shield Lite or Specter Shield, the seed phrase can be stored encrypted on the Secure Element (smartcard) instead. The backup is then PIN-protected and cannot be read even with physical access to the card.',
     ctaTitle:'Get personalised professional advice',
     ctaBody:'Book a free 15-minute call in which we analyse your Bitcoin security setup and discuss how you can strategically improve both your inheritance plan and overall Bitcoin security.',
-    ctaBtn:'Book Free Initial Consulting',
     antiPhishNotSupported:function(model){ return 'ℹ '+model+' does not show anti-phishing words when unlocking – this field is left out of the PDF for this device.'; },
     customNameLabel:'Name (free text)', customNamePh:'e.g. your own / another one',
     customManualLabel:'Manual / tutorial link (optional)', customManualPh:'e.g. https://manufacturer.com/manual',
@@ -1407,7 +1411,7 @@ var STRINGS = {
   de:{
     pageTitle:'Bitcoin-Nachlassplan – ClavaStack',
     headerTitle:'Bitcoin-Vererbungsplaner',
-    bookBtn:'Erstgespräch',
+    bookBtn:'Kostenloses Sicherheitsgespräch buchen',
     githubLink:'Open Source auf GitHub',
     homeBtn:'Startseite',
     stepLabel:function(p,t){ return 'Schritt '+p+' von '+t; },
@@ -1624,6 +1628,7 @@ var STRINGS = {
     githubLink:'Open Source auf GitHub',
     pdfTitle:'Mein Bitcoin-Nachlassplan',
     pdfRhTitle:'BITCOIN-NACHLASSPLAN',
+    pdfCredit:'BTC Inheritance App 2026 von den Machern von ClavaStack',
     pdfIntro1:'Dieses Dokument beschreibt, wie meine Bitcoin-Vermögenswerte gesichert sind und wie sie im Ernstfall wiederhergestellt werden können. Es ist für meine Erben und Vertrauenspersonen im Fall meines Todes oder meiner Geschäftsunfähigkeit bestimmt.',
     pdfImportantNote:'Wichtig: Die digital erzeugte PDF-Datei enthält keine geheimen Zugangsdaten. Sobald PINs, Passphrasen oder andere Geheimnisse handschriftlich ergänzt werden, ist die ausgedruckte Kopie ein hochsensibles Geheimdokument.',
     pdfOverview:'Übersicht',
@@ -1807,7 +1812,6 @@ var STRINGS = {
     secBody12:'Mindestens ein Backup liegt auf einer SD-Karte. SD-Karten-Backups sind in der Regel unverschl&uuml;sselt gespeichert &ndash; wer die Karte findet, hat direkten Zugriff auf die Seed-Phrase. Mit einem Specter Shield Lite oder Specter Shield l&auml;sst sich die Seed-Phrase stattdessen verschl&uuml;sselt auf dem Secure Element (Smartcard) sichern. Das Backup ist dann PIN-gesch&uuml;tzt und selbst bei physischem Zugriff auf die Karte nicht auslesbar.',
     ctaTitle:'Hol dir auf dich zugeschnittene professionelle Beratung',
     ctaBody:'Buche ein kostenloses 15-min&uuml;tiges Gespr&auml;ch, in dem wir deine Bitcoin-Sicherheit analysieren und strategisch besprechen, wie du deine Vererbungsl&ouml;sung und deinen Bitcoin-Schutz gezielt verbessern kannst.',
-    ctaBtn:'Kostenloses Erstgespr&auml;ch buchen',
     antiPhishNotSupported:function(model){ return 'ℹ '+model+' zeigt beim Entsperren keine Anti-Phishing-W&ouml;rter an – im PDF entf&auml;llt dieses Feld daher f&uuml;r dieses Ger&auml;t.'; },
     customNameLabel:'Name (frei eintragen)', customNamePh:'z.&thinsp;B. eigene/andere',
     customManualLabel:'Anleitungs-Link (optional)', customManualPh:'z.&thinsp;B. https://hersteller.com/anleitung',
@@ -1874,13 +1878,19 @@ function setLang(lang){
   if(sw) sw.classList.remove('is-open');
   if(LANG!==lang) toggleLang();
 }
+function pdfSiteLink(){
+  return '<a class="pdf-site" href="https://www.bitcoininheritance.app/'+(LANG==='de'?'de/':'')+'">www.bitcoininheritance.app</a>';
+}
+function securityTalkUrl(){
+  return 'https://clavastack.com'+(LANG==='de'?'/de':'')+'/security-talk'+(window.IS_NATIVE?'?utm_source=inheritance-planner-app':'');
+}
 function updateHeaderLang(){
   var lt=document.getElementById('lang-text');
   if(lt) lt.textContent=LANG==='de'?'DE':'EN';
   var hdr=document.getElementById('header-title-text');
   if(hdr) hdr.textContent=L('headerTitle');
   var book=document.getElementById('btn-book');
-  if(book) book.textContent=L('bookBtn');
+  if(book){ book.textContent=L('bookBtn'); book.href=securityTalkUrl(); }
   var home=document.getElementById('btn-home');
   if(home){ home.textContent=L('homeBtn'); home.href=LANG==='de'?'/de/':'/'; }
   var csHost='https://clavastack.com'+(LANG==='de'?'/de':'');
@@ -1896,6 +1906,8 @@ function updateHeaderLang(){
   document.title=L('pageTitle');
   var rh=document.getElementById('pdf-rh-title');
   if(rh) rh.textContent=L('pdfRhTitle');
+  document.getElementById('pdf-rh-url').innerHTML=pdfSiteLink();
+  document.getElementById('pdf-rf-left').textContent=L('pdfCredit');
   var wt=document.getElementById('warn-title');
   if(wt) wt.textContent=L('warnTitle');
   var wb=document.getElementById('warn-body');
@@ -2308,7 +2320,7 @@ function usedScExcept(seedIdx){ var u={}; for(var i=0;i<state.seeds.length;i++){
 function scOptionsFor(seedIdx,curVal,deviceOnly){ var used=usedScExcept(seedIdx),pairs=allScPairs(),h=""; for(var i=0;i<pairs.length;i++){ var p=pairs[i]; if(deviceOnly!=null && parseInt(p.v.split("-")[0])!==deviceOnly) continue; if(used[p.v] && p.v!==curVal) continue; h+='<option value="'+p.v+'"'+(p.v===curVal?" selected":"")+'>'+esc(p.l)+'</option>'; } return h; }
 
 
-var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v48';
+var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v49';
 var OFFLINE_FONT_CSS_URL = 'fonts/fonts.css';
 function collectOfflineAssetUrls(){
  var seen = {};
@@ -4509,7 +4521,7 @@ function renderSecurityRecs() {
   h += '<div class="sec-tip-cta">';
   h += '<div class="sec-tip-cta-title">' + L('ctaTitle') + '</div>';
   h += '<div class="sec-tip-cta-body">' + L('ctaBody') + '</div>';
-  h += '<a class="sec-tip-cta-btn" href="https://clavastack.com/security-talk" target="_blank" rel="noopener">' + L('ctaBtn') + '</a>';
+  h += '<a class="sec-tip-cta-btn" href="' + securityTalkUrl() + '" target="_blank" rel="noopener noreferrer">' + L('bookBtn') + '</a>';
   h += '</div>';
   h += '</div></div>';
   return h;
@@ -5757,8 +5769,8 @@ document.addEventListener("DOMContentLoaded", function(){
  registerOfflineSupport();
 });
 </script>
-<script src="assets/compact-plan.js?v=2"></script>
-<script src="diagram.js?v=20261227-39"></script>
+<script src="assets/compact-plan.js?v=3"></script>
+<script src="diagram.js?v=20261228-40"></script>
 <div style="text-align:center;padding:0 24px;">
   <button type="button" id="offline-status-badge" class="app-header-offline-badge is-checking" onclick="prepareOfflineNow()" aria-live="polite" title="Prepare offline cache"><span class="offline-status-dot" aria-hidden="true"></span><span id="offline-status-text">Offline available</span><span id="offline-status-check" class="offline-status-check" hidden>✓</span></button>
 </div>

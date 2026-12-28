@@ -125,7 +125,9 @@ body.diagram-open .github-footer,body.diagram-open #offline-status-badge { displ
   body.diagram-print .dg-paper-mode > .dg-toolbar,body.diagram-print .dg-paper-mode > .dg-legend { display: none; }
   body.diagram-print .dg-paper-mode .dg-main { padding: 0; }
   body.diagram-print .dg-print-pages { display: block; }
-  body.diagram-print .dg-print-sheet { width: 297mm; height: 210mm; padding: 15mm; box-sizing: border-box; overflow: hidden; break-after: page; page-break-after: always; background: #fff; }
+  body.diagram-print .dg-print-brand { position: absolute; top: 7mm; right: 15mm; font: 700 10px Roboto, sans-serif; color: #193348; }
+  body.diagram-print .dg-print-sheet .pdf-credit { position: absolute; bottom: 7mm; left: 15mm; right: 15mm; padding-top: 1.5mm; border-top: 1px solid #1f99e5; }
+  body.diagram-print .dg-print-sheet { position: relative; width: 297mm; height: 210mm; padding: 15mm; box-sizing: border-box; overflow: hidden; break-after: page; page-break-after: always; background: #fff; }
   body.diagram-print .dg-print-sheet:last-child { break-after: auto; page-break-after: auto; }
   body.diagram-print .dg-paper-head { height: 23mm; box-sizing: border-box; color: #20394d; }
   body.diagram-print .dg-card-head { height: 16mm; }

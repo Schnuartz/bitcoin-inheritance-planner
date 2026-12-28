@@ -64,6 +64,7 @@
 .cp-check span::before { content:""; display:block; flex:none; width:2.5mm; height:2.5mm; border:.6pt solid #577487; }
 .cp-extra { flex:none; }
 .cp-extra div { height:28px; border-bottom:.6pt solid #b6c6d1; }
+.cp-foot .pdf-credit { margin-top:1.6mm; }
 .cp-foot { flex:none; padding-top:2mm; }
 .cp-warning { border-top:.85pt solid #1f99e5; margin-top:3mm; padding-top:2mm; }
 .cp-warning strong { color:#116b9f; text-transform:uppercase; font-size:7.3pt; letter-spacing:.45pt; }

@@ -47,7 +47,6 @@
   if(!PX || !PX.NATIVE) return;
 
   var T = PX.T, e = PX.e, store = PX.store, plug = PX.plug;
-  var BOOK_URL_APP = 'https://clavastack.com/security-talk?utm_source=inheritance-planner-app';
   var APP_VERSION = '__APP_VERSION__';   // replaced by scripts/build-www.mjs
   var KEY_SETTINGS = 'px.settings.v1', KEY_INDEX = 'px.plans.index', KEY_PLAN = 'px.plan.';
 
@@ -343,13 +342,24 @@
     var shell = document.createElement('div'); shell.id = 'px-shell'; shell.style.display = 'none';
     document.body.insertBefore(shell, document.body.firstChild);
     var bar = document.createElement('nav'); bar.id = 'px-tabbar'; bar.setAttribute('aria-label', 'Navigation'); bar.style.display = 'none';
+    // Reuse the web header link across every native tab, including the wizard.
+    var book = $('btn-book');
+    book.addEventListener('click', function(ev){ ev.preventDefault(); openLink(book.href); });
+    bar.appendChild(book);
+    var tabs = document.createElement('div'); tabs.id = 'px-tabs';
+    bar.appendChild(tabs);
     document.body.appendChild(bar);
+    if(window.ResizeObserver){
+      new ResizeObserver(function(){
+        if(bar.offsetHeight) document.documentElement.style.setProperty('--tabh', bar.offsetHeight + 'px');
+      }).observe(bar);
+    }
     var tag = document.createElement('span'); tag.id = 'px-plan-tag';
     var hdr = document.querySelector('.app-header');
     if(hdr) hdr.appendChild(tag);
   }
   function drawTabbar(){
-    var bar = $('px-tabbar'); if(!bar) return;
+    var bar = $('px-tabs'); if(!bar) return;
     var tabs = [['plans', T('Pläne', 'Plans')], ['calendar', T('Kalender', 'Calendar')], ['settings', T('Einstellungen', 'Settings')]];
     var cur = current === 'wizard' ? 'plans' : current;
     bar.innerHTML = tabs.map(function(t){
@@ -536,7 +546,7 @@
            '<button class="btn btn-primary" onclick="PXS.tab(\'settings\')">' + e(T('Zu den Einstellungen', 'Open settings')) + '</button></div>';
     }
     h += '<button class="row-btn" onclick="PXS.restore()"><span>' + e(T('Plan aus Backup wiederherstellen', 'Restore a plan from a backup')) + '</span>' + ico('right') + '</button>';
-    return h + (index.length ? PX.consultCard() : '<button class="row-btn" onclick="PXS.link(\'' + BOOK_URL_APP + '\')"><span>' + e(T('Kostenloses Erstgespräch', 'Free consultation')) + '</span>' + ico('right') + '</button>') + '</div>';
+    return h + (index.length ? PX.consultCard() : '') + '</div>';
   }
 
   /* ---------- View: Calendar ---------- */
@@ -623,7 +633,7 @@
                   : '<button class="btn btn-primary btn-wide" onclick="PXS.pwSet()">' + e(T('Passwort festlegen', 'Set a password')) + '</button>') + '</div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Hilfe', 'Help')) + '</div>' +
          '<button class="row-btn" onclick="PXS.intro()"><span>' + e(T('Einführung erneut ansehen', 'View the introduction again')) + '</span>' + ico('right') + '</button>' +
-         '<button class="row-btn" onclick="PXS.link(\'' + BOOK_URL_APP + '\')"><span>' + e(T('Kostenloses Erstgespräch buchen', 'Book a free first consultation')) + '</span>' + ico('right') + '</button></div>';
+         '<button class="row-btn" onclick="PXS.link(\'' + securityTalkUrl() + '\')"><span>' + e(L('bookBtn')) + '</span>' + ico('right') + '</button></div>';
     h += '<div class="sg"><div class="sg-title">' + e(T('Daten', 'Data')) + '</div>' +
          '<p class="muted">' + e(T('Deine Pläne und Termine liegen nur auf diesem Gerät, ohne Konto und ohne Cloud. Seed-Phrasen, Wallet-PINs und Passphrasen werden nie abgefragt.', 'Your plans and dates are stored only on this device, with no account and no cloud. Seed phrases, wallet PINs and passphrases are never requested.')) + '</p>' +
          '<button class="btn btn-danger-ghost" onclick="PXS.wipe()">' + e(T('Alle Daten dieser App löschen', 'Delete all planner data')) + '</button></div>';
@@ -1249,7 +1259,6 @@
       var a = ev.target.closest('a');
       if(a){ ev.preventDefault(); openLink(a.href); }
     });
-    var book = $('btn-book'); if(book) book.href = BOOK_URL_APP;
     try { var sb = plug('StatusBar'); sb.setStyle({style: 'DARK'}); sb.setBackgroundColor({color: '#04070B'}); } catch(err){}
 
     // Header title: app name instead of the web title (also after a language change)

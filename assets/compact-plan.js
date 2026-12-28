@@ -308,12 +308,12 @@ window.CompactPlan = (function(){
 
   function sheet(){
     return '<article class="cp-page"><div class="cp-head">'
-      +icon('assets/app-logo.svg')+'<div><div class="cp-kicker">ClavaStack &nbsp; / &nbsp; '+t('Kompakt','Compact')+'</div>'
+      +icon('assets/app-logo.svg')+'<div><div class="cp-kicker">Bitcoin Inheritance Planner &nbsp; / &nbsp; '+t('Kompakt','Compact')+' &nbsp; '+pdfSiteLink()+'</div>'
       +'<h1>'+t('Bitcoin-Nachlassplan','Bitcoin inheritance plan')+'</h1></div>'
       +'<div class="cp-date">'+small(t('Stand','Updated'))+strong(todayStr())+'</div><b class="cp-number"></b></div>'
       +'<div class="cp-content"></div><div class="cp-foot">'+line(field(t('Notizen','Notes'),null,2),field(t('Unterschrift','Signature')))
       +'<div class="cp-warning">'+strong(t('Vertraulich','Confidential'))+small(t('PINs, Passphrasen und Passwörter nur von Hand ergänzen. Ausdruck sicher verwahren.',
-        'Add PINs, passphrases and passwords by hand only. Store the printout securely.'))+'</div></div></article>';
+        'Add PINs, passphrases and passwords by hand only. Store the printout securely.'))+'</div><div class="pdf-credit">'+L('pdfCredit')+'</div></div></article>';
   }
 
   const height=el=>el.getBoundingClientRect().height;

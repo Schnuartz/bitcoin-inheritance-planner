@@ -27,6 +27,27 @@ function build(ctx){
   return root.innerHTML;
 }
 
+test('print layouts and booking links use the selected language',()=>{
+  const p=planner();
+  for(const lang of ['de','en']){
+    p.LANG=lang;
+    const de=lang==='de';
+    const site='https://www.bitcoininheritance.app/'+(de?'de/':'');
+    const credit='BTC Inheritance App 2026 '+(de?'von den Machern von':'from the makers of')+' ClavaStack';
+    assert.equal(p.L('pdfCredit'),credit);
+    assert.ok(p.pdfSiteLink().includes('href="'+site+'">www.bitcoininheritance.app</a>'));
+    const sheet=build(p);
+    assert.ok(sheet.includes(credit) && sheet.includes(p.pdfSiteLink()));
+    assert.ok(!sheet.includes('www.clavastack.com'));
+    const talk='https://clavastack.com'+(de?'/de':'')+'/security-talk';
+    p.IS_NATIVE=false;
+    assert.equal(p.securityTalkUrl(),talk);
+    p.IS_NATIVE=true;
+    assert.equal(p.securityTalkUrl(),talk+'?utm_source=inheritance-planner-app');
+    assert.equal(p.L('bookBtn'),de?'Kostenloses Sicherheitsgespräch buchen':'Book a free security call');
+  }
+});
+
 test('BIP85 uses the selected seed, including numeric zero and duplicate seed names',()=>{
   const p=planner();
   Object.assign(p.state.sw,{
