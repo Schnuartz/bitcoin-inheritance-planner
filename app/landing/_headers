@@ -11,5 +11,5 @@
   Cache-Control: public, max-age=86400, immutable
 /trailer.mp4
   Content-Type: video/mp4
-/de.vtt
-  Content-Type: text/vtt; charset=utf-8
+/trailer-de.mp4
+  Content-Type: video/mp4

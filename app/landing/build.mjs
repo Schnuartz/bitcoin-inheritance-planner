@@ -5,8 +5,8 @@ import {join} from "node:path";
 import {buildLanding} from "./clavastack.mjs";
 const root=fileURLToPath(new URL(".",import.meta.url));
 const base=join(root,".cloudflare");
-const version="1.0.3";
-const hash="c08a0f658b1e8a5ea761a6c6b4fba48076d6b8def84e5d3a14dca2be2758187d";
+const version="1.0.4";
+const hash="a050fd828d8ebbd213ec3147b0143b0f832a1f159e65e5e84569a012a7228787";
 const cert="cfe1eb4494099a4bea164858e24e06c5485aa6c3dbeae2a62266cc87397bb0f0";
 const repo="https://github.com/Schnuartz/bitcoin-inheritance-planner";
 const file="bitcoin-inheritance-planner-"+version+".apk";
@@ -19,18 +19,30 @@ const worker=join(tmp,"workers","default"), site=join(worker,"assets");
 await mkdir(join(site,"de"),{recursive:true});
 await writeFile(join(tmp,"config.json"),JSON.stringify({buildContext:{isPreview:false}}));
 await writeFile(join(worker,"worker.config.json"),JSON.stringify({
-  name:"bitcoin-inheritance",compatibilityDate:"2026-07-01",assets:{},domains:["bitcoininheritance.app","www.bitcoininheritance.app"]
+  name:"bitcoin-inheritance",compatibilityDate:"2026-07-01",domains:["bitcoininheritance.app","www.bitcoininheritance.app"],
+  assets:{runWorkerFirst:["/trailer.mp4","/trailer-de.mp4"]},env:{ASSETS:{type:"assets"}},
+  manifest:{type:"complete",mainModule:"video.mjs",modules:{"video.mjs":{type:"esm"}}}
 }));
-const trailer=await readFile(join(root,"media","trailer.mp4")).catch(async err=>{
-  if(err.code!=="ENOENT") throw err;
-  const res=await fetch("https://bitcoininheritance.app/trailer.mp4");
-  if(!res.ok) throw Error("Trailer unavailable, place the V3 master in media/trailer.mp4");
-  return res.bytes();
-});
-if(createHash("sha256").update(trailer).digest("hex")!=="213eacbcce88c63fc8b53755c6faf0b0acb6fd1384730b229af50b2e1f2e8efb") throw Error("Unexpected trailer checksum");
-await writeFile(join(site,"trailer.mp4"),trailer);
-for(const name of ["qr.png","trailer.jpg"]) await copyFile(join(root,"media",name),join(site,name));
-for(const name of ["_headers","_redirects","robots.txt","sitemap.xml","de.vtt"]) await copyFile(join(root,name),join(site,name));
+const videoSizes={};
+for(const [name,digest] of [
+  ["trailer.mp4","213eacbcce88c63fc8b53755c6faf0b0acb6fd1384730b229af50b2e1f2e8efb"],
+  ["trailer-de.mp4","b7aa6e7979c493b656f289a3da92fa8c16c38c06c399718b58ee65b095bf87c0"]
+]){
+  const trailer=await readFile(join(root,"media",name)).catch(async err=>{
+    if(err.code!=="ENOENT") throw err;
+    const res=await fetch("https://bitcoininheritance.app/"+name);
+    if(!res.ok) throw Error("Trailer unavailable, place the master in media/"+name);
+    return res.bytes();
+  });
+  if(createHash("sha256").update(trailer).digest("hex")!==digest) throw Error("Unexpected checksum for "+name);
+  await writeFile(join(site,name),trailer);
+  videoSizes["/"+name]=trailer.byteLength;
+}
+await mkdir(join(worker,"bundle"));
+await writeFile(join(worker,"bundle","video.mjs"),await readFile(join(root,"video.mjs"),"utf8")+
+  "\nexport default videoHandler("+JSON.stringify(videoSizes)+");\n");
+for(const name of ["qr.png","trailer.jpg","trailer-de.jpg"]) await copyFile(join(root,"media",name),join(site,name));
+for(const name of ["_headers","_redirects","robots.txt","sitemap.xml"]) await copyFile(join(root,name),join(site,name));
 await buildLanding({site,root,version,hash,cert,repo,file});
 await writeFile(join(site,file),source);
 await writeFile(join(site,"SHA256SUMS.txt"),hash+"  "+file+"\n");

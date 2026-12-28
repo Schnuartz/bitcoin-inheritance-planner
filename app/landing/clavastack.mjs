@@ -41,6 +41,8 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
     const copy=read(folder+"copy.ts")
       .replace(/export const RELEASE = \{[\s\S]*?\} as const;/,"export const RELEASE = "+JSON.stringify(release)+" as const;")
       .replaceAll("app-release.apk",file)
+      .replaceAll("Erstgespräch","Sicherheitsgespräch")
+      .replaceAll("free first consultation","free security call")
       .replaceAll('platformValue: "Android"','platformValue: "Android 7.0+"')
       .replace(/There is no recovery, by design\.[^"]+/, "Only your app password can unlock your saved plans. If you confirm “Delete all data” in the app, it permanently erases the planner’s local data. Your phone’s other data stays intact. Before you reset the app, check that you have a backup of each plan you need and the password for any encrypted backup.")
       .replace(/Es gibt keine Wiederherstellung, mit Absicht\.[^"]+/, "Nur mit deinem App-Passwort kannst du deine gespeicherten Pläne öffnen. Wenn du „Alle Daten löschen“ in der App bestätigst, löschst du die lokalen Daten des Planers unwiderruflich. Die übrigen Daten auf deinem Handy bleiben erhalten. Prüfe vorher, ob du für jeden benötigten Plan ein Backup und bei verschlüsselten Backups auch das zugehörige Passwort hast.")
@@ -62,6 +64,7 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
     change('const webHref = "/inheritance-planner";',`
       const home="https://clavastack.com"+(lang==="de"?"/de":"");
       const webHref=home+"/inheritance-planner";
+      const film=lang==="de"?"/trailer-de.mp4":"/trailer.mp4";
       const storeBtn=<a href="${store}" className={styles.btn+" "+styles.btnGhost}>
          <svg width="17" height="19" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M11 0 1 11h6L6 20l11-12h-7z"/></svg>Zapstore</a>;
     `);
@@ -98,10 +101,9 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
       <code>${cert}</code><a href="/SHA256SUMS.txt">SHA256SUMS.txt</a></details>`);
     change('{/* ============ PROBLEM ============ */}',`
       <section id="trailer" aria-label="Bitcoin Inheritance Planner" className="releaseFilm">
-        <video playsInline controls preload="none" poster="/trailer.jpg" width="1920" height="1080"
-          aria-label={lang==="de"?"Release-Film mit deutschen Untertiteln":"Release film in English"} src="/trailer.mp4">
-          <track kind="subtitles" srcLang="de" label="Deutsch" src="/de.vtt" default={lang==="de"}/>
-          <a href="/trailer.mp4">MP4</a>
+        <video playsInline controls preload="none" poster={lang==="de"?"/trailer-de.jpg":"/trailer.jpg"} width="1920" height="1080"
+          aria-label={lang==="de"?"Bitcoin Inheritance Planner auf Deutsch":"Bitcoin Inheritance Planner in English"} src={film}>
+          <a href={film}>MP4</a>
         </video>
       </section>
     `);
@@ -149,7 +151,7 @@ export async function buildLanding({site,root,version,hash,cert,repo,file}){
     </div>
     <div><h2>ClavaStack</h2>
       <a href="${home}/products">Shop ↗</a>
-      <a href="${home}/security-talk">${de?"Kostenloses Erstgespräch":"Free consultation"}</a>
+      <a href="${home}/security-talk">${de?"Kostenloses Sicherheitsgespräch buchen":"Book a free security call"}</a>
       <a href="${home}">ClavaStack.com</a>
     </div>
     <div><h2>${de?"Planer":"Planner"}</h2>

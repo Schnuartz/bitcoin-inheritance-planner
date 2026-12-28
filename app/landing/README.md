@@ -2,7 +2,7 @@
 
 [English](https://bitcoininheritance.app/) · [Deutsch](https://bitcoininheritance.app/de/) · [Zapstore](https://zapstore.dev/apps/com.clavastack.inheritanceplanner)
 
-The two pages reuse the ClavaStack landing component, translations and layout. The standalone build uses the planner symbol, one interactive phone preview, localized app screenshots and PDF examples, and links to the web planner and other ClavaStack tools. It adds a fixed version, a direct APK, checksums, a Zapstore link, a release film and German subtitles. Changing this folder has no effect on the Android package.
+The two pages reuse the ClavaStack landing component, translations and layout. The standalone build uses the planner symbol, one interactive phone preview, localized app screenshots and PDF examples, and links to the web planner and other ClavaStack tools. It adds a fixed version, a direct APK, checksums, a Zapstore link, and separate German and English release films. Changing this folder has no effect on the Android package.
 
 ## Build and deploy
 
@@ -11,12 +11,13 @@ Use Node 22.20 or newer, Git, tar and the Cloudflare CLI. The site build uses th
 Run these commands from `app/landing`.
 
 ```sh
+node --test video.test.mjs
 node build.mjs
 cf deploy --prebuilt --dry-run
 cf deploy --prebuilt
 ```
 
-The build downloads the versioned APK from GitHub. To build from a local APK, use `node build.mjs path/to/app-release.apk`. Supply the original V3 film in `media/trailer.mp4` or the builder retrieves it from the live site. Both files are checked against SHA-256 before deployment. Only the generated static assets are uploaded.
+The build downloads the versioned APK from GitHub. To build from a local APK, use `node build.mjs path/to/app-release.apk`. Supply the English and German films in `media/trailer.mp4` and `media/trailer-de.mp4` or the builder retrieves them from the live site. Both films and the APK are checked against SHA-256 before deployment. The generated Worker handles range requests for the two MP4 files so the video player can seek. All other paths use static assets.
 
 ## Release checklist
 
