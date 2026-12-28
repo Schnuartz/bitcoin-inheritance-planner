@@ -62,8 +62,8 @@ Offline-only details such as xpubs and descriptors follow the same setting as th
 
 ## What the PDF looks like
 
-The generated document never contains secrets – seed phrases, PINs and passwords stay as blank
-handwriting lines, filled in by hand only after printing.
+The plan identifies seeds by name and links them to devices and backups. Keep the seed words
+out of the app and the printed plan. After printing, add storage locations by hand.
 
 ![Sample page of the generated PDF – general info and trusted contacts](assets/screenshot-pdf-1.png)
 ![Sample page of the generated PDF – hardware device section](assets/screenshot-pdf-2.png)
@@ -101,8 +101,7 @@ The planner also ships as a mobile app, **Bitcoin Inheritance Planner**, built w
 
 ## Security notice
 
-This document contains highly sensitive data (PINs, passwords, seed phrases) once filled in by
-hand. Only fill it out on a trusted device, save/print it offline, and store printouts securely.
+A completed plan may contain highly sensitive information such as storage locations and PINs. Only fill it out on a trusted device, save/print it offline, and store printouts securely.
 
 ## License
 

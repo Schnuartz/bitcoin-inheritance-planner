@@ -980,7 +980,7 @@ var STRINGS = {
     chaptersLabel:'Jump to a step', chapterLabel:function(n){ return 'Chapter '+n; },
     back:'← Back', next:'Next →',
     introH1:'Your Personal Bitcoin Inheritance Plan',
-    introP:'We go through your entire <strong>security setup</strong> and capture all the information your heirs need. First you briefly name your hardware wallets, then how you use them exactly. You never type in secrets like seed phrases – you fill in the finished PDF by hand.',
+    introP:'Describe your wallets, devices and backups so your family knows how they fit together. After printing, add where to find each device. <strong>Leave the seed words out of the app and the printed plan.</strong>',
     start:'START', loadPlan:'Load saved plan',
     hwCountQ:'How many hardware wallets do you have?',
     hwCountHint:"Just so we know your devices. We'll assign seed phrases to these devices shortly.",
@@ -1227,7 +1227,7 @@ var STRINGS = {
     pdfContactRelLabel:'Who is this / Relationship:',
     pdfGlossary:'Glossary – Key Terms',
     pdfOverviewTable:'Seed Phrase', pdfOvBackups:'Backups', pdfOvAccounts:'Accounts', pdfOvPassphrases:'Passphrases', pdfOvMultisig:'Multisig',
-    pdfDevicesDetail:'Here are my devices and where to find them. Any PINs and anti-phishing words are filled in by hand. The "Seed Phrases" section lists any seed phrases associated with these devices.',
+    pdfDevicesDetail:'Here are my devices and where to find them. The “Seed Phrases” section identifies each seed by its label and lists its backups. The seed words are not part of this plan.',
     pdfDeviceTitle:function(n,m){ return 'Hardware Wallet '+(n+1)+(m?' – '+m:''); },
     pdfDeviceName:'Name / description of device:',
     pdfDeviceLocation:'Where is the device:',
@@ -1341,7 +1341,7 @@ var STRINGS = {
     pdfTlGroupHW:'Hardware Devices',
     pdfTlGroupEx:'Exchanges / Services',
     warnTitle:'Do NOT enter secrets here!',
-    warnBody:'Seed phrases, PINs and passphrases are <strong>never</strong> typed in &#8211; you fill those in by hand in the PDF later. You may only type labels (seed/wallet/account names) and tamper-evident bag numbers, as these are not secrets.',
+    warnBody:'Use a label for each seed. <strong>Never enter the seed words in the app or write them in the plan.</strong> Keep PINs and passphrases out of the app. You can add storage locations by hand after printing.',
     bagColNumber:'Tamper-Evident Bag Number', bagColDate:'Date', bagColValid:'Currently valid?',
     secTipsLabel:'&#128737; Bitcoin Security Tips',
     secTipsEmpty:'&#10003;&nbsp; Great! No further security recommendations based on your current setup.',
@@ -1418,7 +1418,7 @@ var STRINGS = {
     chaptersLabel:'Zu einem Schritt springen', chapterLabel:function(n){ return 'Kapitel '+n; },
     back:'← Zurück', next:'Weiter →',
     introH1:'Dein persönlicher Bitcoin-Nachlassplan',
-    introP:'Wir gehen dein gesamtes <strong>Sicherheitssetup</strong> durch und erfassen alle Informationen, die deine Erben brauchen. Zuerst nennst du kurz deine Hardware-Wallets, danach wie du sie genau verwendest. Geheimnisse wie Seed-Phrasen tippst du nie ein – das fertige PDF füllst du handschriftlich aus.',
+    introP:'Beschreibe deine Wallets, Geräte und Backups, damit deine Familie weiß, wie sie zusammengehören. Nach dem Drucken ergänzt du die Aufbewahrungsorte von Hand. <strong>Die Seed-Wörter gehören weder in die App noch in den ausgedruckten Plan.</strong>',
     start:'START', loadPlan:'Gespeicherten Plan laden',
     hwCountQ:'Wie viele Hardware-Wallets besitzt du?',
     hwCountHint:'Nur damit wir deine Geräte kennen. Die Seed-Phrasen ordnen wir gleich diesen Geräten zu.',
@@ -1664,7 +1664,7 @@ var STRINGS = {
     pdfContactRelLabel:'Wer ist das / Beziehung:',
     pdfGlossary:'Glossar – wichtige Begriffe',
     pdfOverviewTable:'Seed-Phrase', pdfOvBackups:'Backups', pdfOvAccounts:'Accounts', pdfOvPassphrases:'Passphrasen', pdfOvMultisig:'Multisig',
-    pdfDevicesDetail:'Hier sind meine Geräte und ihre Aufbewahrungsorte. Etwaige PINs und Anti-Phishing-Wörter werden handschriftlich ergänzt. Zugeordnete Seed-Phrasen stehen im Abschnitt „Seed-Phrasen“.',
+    pdfDevicesDetail:'Hier sind meine Geräte und ihre Aufbewahrungsorte. Im Abschnitt „Seed-Phrasen“ stehen die Bezeichnungen der Seeds und die zugehörigen Backups. Die Seed-Wörter selbst gehören nicht in diesen Plan.',
     pdfDeviceTitle:function(n,m){ return 'Hardware-Wallet '+(n+1)+(m?' – '+m:''); },
     pdfDeviceName:'Name / Bezeichnung des Geräts:',
     pdfDeviceLocation:'Wo befindet sich das Gerät:',
@@ -1778,7 +1778,7 @@ var STRINGS = {
     pdfTlGroupHW:'Hardware-Geräte',
     pdfTlGroupEx:'Börsen / Dienste',
     warnTitle:'Gib hier KEINE Geheimnisse ein!',
-    warnBody:'Seed-Phrasen, PINs und Passphrasen werden <strong>niemals</strong> eingetippt &#8211; sie tr&#228;gst du sp&#228;ter handschriftlich ins PDF ein. Eintippen darfst du nur Bezeichnungen (Seed-/Wallet-/Account-Namen) und Tamper-Evident-Bag-Nummern, da diese keine Geheimnisse sind.',
+    warnBody:'Gib jedem Seed einen Namen. <strong>Schreibe die Seed-Wörter weder in die App noch in den Nachlassplan.</strong> Gib auch keine PINs oder Passphrasen ein. Aufbewahrungsorte kannst du nach dem Drucken von Hand ergänzen.',
     bagColNumber:'Tamper-Evident-Bag-Nummer', bagColDate:'Datum', bagColValid:'Aktuell g&uuml;ltig?',
     secTipsLabel:'&#128737; Tipps zur Bitcoin-Sicherheit',
     secTipsEmpty:'&#10003;&nbsp; Sehr gut! Keine weiteren Sicherheitsempfehlungen auf Basis deiner aktuellen Konfiguration.',
@@ -2320,7 +2320,7 @@ function usedScExcept(seedIdx){ var u={}; for(var i=0;i<state.seeds.length;i++){
 function scOptionsFor(seedIdx,curVal,deviceOnly){ var used=usedScExcept(seedIdx),pairs=allScPairs(),h=""; for(var i=0;i<pairs.length;i++){ var p=pairs[i]; if(deviceOnly!=null && parseInt(p.v.split("-")[0])!==deviceOnly) continue; if(used[p.v] && p.v!==curVal) continue; h+='<option value="'+p.v+'"'+(p.v===curVal?" selected":"")+'>'+esc(p.l)+'</option>'; } return h; }
 
 
-var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v49';
+var OFFLINE_CACHE_NAME = 'bitcoin-inheritance-offline-v50';
 var OFFLINE_FONT_CSS_URL = 'fonts/fonts.css';
 function collectOfflineAssetUrls(){
  var seen = {};

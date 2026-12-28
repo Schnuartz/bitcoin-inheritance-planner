@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bitcoin-inheritance-offline-v49';
+const CACHE_NAME = 'bitcoin-inheritance-offline-v50';
 const CACHE_PREFIX = 'bitcoin-inheritance-offline-';
 const FONT_URLS = ['fonts/fonts.css', ...[400,500,600,700,800].flatMap(w => [`fonts/roboto-latin-${w}-normal.woff2`, `fonts/roboto-latin-ext-${w}-normal.woff2`])].map(url => './' + url);
 const CORE_URLS = ['./', './index.html', './diagram.css', './diagram.js', './assets/compact-plan.js', './assets/compact-plan.css', './assets/apps/bitwarden.png', './assets/app-logo.svg', './assets/planner-512.png', './assets/products/smartcard.png', './assets/diagram/backup-paper-rip-mask2.png', './assets/diagram/backup-tamper-evident-bag-mask2.png', './assets/diagram/backup-paper-mask2.png', './assets/diagram/backup-metal-mask2.png', './assets/diagram/smartcard-mask2.png', './assets/diagram/seed-mask2.png', './site.webmanifest', ...FONT_URLS, ...['mnemonic','safe','smartcard','tree-structure','wallet','shared-wallet','two-keys','file','password','cloud','clock','contacts','exchange','devices','printer'].map(name => './assets/bitcoin-icons/' + name + '.svg')];

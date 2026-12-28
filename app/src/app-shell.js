@@ -1194,8 +1194,8 @@
     return [
       {icon: 'boxes', t: T('Plane dein Erbe in kurzen Boxen', 'Plan your legacy in short boxes'),
        p: T('Du gehst Schritt für Schritt durch Kategorien wie Hardware-Wallets, Seeds, Börsen und Vertrauenspersonen. Jede Box ist kurz und klar.', 'You go step by step through categories like hardware wallets, seeds, exchanges and trusted contacts. Each box is short and clear.')},
-      {icon: 'pen', t: T('Geheimnisse bleiben auf Papier', 'Secrets stay on paper'),
-       p: T('Seed-Phrasen, Wallet-PINs und Passphrasen gibst du nie in die App ein. Am Ende bekommst du ein gut lesbares PDF, in das du sie von Hand einträgst.', 'You never enter seed phrases, wallet PINs or passphrases in the app. At the end you get a readable PDF where you write them in by hand.')},
+      {icon: 'pen', t: T('Was in den Plan gehört', 'What goes in your plan'),
+       p: T('Erfasse deine Geräte und Backups. Auf dem Ausdruck ergänzt du von Hand, wo sie liegen. Deine Seed-Wörter gehören weder in die App noch auf den Ausdruck. Gib auch keine Wallet-PINs oder Passphrasen in die App ein.', 'Record your devices and backups. After printing, write down where to find them. Keep seed words out of both the app and the printed plan. Never enter wallet PINs or passphrases in the app.')},
       {icon: 'calendar', t: T('Einmal im Jahr kurz prüfen', 'A quick check once a year'),
        p: T('Wähle einen festen Tag. Die App erinnert dich, trägt ihn in den Kalender ein und gibt dir eine Checkliste für dein Backup. Unten findest du immer Pläne, Kalender und Einstellungen.', 'Pick a fixed day. The app reminds you, adds it to the calendar and gives you a checklist for your backup. At the bottom you always find Plans, Calendar and Settings.')}
     ];

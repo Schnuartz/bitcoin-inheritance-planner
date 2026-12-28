@@ -57,6 +57,19 @@ test('website does not duplicate the logo inline and keeps no dead logo file', (
   for (const path of ['/tools', '/products']) assert.ok(html.includes('https://clavastack.com' + path));
 });
 
+test('the guide keeps recovery words out of the app and printout', () => {
+  const html = read('index.html');
+  const onboarding = read('app/src/app-shell.js');
+  for(const src of [html, onboarding]){
+    assert.match(src, /Seed-Wörter gehören weder in die App noch/);
+    assert.match(src, /seed words (out of|in the app or write them)/i);
+  }
+  const warnings = [...html.matchAll(/warnBody:'([^']+)'/g)].map(m=>m[1]);
+  assert.equal(warnings.length,2);
+  assert.match(warnings[0], /Never enter the seed words in the app or write them in the plan/);
+  assert.match(warnings[1], /Seed-Wörter weder in die App noch in den Nachlassplan/);
+});
+
 test('dead code removed from the website core', () => {
   const html = read('index.html');
   assert.ok(!html.includes('EMBEDDED'), 'unused embedded flag removed');
