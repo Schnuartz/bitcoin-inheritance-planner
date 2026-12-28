@@ -6,7 +6,7 @@ import {join,resolve} from "node:path";
 import {readFile,writeFile,mkdtemp,rm,cp} from "node:fs/promises";
 import {tmpdir} from "node:os";
 
-const revision="1b3a6887c19c75e7ed9284ddd76b15a11650175f";
+const revision="294bf37d1d52c72d2ded5dbe5c614776bc31d186";
 const folder="src/app/[locale]/landing-inheritance-planner/";
 const assets="landing-inheritance-planner";
 const store="https://zapstore.dev/apps/com.clavastack.inheritanceplanner";

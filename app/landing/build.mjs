@@ -5,8 +5,8 @@ import {join} from "node:path";
 import {buildLanding} from "./clavastack.mjs";
 const root=fileURLToPath(new URL(".",import.meta.url));
 const base=join(root,".cloudflare");
-const version="1.0.4";
-const hash="a050fd828d8ebbd213ec3147b0143b0f832a1f159e65e5e84569a012a7228787";
+const version="1.0.5";
+const hash="bc3bf2c8f294fe79706f2ec4f0ec766103d49f0791eb3c0b018f016371763d07";
 const cert="cfe1eb4494099a4bea164858e24e06c5485aa6c3dbeae2a62266cc87397bb0f0";
 const repo="https://github.com/Schnuartz/bitcoin-inheritance-planner";
 const file="bitcoin-inheritance-planner-"+version+".apk";
@@ -26,7 +26,7 @@ await writeFile(join(worker,"worker.config.json"),JSON.stringify({
 const videoSizes={};
 for(const [name,digest] of [
   ["trailer.mp4","213eacbcce88c63fc8b53755c6faf0b0acb6fd1384730b229af50b2e1f2e8efb"],
-  ["trailer-de.mp4","b7aa6e7979c493b656f289a3da92fa8c16c38c06c399718b58ee65b095bf87c0"]
+  ["trailer-de.mp4","b42019502894b337741aea3aad2096d968ca7a1631edceae5f87e121b9e56abb"]
 ]){
   const trailer=await readFile(join(root,"media",name)).catch(async err=>{
     if(err.code!=="ENOENT") throw err;
