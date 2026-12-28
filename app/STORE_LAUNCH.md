@@ -78,7 +78,7 @@ The logic (checklist, dates, due state, sharing, draft, password, backup) was te
 Build a clear inheritance plan for your Bitcoin setup, step by step, and get a readable PDF that guides your heirs through recovery without prior knowledge.
 
 - Guided wizard in clear boxes: hardware wallets, seeds and backups, software wallets, exchanges, password manager, multisig, Liana, timelock recovery, trusted contacts
-- No secrets in the app: you write seed phrases, PINs and passphrases by hand into the printed PDF
+- Give each seed a name. Keep the seed words out of both the app and the printed plan. After printing, add storage locations by hand.
 - Visual overview of your seeds, wallets and backups
 - Yearly check: pick a fixed date, the app reminds you once a year and gives you a checklist tailored to your plan, also included as a page in the PDF
 - Optional password lock with AES-256 encryption of everything on the device
